@@ -8,10 +8,13 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import 'agent_avatar.dart';
 import 'screens.dart' show YsDialogError;
 import 'settings.dart' show SettingsLauncher, SettingsSection;
 
+/// The portrait's spoken name: its own name, marked when it is the chosen
+/// portrait of the agent editor.
 /// The product subtree keeps its agent scope for the lifetime of its dialogs.
 final nativeAgentProfileProvider = Provider<String>(
   (ref) => 'default',
@@ -105,11 +108,11 @@ final class _AgentSwitcherState extends ConsumerState<AgentSwitcher> {
     final roster = ref.watch(agentProfilesProvider(instanceId));
     final agent = ref.watch(agentProfileProvider(instanceId, profile));
     final status = _error != null
-        ? 'Switch failed — retry'
+        ? context.tr('Switch failed — retry')
         : roster.hasError
-        ? 'Agents unavailable'
+        ? context.tr('Agents unavailable')
         : roster.isLoading
-        ? 'Loading agents…'
+        ? context.tr('Loading agents…')
         : null;
     final name = agent?.displayName ?? profile;
     final subtitle = widget.subtitle;
@@ -119,7 +122,7 @@ final class _AgentSwitcherState extends ConsumerState<AgentSwitcher> {
         instanceId: instanceId,
         profile: profile,
         builder: (context, edit) => YsMenuAnchor(
-          semanticLabel: 'Switch agent',
+          semanticLabel: context.tr('Switch agent'),
           items: [
             for (final item in roster.value ?? <AgentProfile>[])
               YsMenuItem(
@@ -129,36 +132,45 @@ final class _AgentSwitcherState extends ConsumerState<AgentSwitcher> {
               ),
             if (_error case final error?)
               YsMenuItem(
-                label: 'Switch failed: $error — retry',
+                label: context.tr('Switch failed: {error} — retry', {
+                  'error': error,
+                }),
                 onSelected: () => unawaited(_open(_failedProfile!)),
               ),
             if (roster.hasError)
               YsMenuItem(
-                label: 'Could not load agents: ${roster.error} — retry',
+                label: context.tr('Could not load agents: {error} — retry', {
+                  'error': '${roster.error}',
+                }),
                 icon: YsIcon.upcoming,
                 onSelected: () => unawaited(
                   ref.read(agentProfilesProvider(instanceId).notifier).reload(),
                 ),
               ),
             YsMenuItem(
-              label: 'Create agent…',
+              label: context.tr('Create agent…'),
               icon: YsIcon.plus,
               onSelected: create,
             ),
             YsMenuItem(
-              label: 'Edit agent…',
+              label: context.tr('Edit agent…'),
               icon: YsIcon.pencil,
               onSelected: edit,
             ),
           ],
           builder: (context, menu) => YsPressable(
-            semanticLabel: 'Switch agent: $name',
+            semanticLabel: context.tr('Switch agent: {name}', {'name': name}),
             onPressed: menu.open,
             builder: (context, state) => YsFocusRing(
               visible: state.focused,
               radius: subtitle == null ? YsRadius.pill : YsRadius.navRow,
               child: subtitle == null
-                  ? _pill(context, state, agent, status ?? 'AGENT · $name')
+                  ? _pill(
+                      context,
+                      state,
+                      agent,
+                      status ?? context.tr('AGENT · {name}', {'name': name}),
+                    )
                   : _title(context, state, status ?? name, subtitle),
             ),
           ),
@@ -339,7 +351,7 @@ final class _AgentEditorState extends ConsumerState<_AgentEditor> {
 
   Future<void> _save() async {
     if (_name.text.trim().isEmpty) {
-      setState(() => _error = 'Enter an agent name.');
+      setState(() => _error = context.tr('Enter an agent name.'));
       return;
     }
     setState(() {
@@ -460,15 +472,17 @@ final class _AgentEditorState extends ConsumerState<_AgentEditor> {
     final palette = YsTheme.of(context);
     final ready = !_loading && (widget.profile == null || _agent != null);
     return YsDialog(
-      title: widget.profile == null ? 'Create agent' : 'Edit agent',
+      title: widget.profile == null
+          ? context.tr('Create agent')
+          : context.tr('Edit agent'),
       onClose: _saving ? () {} : widget.onClose,
       actions: [
         YsButton.neutral(
-          label: 'Cancel',
+          label: context.tr('Cancel'),
           onPressed: _saving ? null : widget.onClose,
         ),
         YsButton.primary(
-          label: _saving ? 'Saving…' : 'Save agent',
+          label: _saving ? context.tr('Saving…') : context.tr('Save agent'),
           onPressed: ready && !_saving ? () => unawaited(_save()) : null,
         ),
       ],
@@ -476,11 +490,11 @@ final class _AgentEditorState extends ConsumerState<_AgentEditor> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_loading) const Text('Loading agent prompt…'),
+          if (_loading) Text(context.tr('Loading agent prompt…')),
           if (_error case final error?) YsDialogError(error),
           if (!ready && !_loading)
             YsButton.neutral(
-              label: 'Retry loading agent',
+              label: context.tr('Retry loading agent'),
               onPressed: () => unawaited(_load()),
             ),
           if (ready)
@@ -494,8 +508,8 @@ final class _AgentEditorState extends ConsumerState<_AgentEditor> {
                   children: [
                     YsInputBox(
                       controller: _name,
-                      semanticLabel: 'Agent name',
-                      placeholder: 'Agent name',
+                      semanticLabel: context.tr('Agent name'),
+                      placeholder: context.tr('Agent name'),
                       autofocus: true,
                     ),
                     const SizedBox(height: YsSpace.lg),
@@ -513,7 +527,7 @@ final class _AgentEditorState extends ConsumerState<_AgentEditor> {
                               size: 48,
                             ),
                           ),
-                        _generateTile(palette),
+                        _generateTile(context, palette),
                       ],
                     ),
                     if (_generateOpen) ...[
@@ -536,7 +550,7 @@ final class _AgentEditorState extends ConsumerState<_AgentEditor> {
                     ],
                     const SizedBox(height: YsSpace.lg),
                     Text(
-                      'SOUL prompt',
+                      context.tr('SOUL prompt'),
                       style: YsType.body.flutter.copyWith(
                         color: palette.contentColor,
                       ),
@@ -544,14 +558,19 @@ final class _AgentEditorState extends ConsumerState<_AgentEditor> {
                     const SizedBox(height: YsSpace.sm),
                     YsTextArea(
                       controller: _prompt,
-                      semanticLabel: 'Independent agent SOUL prompt',
+                      semanticLabel: context.tr(
+                        'Independent agent SOUL prompt',
+                      ),
                       minLines: 5,
                       maxLines: 8,
                       textInputAction: TextInputAction.newline,
                     ),
                     const SizedBox(height: YsSpace.sm),
                     Text(
-                      'Applies to new conversations. This prompt belongs only to this agent. Shift+Enter adds a new line.',
+                      context.tr(
+                        'Applies to new conversations. This prompt belongs only '
+                        'to this agent. Shift+Enter adds a new line.',
+                      ),
                       style: YsType.caption.flutter.copyWith(
                         color: palette.contentMutedColor,
                       ),
@@ -567,7 +586,7 @@ final class _AgentEditorState extends ConsumerState<_AgentEditor> {
 
   /// After the bundled portraits: the generated portrait once the agent
   /// has one, else the Generate glyph.
-  Widget _generateTile(YsPalette palette) {
+  Widget _generateTile(BuildContext context, YsPalette palette) {
     final profile = _agent?.profile;
     final avatar = profile == null
         ? null
@@ -575,9 +594,13 @@ final class _AgentEditorState extends ConsumerState<_AgentEditor> {
               .watch(agentAvatarProvider(widget.instanceId, profile: profile))
               .value;
     final hasPortrait = avatar?.hasPortrait ?? false;
+    final selected = _avatarId == AgentAvatar.customId;
+    final label = hasPortrait
+        ? context.tr('Generated')
+        : context.tr('Generate');
     return _PortraitTile(
-      semanticLabel: hasPortrait ? 'Generated' : 'Generate',
-      selected: _avatarId == AgentAvatar.customId,
+      semanticLabel: label,
+      selected: selected,
       open: _generateOpen,
       onPressed: () => _selectGenerated(hasPortrait),
       child: hasPortrait
@@ -617,6 +640,7 @@ final class _PortraitTile extends StatelessWidget {
     this.open = false,
   });
 
+  /// Already in the interface language: how the choice is spoken.
   final String semanticLabel;
   final bool selected;
 
@@ -630,7 +654,9 @@ final class _PortraitTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YsTheme.of(context);
     return YsPressable(
-      semanticLabel: '$semanticLabel avatar${selected ? ', selected' : ''}',
+      semanticLabel: selected
+          ? context.tr('{name} avatar, selected', {'name': semanticLabel})
+          : context.tr('{name} avatar', {'name': semanticLabel}),
       onPressed: onPressed,
       builder: (context, state) => YsFocusRing(
         visible: state.focused,

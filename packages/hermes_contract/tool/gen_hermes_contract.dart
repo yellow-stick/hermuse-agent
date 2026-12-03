@@ -406,7 +406,28 @@ final class _Generator {
       out.write(_enumSource(dart, s, values.cast<String>()));
       return;
     }
-    if (s['type'] != 'object') throw StateError('Unsupported top schema $name');
+    if (s['type'] != 'object') {
+      final union = s['anyOf'] ?? s['oneOf'];
+      if (union is List) {
+        // A top-level union without a discriminator: keep the wire object as-is.
+        out.write(_doc(s['description']));
+        out.writeln('final class $dart implements JsonObject {');
+        out.writeln('  const $dart(this.value);');
+        out.writeln();
+        out.writeln(
+          '  factory $dart.fromJson(Map<String, Object?> json) => $dart(json);',
+        );
+        out.writeln();
+        out.writeln('  final Map<String, Object?> value;');
+        out.writeln();
+        out.writeln('  @override');
+        out.writeln('  Map<String, Object?> toJson() => value;');
+        out.writeln('}');
+        out.writeln();
+        return;
+      }
+      throw StateError('Unsupported top schema $name');
+    }
     final props = ((s['properties'] as Map?) ?? const {})
         .cast<String, Map<String, Object?>>();
     final required = ((s['required'] as List?) ?? const []).cast<String>();

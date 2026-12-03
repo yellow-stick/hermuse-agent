@@ -8,6 +8,7 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../product/route.dart';
 import 'connections.dart';
 import '../shell/mascot.dart';
@@ -50,7 +51,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         narrow: true,
         children: [
           YsDialogArt(YsArt.check, busy: true),
-          const YsDialogBody('Checking this Hermes…'),
+          YsDialogBody(context.tr('Checking this Hermes…')),
         ],
       );
     }
@@ -59,7 +60,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         narrow: true,
         children: [
           YsDialogArt(YsArt.unreachable),
-          const YsDialogTitle('Setup unavailable'),
+          YsDialogTitle(context.tr('Setup unavailable')),
           YsDialogBody('${onboarding.error}'),
           Wrap(
             alignment: WrapAlignment.center,
@@ -67,13 +68,13 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             runSpacing: 12,
             children: [
               YsButton.neutral(
-                label: 'Back to chat',
+                label: context.tr('Back to chat'),
                 onPressed: widget.onSkipToChat,
               ),
               // The first look failed: nothing to refresh, read it anew (the
               // "Checking this Hermes…" card shows meanwhile).
               YsButton.primary(
-                label: 'Retry',
+                label: context.tr('Retry'),
                 onPressed: () =>
                     ref.invalidate(onboardingProvider(widget.instance.id)),
               ),
@@ -141,7 +142,8 @@ final class _StepDots extends StatelessWidget {
       children: [
         YsStepper(
           steps: [
-            for (final (_, icon, label) in _order) (icon: icon, label: label),
+            for (final (_, icon, label) in _order)
+              (icon: icon, label: context.tr(label)),
           ],
           current: _order.indexWhere((s) => s.$1 == step),
         ),
@@ -243,7 +245,11 @@ final class _ProviderCard extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            models == 1 ? '1 model' : '$models models',
+                            models == 1
+                                ? context.tr('1 model')
+                                : context.tr('{count} models', {
+                                    'count': models,
+                                  }),
                             style: YsType.caption.flutter.copyWith(
                               color: palette.contentMutedColor,
                             ),
@@ -297,9 +303,11 @@ final class _RuntimeCheckState extends ConsumerState<_RuntimeCheck> {
       narrow: true,
       children: [
         _StepDots(OnboardingStep.runtimeCheck, art: YsArt.check),
-        const YsDialogTitle('Checking this Hermes'),
+        YsDialogTitle(context.tr('Checking this Hermes')),
         if (widget.state.problems.isEmpty)
-          const YsDialogBody('The configured model route cannot be served yet.')
+          YsDialogBody(
+            context.tr('The configured model route cannot be served yet.'),
+          )
         else
           for (final problem in widget.state.problems)
             DecoratedBox(
@@ -343,11 +351,13 @@ final class _RuntimeCheckState extends ConsumerState<_RuntimeCheck> {
           runSpacing: 12,
           children: [
             YsButton.neutral(
-              label: 'Back to chat',
+              label: context.tr('Back to chat'),
               onPressed: widget.onSkipToChat,
             ),
             YsButton.primary(
-              label: _busy ? 'Checking…' : 'Check again',
+              label: _busy
+                  ? context.tr('Checking…')
+                  : context.tr('Check again'),
               onPressed: _busy
                   ? null
                   : () async {
@@ -362,7 +372,7 @@ final class _RuntimeCheckState extends ConsumerState<_RuntimeCheck> {
         ),
         Center(
           child: HermuseLink(
-            label: 'Skip for now',
+            label: context.tr('Skip for now'),
             onPressed: _busy
                 ? null
                 : () => ref
@@ -449,7 +459,7 @@ final class _DefaultModelState extends ConsumerState<_DefaultModel> {
             narrow: true,
             children: [
               _StepDots(OnboardingStep.defaultModel, art: YsArt.model),
-              const YsDialogTitle('Pick a default model'),
+              YsDialogTitle(context.tr('Pick a default model')),
               if (freeTier != null && freeTier.enabled && freeTier.available)
                 _FreeTierBox(
                   tier: freeTier,
@@ -469,10 +479,10 @@ final class _DefaultModelState extends ConsumerState<_DefaultModel> {
                   },
                 ),
               if (options == null)
-                const YsDialogBody('Loading models…')
+                YsDialogBody(context.tr('Loading models…'))
               else ...[
                 YsField(
-                  label: 'Provider',
+                  label: context.tr('Provider'),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -492,12 +502,12 @@ final class _DefaultModelState extends ConsumerState<_DefaultModel> {
                 ),
                 if (models.isNotEmpty)
                   YsField(
-                    label: 'Model',
+                    label: context.tr('Model'),
                     child: YsSelect(
                       value: _model,
                       options: [for (final m in models) (m, m)],
                       onChanged: (v) => setState(() => _model = v),
-                      semanticLabel: 'Model',
+                      semanticLabel: context.tr('Model'),
                     ),
                   ),
               ],
@@ -509,7 +519,7 @@ final class _DefaultModelState extends ConsumerState<_DefaultModel> {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: YsButton.neutral(
-                        label: 'Back to chat',
+                        label: context.tr('Back to chat'),
                         onPressed: widget.onSkipToChat,
                       ),
                     ),
@@ -519,7 +529,9 @@ final class _DefaultModelState extends ConsumerState<_DefaultModel> {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: YsButton.primary(
-                        label: _busy ? 'Saving…' : 'Continue',
+                        label: _busy
+                            ? context.tr('Saving…')
+                            : context.tr('Continue'),
                         onPressed:
                             _busy ||
                                 options == null ||
@@ -537,15 +549,15 @@ final class _DefaultModelState extends ConsumerState<_DefaultModel> {
         ),
         if (confirm != null)
           YsDialog(
-            title: 'Expensive model',
+            title: context.tr('Expensive model'),
             onClose: () => setState(() => _confirm = null),
             actions: [
               YsButton.neutral(
-                label: 'Cancel',
+                label: context.tr('Cancel'),
                 onPressed: () => setState(() => _confirm = null),
               ),
               YsButton.primary(
-                label: 'Use it anyway',
+                label: context.tr('Use it anyway'),
                 onPressed: () {
                   setState(() => _confirm = null);
                   unawaited(_choose(confirmExpensive: true));
@@ -611,7 +623,7 @@ final class _FreeTierBox extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Start free with ${tier.label}',
+              context.tr('Start free with {tier}', {'tier': tier.label}),
               style: const YsTextStyle(
                 15,
                 20,
@@ -623,7 +635,9 @@ final class _FreeTierBox extends StatelessWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: YsButton.neutral(
-                  label: busy ? 'Saving…' : 'Use ${tier.model}',
+                  label: busy
+                      ? context.tr('Saving…')
+                      : context.tr('Use {model}', {'model': tier.model}),
                   onPressed: busy ? null : onUse,
                 ),
               ),
@@ -669,10 +683,12 @@ final class _ProfileStepState extends ConsumerState<_ProfileStep> {
             stageWidth: YsLayout.mascotSmallStageWidth,
           ),
         ),
-        const YsDialogTitle('Meet your Hermes'),
-        const YsDialogBody(
-          'A short guided chat presents this assistant, then learns who you '
-          'are and what you want to build.',
+        YsDialogTitle(context.tr('Meet your Hermes')),
+        YsDialogBody(
+          context.tr(
+            'A short guided chat presents this assistant, then learns who you '
+            'are and what you want to build.',
+          ),
         ),
         if (_error != null) YsDialogBody(_error!),
         Wrap(
@@ -681,7 +697,7 @@ final class _ProfileStepState extends ConsumerState<_ProfileStep> {
           runSpacing: 12,
           children: [
             YsButton.neutral(
-              label: 'Skip',
+              label: context.tr('Skip'),
               onPressed: _busy
                   ? null
                   : () {
@@ -692,7 +708,9 @@ final class _ProfileStepState extends ConsumerState<_ProfileStep> {
                     },
             ),
             YsButton.primary(
-              label: _busy ? 'Starting…' : 'Start the tour',
+              label: _busy
+                  ? context.tr('Starting…')
+                  : context.tr('Start the tour'),
               onPressed: _busy
                   ? null
                   : () async {
@@ -742,10 +760,10 @@ final class _ReadyStep extends ConsumerWidget {
       narrow: true,
       children: [
         Center(child: YsArtView(YsArt.ready, size: YsLayout.artStep)),
-        const YsDialogTitle('All set'),
-        YsDialogBody('$label is ready to chat.'),
+        YsDialogTitle(context.tr('All set')),
+        YsDialogBody(context.tr('{label} is ready to chat.', {'label': label})),
         YsDialogCta(
-          label: 'Open chat',
+          label: context.tr('Open chat'),
           onPressed: () => onDone(
             state.setupSession ??
                 ThreadRef(instanceId: instanceId, sessionId: ''),
@@ -753,10 +771,13 @@ final class _ReadyStep extends ConsumerWidget {
         ),
         YsDialogLinks([
           (
-            'Change default model',
+            context.tr('Change default model'),
             () => notifier.revisit(OnboardingStep.defaultModel),
           ),
-          ('Take the tour', () => notifier.revisit(OnboardingStep.profile)),
+          (
+            context.tr('Take the tour'),
+            () => notifier.revisit(OnboardingStep.profile),
+          ),
         ]),
       ],
     );

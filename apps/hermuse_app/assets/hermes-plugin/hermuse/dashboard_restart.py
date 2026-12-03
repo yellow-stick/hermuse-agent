@@ -1,7 +1,7 @@
 """In-place restart of the Hermes dashboard this plugin runs in.
 
 A dashboard serves the plugin routes it imported when it started until its
-process restarts, and Hermes 0.21 has no API to restart it. :func:`schedule`
+process restarts, and Hermes has no API to restart it. :func:`schedule`
 re-executes the command line that started this process once the HTTP answer
 is out: ``sys.orig_argv`` (the interpreter with its flags, then the ``hermes``
 launcher, the console script or ``-m hermes_cli.main``, ``dashboard`` and its

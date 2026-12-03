@@ -185,7 +185,8 @@ void main() {
         'payload': {
           'provider_configured': true,
           'inference_provider': 'anthropic',
-          'free_tier': false,
+          'free_tier_account': false,
+          'free_tier_route': false,
           'has_identity': false,
           'other_providers': true,
           'finished_at': 1.0,
@@ -351,25 +352,17 @@ void main() {
     );
   });
 
-  test('profile conversation adopts the existing guide chat', () async {
+  test('profile step starts the Hermes onboarding chat', () async {
     fake
       ..on(
         'setup.status',
-        (params) => params['profile'] == 'hermes-setup'
-            ? {
-                'provider_configured': true,
-                'ready': true,
-                'free_tier': false,
-                'other_providers': true,
-                'inference_provider': 'anthropic',
-              }
-            : {
-                'provider_configured': true,
-                'ready': true,
-                'free_tier': false,
-                'other_providers': true,
-                'inference_provider': 'anthropic',
-              },
+        (_) => {
+          'provider_configured': true,
+          'ready': true,
+          'free_tier': false,
+          'other_providers': true,
+          'inference_provider': 'anthropic',
+        },
       )
       ..on(
         'setup.runtime_check',
@@ -382,27 +375,21 @@ void main() {
         },
       )
       ..on(
-        'onboarding.ensure_setup_profile',
+        'onboarding.state',
         (_) => {
-          'name': 'hermes-setup',
-          'path': '/tmp/hermes-setup',
-          'created': false,
-          'role': 'setup',
+          'run': true,
+          'eligible': false,
+          'session_id': null,
+          'run_id': null,
         },
       )
       ..on(
-        'session.list',
+        'onboarding.start',
         (_) => {
-          'sessions': [
-            {
-              'id': 'guide-stored',
-              'title': 'Welcome to Hermes',
-              'preview': '',
-              'started_at': 1.0,
-              'message_count': 2,
-              'source': 'hermuse',
-            },
-          ],
+          'session_id': 'live-guide',
+          'stored_session_id': 'guide-stored',
+          'resumed': false,
+          'run_id': 'run-1',
         },
       );
     await onboarding();
@@ -411,14 +398,66 @@ void main() {
         .startProfileConversation();
     expect(thread.instanceId, 'vps');
     expect(thread.sessionId, 'guide-stored');
-    expect(thread.profile, 'hermes-setup');
+    expect(thread.profile, 'default');
     expect(
       container.read(onboardingProvider('vps')).value?.step,
       OnboardingStep.ready,
     );
-    // The guide lookup went to the setup profile, by exact title.
-    final list = fake.calls.where((c) => c.method == 'session.list').single;
-    expect(list.params['profile'], 'hermes-setup');
-    expect(list.params['title'], 'Welcome to Hermes');
+    final start = fake.calls
+        .where((c) => c.method == 'onboarding.start')
+        .single;
+    expect(start.params['rerun'], isTrue);
+    expect(start.params['facts_source'], 'remote');
+  });
+
+  test('an onboarding chat already in progress is resumed', () async {
+    fake
+      ..on(
+        'setup.status',
+        (_) => {
+          'provider_configured': true,
+          'ready': true,
+          'free_tier': false,
+          'other_providers': true,
+          'inference_provider': 'anthropic',
+        },
+      )
+      ..on(
+        'setup.runtime_check',
+        (_) => {
+          'ok': true,
+          'provider': 'anthropic',
+          'model': 'm',
+          'source': 's',
+          'free_tier': false,
+        },
+      )
+      ..on(
+        'onboarding.state',
+        (_) => {
+          'run': true,
+          'eligible': false,
+          'session_id': 'guide-stored',
+          'run_id': 'run-1',
+        },
+      )
+      ..on(
+        'onboarding.start',
+        (_) => {
+          'session_id': 'live-guide',
+          'stored_session_id': 'guide-stored',
+          'resumed': true,
+          'run_id': 'run-1',
+        },
+      );
+    await onboarding();
+    final thread = await container
+        .read(onboardingProvider('vps').notifier)
+        .startProfileConversation();
+    expect(thread.sessionId, 'guide-stored');
+    final start = fake.calls
+        .where((c) => c.method == 'onboarding.start')
+        .single;
+    expect(start.params['rerun'], isFalse);
   });
 }

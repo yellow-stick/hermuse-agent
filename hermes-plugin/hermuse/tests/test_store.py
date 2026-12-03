@@ -168,6 +168,16 @@ def test_ideas_merge_agent_first_then_seeds_and_dismiss(hermuse_root):
     assert store.get_idea(hermuse_root, seed_id)["seeded"] is True
 
 
+def test_idea_catalog_serves_chinese_for_zh(hermuse_root):
+    assert [s["id"] for s in store.SEED_IDEAS_ZH] == [s["id"] for s in store.SEED_IDEAS]
+    zh = store.list_ideas(hermuse_root, lang="zh-Hans")
+    assert zh[0]["id"] == "seed-inbox-triage" and zh[0]["title"] == "每天早上帮你整理收件箱"
+    en = store.list_ideas(hermuse_root)
+    assert en[0]["title"] == "I'll sort your inbox every morning"
+    assert store.list_ideas(hermuse_root, lang="zh")[0]["title"].startswith("每天早上")
+    assert store.list_ideas(hermuse_root, lang="fr")[0]["title"].startswith("I'll ")
+
+
 def test_find_similar_idea_matches_rephrasings_of_live_ideas_only(hermuse_root):
     flights = store.propose_idea(
         hermuse_root, title="Je peux te chercher et comparer des vols Madrid → Nantes",

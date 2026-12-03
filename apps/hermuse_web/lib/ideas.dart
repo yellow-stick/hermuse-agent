@@ -18,7 +18,8 @@ import 'screens.dart';
 /// Ideas: the starter catalog and the agent's own ideas, grouped by theme.
 /// Each row: its icon, title and pitch, "Try it" (sends the idea's first
 /// step, else its title, in the main chat) and a "…" menu (feedback on the
-/// agent's ideas, Dismiss).
+/// agent's ideas, Dismiss). The "Ask Hermuse for ideas" row sends a request
+/// for fresh ideas to the main chat.
 class HermuseIdeas extends StatelessComponent {
   const HermuseIdeas({
     required this.instance,
@@ -65,6 +66,17 @@ class HermuseIdeas extends StatelessComponent {
             "I'm always thinking about new ways to help. My favorites land here.",
           ),
         ]),
+        YsPressable(
+          onPressed: () => onStartInChat(ideaIntentSeed),
+          label: 'Ask Hermuse for ideas',
+          classes: 'hermuse-ideas-ask ys-lift ys-press',
+          builder: (context, press) => .fragment([
+            span(classes: 'hermuse-ideas-ask-label', [
+              .text('Ask Hermuse for ideas'),
+            ]),
+            YsIconView(YsIcon.sparkles, size: 18),
+          ]),
+        ),
         if (ideas.isLoading && ideas.value == null)
           const HermuseRouteSkeleton(label: 'Loading ideas…')
         else if (ideas.hasError && ideas.value == null)
@@ -172,6 +184,33 @@ class HermuseIdeas extends StatelessComponent {
       lineHeight: 18.px,
       color: .variable('--content-subtle'),
     ),
+    // "Ask Hermuse for ideas": a row that lifts under the pointer (goals'
+    // category rows parity).
+    css('.hermuse-ideas-ask').styles(
+      width: 100.percent,
+      padding: .symmetric(vertical: 12.px, horizontal: 4.px),
+      display: .flex,
+      flexDirection: .row,
+      alignItems: .center,
+      gap: .all(12.px),
+      color: .variable('--content'),
+      backgroundColor: Colors.transparent,
+      cursor: .pointer,
+      border: .none,
+      fontSize: 15.px,
+      lineHeight: 22.px,
+    ),
+    css('.hermuse-ideas-ask.ys-lift').styles(
+      raw: {
+        'transition':
+            'background-color ${YsMotion.fast}ms linear, $ysLiftTransition',
+      },
+    ),
+    css('.hermuse-ideas-ask:hover')
+        .styles(backgroundColor: .variable('--neutral-film')),
+    css('.hermuse-ideas-ask:hover .ys-icon')
+        .styles(color: .variable('--primary-ink')),
+    css('.hermuse-ideas-ask-label').styles(flex: .grow(1)),
   ];
 }
 

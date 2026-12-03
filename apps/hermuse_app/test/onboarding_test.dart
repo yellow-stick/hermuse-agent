@@ -176,9 +176,7 @@ void main() {
       ThreadRef? done;
       final harness = _Harness(
         rpc: {
-          'setup.status': (params) => params['profile'] == 'hermes-setup'
-              ? {'provider_configured': true, 'ready': true}
-              : {'provider_configured': true},
+          'setup.status': (_) => {'provider_configured': true, 'ready': true},
           'setup.runtime_check': (_) => {'ok': true},
           'free_tier.status': (_) => {
             'has_guest': false,
@@ -197,20 +195,18 @@ void main() {
               },
             ],
           },
-          'onboarding.ensure_setup_profile': (_) => {
-            'name': 'hermes-setup',
-            'path': '/tmp/hermes-setup',
-            'created': false,
+          'onboarding.state': (_) => {
+            'run': true,
+            'eligible': false,
+            'session_id': null,
+            'run_id': null,
           },
-          'session.list': (_) => const {'sessions': []},
-          'session.create': (_) => {
+          'onboarding.start': (_) => {
             'session_id': 'live-setup',
             'stored_session_id': 'stored-setup',
-            'message_count': 0,
-            'messages': const [],
-            'info': const <String, Object?>{},
+            'resumed': false,
+            'run_id': 'run-1',
           },
-          'session.title': (_) => const <String, Object?>{},
         },
         rest: {
           'POST /api/model/set': (_) async => _json({'ok': true}),

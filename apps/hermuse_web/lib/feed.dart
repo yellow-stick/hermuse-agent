@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:hermes_client/hermes_client.dart';
+import 'package:hermes_client/hermes_client.dart' hide PluginScanFinding;
 import 'package:hermuse_chat/hermuse_chat.dart' show formatTimestamp, urlHost;
 import 'package:hermuse_state/hermuse_state.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
@@ -438,6 +438,15 @@ class _HermuseFeedState extends State<HermuseFeed> {
   String? _generated;
   String? _generateError;
 
+  /// Re-reads the list while the started edition is being written.
+  Timer? _refresh;
+
+  @override
+  void dispose() {
+    _refresh?.cancel();
+    super.dispose();
+  }
+
   @override
   Component build(BuildContext context) => HermusePluginGate(
     instance: component.instance,
@@ -542,8 +551,14 @@ class _HermuseFeedState extends State<HermuseFeed> {
             art: YsArt.feed,
             title: 'Your feed is empty',
             body:
-                'Posts show up here as your Hermes gets to know you. Edit '
-                'the prompt above to steer it, or Generate an edition now.',
+                'Posts show up here as your Hermes gets to know you. Generate '
+                'an edition now, or edit the prompt above to steer it.',
+            action: YsButton.primary(
+              label: _generating ? 'Starting…' : 'Generate an edition',
+              onPressed: _generating
+                  ? null
+                  : () => unawaited(_generate(context)),
+            ),
           )
         else
           for (final post in posts)
@@ -587,18 +602,19 @@ class _HermuseFeedState extends State<HermuseFeed> {
       _generated = null;
       _generateError = null;
     });
+    _refresh?.cancel();
+    final provider = feedProvider(
+      component.instance.id,
+      profile: component.profile,
+    );
+    final before = context.container.read(provider).value?.length ?? 0;
     String? note;
     String? error;
+    var running = false;
     try {
-      await context.container
-          .read(
-            feedProvider(
-              component.instance.id,
-              profile: component.profile,
-            ).notifier,
-          )
-          .generate();
+      await context.container.read(provider.notifier).generate();
       note = 'Generating… new posts appear in a few minutes';
+      running = true;
     } on HermesHttpError catch (e) {
       error = e.statusCode == 409
           ? 'Scheduled feed is off'
@@ -611,6 +627,43 @@ class _HermuseFeedState extends State<HermuseFeed> {
       _generating = false;
       _generated = note;
       _generateError = error;
+    });
+    if (running) _watchForEdition(provider, before);
+  }
+
+  /// Re-reads the list until the edition's posts show up and stop arriving
+  /// (or the window closes), so the page fills in without a manual reload.
+  /// An edition carries several posts: the first one landing does not end
+  /// the watch, [feedEditionStableReads] unchanged reads after it do.
+  void _watchForEdition(FeedProvider provider, int before) {
+    _refresh?.cancel();
+    var reads = 0;
+    var last = before;
+    var quiet = 0;
+    void stop() {
+      _refresh?.cancel();
+      _refresh = null;
+      if (_generated != null) setState(() => _generated = null);
+    }
+
+    _refresh = Timer.periodic(feedEditionRefreshEvery, (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      final count = context.container.read(provider).value?.length ?? 0;
+      quiet = count == last ? quiet + 1 : 0;
+      last = count;
+      if (count > before && quiet >= feedEditionStableReads) {
+        stop();
+        return;
+      }
+      if (++reads >= feedEditionRefreshReads) {
+        timer.cancel();
+        _refresh = null;
+        return;
+      }
+      context.container.invalidate(provider);
     });
   }
 }

@@ -104,6 +104,13 @@ def test_goals_and_updates(client):
         json={"title": "x", "category": "nope", "why": "y"},
     )
     assert bad_category.status_code == 422
+    # A goal entered by hand can be a title alone: why is optional.
+    bare = client.post(
+        "/api/plugins/hermuse/goals",
+        json={"title": "Stretch daily", "category": "health"},
+    )
+    assert bare.status_code == 201, bare.text
+    assert bare.json()["why"] == ""
     assert client.get("/api/plugins/hermuse/goals/nope").status_code == 404
 
 

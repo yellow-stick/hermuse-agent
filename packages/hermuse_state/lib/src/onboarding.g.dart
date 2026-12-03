@@ -74,7 +74,7 @@ final class OnboardingProvider
   }
 }
 
-String _$onboardingHash() => r'7138d528be75d3fb16d5b18102dbe27eeb2a396d';
+String _$onboardingHash() => r'506f943f7426f02ca3caeb687f6ab2fee4873e9b';
 
 /// Onboarding state machine of one instance, over its shared connection.
 ///

@@ -23,7 +23,7 @@ final _instance = HermesInstance(
   auth: AuthMethod.password,
 );
 
-/// A Hermes 0.21.5 dashboard answering like Hermes and the Hermuse plugin
+/// A Hermes 0.23.6 dashboard answering like Hermes and the Hermuse plugin
 /// do; the plugin routes answer once it is installed.
 final class _Hermes {
   String? plugin;
@@ -49,7 +49,7 @@ final class _Hermes {
     const routes = '/api/plugins/hermuse';
     switch ('${request.method} ${request.url.path}') {
       case 'GET /api/status':
-        return _json({'version': '0.21.5', 'auth_required': false});
+        return _json({'version': '0.23.6', 'auth_required': false});
       case 'GET /api/dashboard/plugins/hub':
         return _json({
           'plugins': [

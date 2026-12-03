@@ -128,7 +128,7 @@ void main() {
       final secrets = _KeychainLikeStore();
       const hermes = DetectedHermes(
         executable: '/nowhere/.local/bin/hermes',
-        version: 'Hermes Agent v0.21.5 (2026.9.24)',
+        version: 'Hermes Agent v0.23.6 (2026.9.24)',
         home: '/nowhere/.hermes',
       );
       // Stands in for `hermes serve`: announces a port, then idles.

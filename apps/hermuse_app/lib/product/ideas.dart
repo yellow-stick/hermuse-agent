@@ -7,14 +7,20 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../shell/agents.dart' show nativeAgentProfileProvider;
 import 'plugin_gate.dart';
 import 'route.dart';
 import 'widgets.dart';
 
+/// The language of the plugin's starter catalog: the active UI locale.
+String _contentLanguage(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'zh' ? 'zh-Hans' : 'en';
+
 /// Ideas: rows grouped under their heading (Featured, the ungrouped ones,
 /// first; then the groups in list order). "Try it" starts the idea's first
-/// step in the main chat; "…" holds Give feedback and Dismiss.
+/// step in the main chat; "…" holds Give feedback and Dismiss. The "Ask
+/// Hermuse for ideas" row sends a request for fresh ideas to the main chat.
 final class IdeasScreen extends ConsumerWidget {
   const IdeasScreen({
     required this.instance,
@@ -28,13 +34,15 @@ final class IdeasScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => PluginGate(
     instance: instance,
-    title: 'Ideas',
+    title: context.tr('Ideas'),
     child: Consumer(
       builder: (context, ref, _) {
+        final lang = _contentLanguage(context);
         final ideas = ref.watch(
           ideasProvider(
             instance.id,
             profile: ref.watch(nativeAgentProfileProvider),
+            lang: lang,
           ),
         );
         final all = ideas.value ?? const <Idea>[];
@@ -45,32 +53,40 @@ final class IdeasScreen extends ConsumerWidget {
           );
         }
         return HermuseRoute(
-          title: 'Ideas',
+          title: context.tr('Ideas'),
           children: [
-            const HermuseRouteSub(
-              "I'm always thinking about new ways to help. My favorites land "
-              'here.',
+            HermuseRouteSub(
+              context.tr(
+                "I'm always thinking about new ways to help. My favorites land "
+                'here.',
+              ),
             ),
+            _AskHermuse(onPressed: () => onStartInChat(ideaIntentSeed)),
             if (ideas.isLoading && ideas.value == null)
-              const HermuseRouteSkeleton(label: 'Loading ideas…')
+              HermuseRouteSkeleton(label: context.tr('Loading ideas…'))
             else if (ideas.hasError && ideas.value == null)
-              HermuseRouteError('Ideas failed: ${ideas.error}')
+              HermuseRouteError(
+                context.tr('Ideas failed: {error}', {'error': ideas.error}),
+              )
             else if (all.isEmpty)
               HermuseRouteEmpty(
                 art: YsArt.ideas,
-                title: 'No ideas yet',
-                body: 'Ideas land here as your Hermes thinks of them.',
+                title: context.tr('No ideas yet'),
+                body: context.tr(
+                  'Ideas land here as your Hermes thinks of them.',
+                ),
               )
             else
               for (final MapEntry(key: group, value: list) in groups.entries)
                 if (list.isNotEmpty)
                   HermuseRouteSection(
-                    head: group,
+                    head: context.tr(group),
                     children: [
                       for (final idea in list)
                         _IdeaRow(
                           key: ValueKey(idea.id),
                           instanceId: instance.id,
+                          lang: lang,
                           idea: idea,
                           onStartInChat: onStartInChat,
                         ),
@@ -81,6 +97,62 @@ final class IdeasScreen extends ConsumerWidget {
       },
     ),
   );
+}
+
+/// "Ask Hermuse for ideas": a row that hands a request for fresh ideas to
+/// the main chat (web `.hermuse-ideas-ask` parity).
+final class _AskHermuse extends StatelessWidget {
+  const _AskHermuse({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YsTheme.of(context);
+    return YsPressable(
+      onPressed: onPressed,
+      semanticLabel: context.tr('Ask Hermuse for ideas'),
+      builder: (context, state) => YsLift(
+        lifted: state.hovered,
+        pressed: state.pressed,
+        radius: YsRadius.row,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: YsMotion.fast),
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: state.hovered || state.pressed
+                ? palette.neutralFilmColor
+                : palette.paperColor,
+            borderRadius: BorderRadius.circular(YsRadius.row),
+            // At rest only: hovered, the lift's own shadow takes over.
+            boxShadow: state.hovered || state.pressed
+                ? const []
+                : palette.raisedShadows,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.tr('Ask Hermuse for ideas'),
+                  style: YsType.navRow.flutter.copyWith(
+                    color: palette.contentColor,
+                  ),
+                ),
+              ),
+              YsIconWidget(
+                YsIcon.sparkles,
+                size: 18,
+                color: state.hovered
+                    ? palette.primaryInkColor
+                    : palette.contentMutedColor,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The glyph of an [Idea.icon] key; the ideas glyph when none matches.
@@ -101,12 +173,14 @@ YsIcon ideaIcon(String key) => switch (key) {
 final class _IdeaRow extends ConsumerStatefulWidget {
   const _IdeaRow({
     required this.instanceId,
+    required this.lang,
     required this.idea,
     required this.onStartInChat,
     super.key,
   });
 
   final String instanceId;
+  final String lang;
   final Idea idea;
   final ValueChanged<String> onStartInChat;
 
@@ -133,6 +207,7 @@ final class _IdeaRowState extends ConsumerState<_IdeaRow>
     ideasProvider(
       widget.instanceId,
       profile: ref.read(nativeAgentProfileProvider),
+      lang: widget.lang,
     ).notifier,
   );
 
@@ -236,24 +311,26 @@ final class _IdeaRowState extends ConsumerState<_IdeaRow>
                   YsBurstView(
                     play: _accept.isAnimating,
                     child: YsButton.neutral(
-                      label: 'Try it',
-                      semanticLabel: 'Try it: ${idea.title}',
+                      label: context.tr('Try it'),
+                      semanticLabel: context.tr('Try it: {name}', {
+                        'name': idea.title,
+                      }),
                       onPressed: _start,
                     ),
                   ),
                   const SizedBox(width: YsSpace.xs),
                   YsMenuAnchor(
-                    semanticLabel: 'Idea actions',
+                    semanticLabel: context.tr('Idea actions'),
                     onOpenChanged: (open) => setState(() => _menuOpen = open),
                     items: [
                       YsMenuItem(
-                        label: 'Give feedback',
+                        label: context.tr('Give feedback'),
                         icon: YsIcon.reply,
                         onSelected: () =>
                             setState(() => _feedbackOpen = !_feedbackOpen),
                       ),
                       YsMenuItem(
-                        label: 'Dismiss',
+                        label: context.tr('Dismiss'),
                         icon: YsIcon.close,
                         destructive: true,
                         onSelected: () =>
@@ -263,8 +340,10 @@ final class _IdeaRowState extends ConsumerState<_IdeaRow>
                     builder: (context, menu) => YsButton.icon(
                       icon: YsIcon.more,
                       onPressed: _busy ? null : () => menu.open(),
-                      semanticLabel: 'More actions for ${idea.title}',
-                      tooltip: 'More',
+                      semanticLabel: context.tr('More actions for {name}', {
+                        'name': idea.title,
+                      }),
+                      tooltip: context.tr('More'),
                       iconSize: YsLayout.inlineIcon,
                     ),
                   ),
@@ -287,8 +366,8 @@ final class _IdeaRowState extends ConsumerState<_IdeaRow>
           const SizedBox(height: YsSpace.sm),
           ProductInputRow(
             controller: _feedback,
-            placeholder: 'What do you think?',
-            action: 'Send',
+            placeholder: context.tr('What do you think?'),
+            action: context.tr('Send'),
             busy: _busy,
             onSubmit: () => unawaited(_send()),
           ),

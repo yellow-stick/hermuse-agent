@@ -41,8 +41,35 @@ abstract final class YsType {
     'Segoe UI Symbol',
   ];
 
+  /// Simplified Chinese sans faces tried for CJK glyphs [family] lacks, by
+  /// platform: Windows, Apple, Linux. Named explicitly because an engine
+  /// fallback without one may pick a serif or Japanese face (SimSun on
+  /// Windows), which clashes with Inter.
+  static const cjk = [
+    'Microsoft YaHei UI',
+    'Microsoft YaHei',
+    'PingFang SC',
+    'Hiragino Sans GB',
+    'Noto Sans CJK SC',
+    'Noto Sans SC',
+    'Source Han Sans SC',
+    'WenQuanYi Micro Hei',
+  ];
+
   /// Family of technical output (logs), the platform's monospace face.
+  ///
+  /// CSS resolves the generic name natively; the Flutter engine does not, so
+  /// Flutter faces pair it with [monoFallback].
   static const monoFamily = 'monospace';
+
+  /// Monospace faces tried when the engine cannot resolve [monoFamily]:
+  /// Windows, macOS, Linux, then a generic last resort.
+  static const monoFallback = [
+    'Consolas',
+    'Menlo',
+    'DejaVu Sans Mono',
+    'Courier New',
+  ];
 
   /// Route headers (Feed, Library, Goals).
   static const display = YsTextStyle(34, 40, YsWeight.semibold);

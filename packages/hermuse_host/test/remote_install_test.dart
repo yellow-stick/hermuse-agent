@@ -400,7 +400,7 @@ void main() {
                 .where(core.contains)
                 .toList();
         expect(stages(localEvents), stages(remoteEvents));
-        expect(local.forcedRepin, isTrue);
+        expect(local.pinnedRepository, isTrue);
         expect(local.computerPrepared, isTrue);
         expect(local.computerStarted, isTrue);
         expect(
@@ -796,7 +796,7 @@ void main() {
         server.health[RemoteInstallStep.hermes] = false;
         final events = await server.install(server.installer()).toList();
         expect(server.hermesStarted, isTrue);
-        expect(server.forcedRepin, isTrue);
+        expect(server.pinnedRepository, isTrue);
         expect(server.writes, isEmpty);
         expect(server.computerPrepared, isFalse);
         expect(
@@ -1243,7 +1243,7 @@ void main() {
       var loginAttempted = false;
       final client = MockClient((request) async {
         if (request.url.path == '/auth/password-login') loginAttempted = true;
-        return http.Response('{"version":"0.21.5","auth_required":false}', 200);
+        return http.Response('{"version":"0.23.6","auth_required":false}', 200);
       });
       await expectLater(
         verifyRemoteDashboard(outcome, RemoteCancellation(), client: client),
@@ -1462,7 +1462,7 @@ http.Response _webResponse(http.Request request) => switch (request.url.path) {
   '/relay/health' => http.Response('{"ok":true}', 200),
   '/relay/resolve' => http.Response('{"id":"up-1","label":null}', 200),
   '/hermes/up-1/api/status' => http.Response(
-    '{"version":"0.21.5","auth_required":true}',
+    '{"version":"0.23.6","auth_required":true}',
     200,
   ),
   _ => throw StateError('Unexpected web app request: ${request.url}'),
@@ -1518,7 +1518,7 @@ final class _Server implements RemoteShell {
   bool computerStarted = false;
   bool verified = false;
   bool computerPrepared = false;
-  bool forcedRepin = false;
+  bool pinnedRepository = false;
   bool caddyConflict = false;
   bool foreignPath = false;
   bool connectionRefused = false;
@@ -1810,7 +1810,8 @@ final class _Server implements RemoteShell {
       );
     }
     if (command.contains('--stage')) {
-      forcedRepin = command.contains('--force-commit');
+      pinnedRepository =
+          command.contains('--commit ') && command.contains('repository');
       final installed = jsonDecode(stageFrame) as Map<String, dynamic>;
       if (stageExitCode == 0 &&
           installed['ok'] == true &&
@@ -1934,7 +1935,7 @@ http.Response _dashboardResponse(http.Request request) {
   switch (request.url.path) {
     case '/api/status':
       return http.Response(
-        '{"version":"0.21.5","auth_required":true,"auth_providers":["basic"]}',
+        '{"version":"0.23.6","auth_required":true,"auth_providers":["basic"]}',
         200,
       );
     case '/auth/password-login':

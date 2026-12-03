@@ -9,6 +9,7 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../shell/brand.dart';
 import '../shell/screens.dart' show YsDialogError;
 import '../sidebar/side_chats.dart' show sideChatLabel;
@@ -247,7 +248,7 @@ final class ThreadViewState extends State<ThreadView> {
                 if (!widget.panelOpen) ...[
                   YsPressable(
                     onPressed: widget.onOpenPanel,
-                    semanticLabel: 'Open panel',
+                    semanticLabel: context.tr('Open panel'),
                     builder: (context, state) =>
                         YsAvatar(widget.avatar, size: 36),
                   ),
@@ -336,20 +337,20 @@ final class _ThreadHeader extends StatelessWidget {
     final main = controller.state.mainThread;
     if (thread.id == main.id) {
       return YsButton.pill(
-        label: 'Chats',
+        label: context.tr('Chats'),
         icon: YsIcon.menu,
         onPressed: onOpenChats,
       );
     }
-    final title = sideChatLabel(thread.title);
+    final title = sideChatLabel(thread.title, context: context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         YsButton.icon(
           icon: YsIcon.arrowLeft,
           onPressed: () => controller.openThread(main.id),
-          semanticLabel: 'Back to main chat',
-          tooltip: 'Back to main chat',
+          semanticLabel: context.tr('Back to main chat'),
+          tooltip: context.tr('Back to main chat'),
           size: 36,
           iconSize: 20,
           iconColor: palette.contentColor,
@@ -363,7 +364,7 @@ final class _ThreadHeader extends StatelessWidget {
               label: title,
               icon: YsIcon.menu,
               onPressed: onOpenChats,
-              semanticLabel: 'Chats: $title',
+              semanticLabel: context.tr('Chats: {title}', {'title': title}),
             ),
           ),
         ),
@@ -406,7 +407,7 @@ final class _ReplyPreview extends StatelessWidget {
                     TextSpan(
                       children: [
                         TextSpan(
-                          text: 'Replying to ',
+                          text: context.tr('Replying to '),
                           style: TextStyle(
                             color: palette.contentColor,
                             fontWeight: FontWeight.w500,
@@ -425,8 +426,8 @@ final class _ReplyPreview extends StatelessWidget {
                 YsButton.icon(
                   icon: YsIcon.close,
                   onPressed: onCancel,
-                  semanticLabel: 'Cancel reply',
-                  tooltip: 'Cancel reply',
+                  semanticLabel: context.tr('Cancel reply'),
+                  tooltip: context.tr('Cancel reply'),
                   size: 27,
                   iconSize: 16,
                 ),
@@ -502,8 +503,8 @@ final class _Composer extends StatelessWidget {
                       child: YsButton.icon(
                         icon: YsIcon.plus,
                         onPressed: () {},
-                        semanticLabel: 'Attach file',
-                        tooltip: 'Attach file',
+                        semanticLabel: context.tr('Attach file'),
+                        tooltip: context.tr('Attach file'),
                         size: 32,
                         iconSize: 20,
                       ),
@@ -515,8 +516,8 @@ final class _Composer extends StatelessWidget {
                         child: YsTextArea(
                           controller: controller,
                           focusNode: focusNode,
-                          placeholder: 'Message',
-                          semanticLabel: 'Message',
+                          placeholder: context.tr('Message'),
+                          semanticLabel: context.tr('Message'),
                           minLines: 1,
                           maxLines: 8,
                           onChanged: onChanged,
@@ -558,14 +559,14 @@ final class _Composer extends StatelessWidget {
                             ? _RoundAction(
                                 key: const ValueKey('stop'),
                                 onPressed: onStop,
-                                semanticLabel: 'Stop',
-                                tooltip: 'Stop',
+                                semanticLabel: context.tr('Stop'),
+                                tooltip: context.tr('Stop'),
                                 icon: YsIcon.stop,
                               )
                             : _RoundAction(
                                 key: const ValueKey('send'),
                                 onPressed: hasText ? onSend : null,
-                                semanticLabel: 'Send message',
+                                semanticLabel: context.tr('Send message'),
                                 icon: YsIcon.send,
                               ),
                       ),
@@ -662,9 +663,9 @@ final class _ConnectionBanner extends StatelessWidget {
       return _SignInBanner(instanceId: signInId, controller: controller);
     }
     final label = switch (connection) {
-      ChatConnection.connecting => 'Connecting…',
-      ChatConnection.reconnecting => 'Reconnecting…',
-      ChatConnection.error => error ?? 'Connection failed',
+      ChatConnection.connecting => context.tr('Connecting…'),
+      ChatConnection.reconnecting => context.tr('Reconnecting…'),
+      ChatConnection.error => error ?? context.tr('Connection failed'),
       ChatConnection.ready => '',
     };
     return DecoratedBox(
@@ -704,7 +705,7 @@ final class _ConnectionBanner extends StatelessWidget {
             if (isError) ...[
               const SizedBox(width: 8),
               YsButton.neutral(
-                label: 'Retry',
+                label: context.tr('Retry'),
                 onPressed: onRetry,
                 textStyle: YsType.small,
                 height: 28,
@@ -748,7 +749,7 @@ final class _SignInBannerState extends ConsumerState<_SignInBanner> {
     final username = _username.text.trim();
     final password = _password.text;
     if (username.isEmpty || password.isEmpty) {
-      setState(() => _error = 'Enter your username and password.');
+      setState(() => _error = context.tr('Enter your username and password.'));
       return;
     }
     setState(() {
@@ -794,7 +795,9 @@ final class _SignInBannerState extends ConsumerState<_SignInBanner> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Sign in again — the saved password was rejected.',
+                    context.tr(
+                      'Sign in again — the saved password was rejected.',
+                    ),
                     style: YsType.small.flutter.copyWith(
                       color: palette.errorColor,
                     ),
@@ -805,16 +808,16 @@ final class _SignInBannerState extends ConsumerState<_SignInBanner> {
             const SizedBox(height: 8),
             YsInputBox(
               controller: _username,
-              placeholder: 'Username',
-              semanticLabel: 'Username',
+              placeholder: context.tr('Username'),
+              semanticLabel: context.tr('Username'),
               icon: YsIcon.user,
               onSubmitted: (_) => unawaited(_signIn()),
             ),
             const SizedBox(height: 8),
             YsInputBox(
               controller: _password,
-              placeholder: 'Password',
-              semanticLabel: 'Password',
+              placeholder: context.tr('Password'),
+              semanticLabel: context.tr('Password'),
               icon: YsIcon.lock,
               obscure: true,
               onSubmitted: (_) => unawaited(_signIn()),
@@ -827,7 +830,9 @@ final class _SignInBannerState extends ConsumerState<_SignInBanner> {
             Align(
               alignment: Alignment.centerRight,
               child: YsButton.primary(
-                label: _busy ? 'Signing in…' : 'Sign in',
+                label: _busy
+                    ? context.tr('Signing in…')
+                    : context.tr('Sign in'),
                 onPressed: _busy ? null : () => unawaited(_signIn()),
               ),
             ),
@@ -871,13 +876,13 @@ final class _ModelPickerState extends ConsumerState<_ModelPicker> {
         const <AvailableModel>[];
     if (all.isEmpty) return const SizedBox.shrink();
     final current = widget.controller.state.model;
-    final label = current?.model ?? 'Default model';
+    final label = current?.model ?? context.tr('Default model');
     return Padding(
       padding: const EdgeInsets.only(left: 6, bottom: 6),
       child: Align(
         alignment: Alignment.centerLeft,
         child: YsMenuAnchor(
-          semanticLabel: 'Thread model',
+          semanticLabel: context.tr('Thread model'),
           onOpenChanged: (open) => setState(() => _open = open),
           items: [
             for (final model in all)
@@ -897,7 +902,7 @@ final class _ModelPickerState extends ConsumerState<_ModelPicker> {
           builder: (context, menu) => Semantics(
             container: true,
             button: true,
-            label: 'Thread model: $label',
+            label: context.tr('Thread model: {model}', {'model': label}),
             child: YsPressable(
               onPressed: menu.open,
               excludeSemantics: true,

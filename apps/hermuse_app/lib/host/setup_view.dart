@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
+
 /// A line above a setup checklist that concerns no single row: how the
 /// last run ended, what holds the whole system back, a stop in progress.
 @immutable
@@ -412,7 +414,7 @@ final class _InstallLogBoxState extends State<InstallLogBox> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Activity log',
+                          context.tr('Activity log'),
                           style: YsType.caption.flutter.copyWith(
                             color: palette.contentMutedColor,
                           ),
@@ -420,8 +422,12 @@ final class _InstallLogBoxState extends State<InstallLogBox> {
                       ),
                       YsButton.icon(
                         icon: _copied ? YsIcon.check : YsIcon.copy,
-                        semanticLabel: _copied ? 'Copied' : 'Copy log',
-                        tooltip: _copied ? 'Copied' : 'Copy log',
+                        semanticLabel: _copied
+                            ? context.tr('Copied')
+                            : context.tr('Copy log'),
+                        tooltip: _copied
+                            ? context.tr('Copied')
+                            : context.tr('Copy log'),
                         onPressed: widget.log.isEmpty ? null : _copy,
                       ),
                     ],
@@ -457,8 +463,7 @@ final class _InstallLogBoxState extends State<InstallLogBox> {
                         // WidgetsApp has no Material localization delegates.
                         // Selection and keyboard copy remain available.
                         contextMenuBuilder: null,
-                        style: YsType.code.flutter.copyWith(
-                          fontFamily: YsType.monoFamily,
+                        style: YsType.code.flutterMono.copyWith(
                           color: palette.contentMutedColor,
                         ),
                       ),

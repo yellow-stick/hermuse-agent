@@ -230,7 +230,7 @@ final class IdeasProvider extends $AsyncNotifierProvider<Ideas, List<Idea>> {
   /// Ideas, newest first.
   IdeasProvider._({
     required IdeasFamily super.from,
-    required (String, {int limit, String profile}) super.argument,
+    required (String, {int limit, String profile, String lang}) super.argument,
   }) : super(
          retry: null,
          name: r'ideasProvider',
@@ -264,7 +264,7 @@ final class IdeasProvider extends $AsyncNotifierProvider<Ideas, List<Idea>> {
   }
 }
 
-String _$ideasHash() => r'dfb4d8de5030df2d60b1263d5985caac4414ae6a';
+String _$ideasHash() => r'5ac004b243d95cc52c2da4eedd843d2996105b3b';
 
 /// Ideas, newest first.
 
@@ -275,7 +275,7 @@ final class IdeasFamily extends $Family
           AsyncValue<List<Idea>>,
           List<Idea>,
           FutureOr<List<Idea>>,
-          (String, {int limit, String profile})
+          (String, {int limit, String profile, String lang})
         > {
   IdeasFamily._()
     : super(
@@ -292,8 +292,9 @@ final class IdeasFamily extends $Family
     String instanceId, {
     int limit = 200,
     String profile = 'default',
+    String lang = 'en',
   }) => IdeasProvider._(
-    argument: (instanceId, limit: limit, profile: profile),
+    argument: (instanceId, limit: limit, profile: profile, lang: lang),
     from: this,
   );
 
@@ -304,15 +305,18 @@ final class IdeasFamily extends $Family
 /// Ideas, newest first.
 
 abstract class _$Ideas extends $AsyncNotifier<List<Idea>> {
-  late final _$args = ref.$arg as (String, {int limit, String profile});
+  late final _$args =
+      ref.$arg as (String, {int limit, String profile, String lang});
   String get instanceId => _$args.$1;
   int get limit => _$args.limit;
   String get profile => _$args.profile;
+  String get lang => _$args.lang;
 
   FutureOr<List<Idea>> build(
     String instanceId, {
     int limit = 200,
     String profile = 'default',
+    String lang = 'en',
   });
   @$mustCallSuper
   @override
@@ -328,7 +332,12 @@ abstract class _$Ideas extends $AsyncNotifier<List<Idea>> {
             >;
     return element.handleCreate(
       ref,
-      () => build(_$args.$1, limit: _$args.limit, profile: _$args.profile),
+      () => build(
+        _$args.$1,
+        limit: _$args.limit,
+        profile: _$args.profile,
+        lang: _$args.lang,
+      ),
     );
   }
 }

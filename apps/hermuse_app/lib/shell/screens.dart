@@ -6,6 +6,7 @@ import 'package:hermes_client/hermes_client.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import 'mascot.dart';
 
 /// Shared dialog card: paper surface, r22 bubble radius, 32/28 padding,
@@ -232,6 +233,7 @@ final class _CommandBoxState extends State<CommandBox> {
                 widget.command,
                 style: TextStyle(
                   fontFamily: YsType.monoFamily,
+                  fontFamilyFallback: YsType.monoFallback,
                   fontSize: 13,
                   height: 20 / 13,
                   color: palette.contentColor,
@@ -240,7 +242,7 @@ final class _CommandBoxState extends State<CommandBox> {
             ),
             const SizedBox(width: 8),
             YsButton.neutral(
-              label: _copied ? 'Copied' : 'Copy',
+              label: _copied ? context.tr('Copied') : context.tr('Copy'),
               onPressed: _copy,
               textStyle: YsType.small,
               height: 28,
@@ -289,8 +291,7 @@ final class _SignInBoxState extends State<SignInBox> {
     final caption = YsType.caption.flutter.copyWith(
       color: palette.contentMutedColor,
     );
-    final value = YsType.small.flutter.copyWith(
-      fontFamily: YsType.monoFamily,
+    final value = YsType.small.flutterMono.copyWith(
       color: palette.contentColor,
     );
     return DecoratedBox(
@@ -305,10 +306,10 @@ final class _SignInBoxState extends State<SignInBox> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Username', style: caption),
+            Text(context.tr('Username'), style: caption),
             SelectableText(widget.username, style: value),
             const SizedBox(height: YsSpace.sm),
-            Text('Password', style: caption),
+            Text(context.tr('Password'), style: caption),
             Row(
               children: [
                 Expanded(
@@ -316,7 +317,7 @@ final class _SignInBoxState extends State<SignInBox> {
                       ? SelectableText(widget.password, style: value)
                       // Fixed width: the hidden value does not tell its length.
                       : Semantics(
-                          label: 'Password hidden',
+                          label: context.tr('Password hidden'),
                           child: ExcludeSemantics(
                             child: Text('••••••••••••', style: value),
                           ),
@@ -324,13 +325,13 @@ final class _SignInBoxState extends State<SignInBox> {
                 ),
                 const SizedBox(width: YsSpace.sm),
                 YsButton.neutral(
-                  label: _shown ? 'Hide' : 'Show',
+                  label: _shown ? context.tr('Hide') : context.tr('Show'),
                   onPressed: () => setState(() => _shown = !_shown),
                   textStyle: YsType.small,
                 ),
                 const SizedBox(width: YsSpace.sm),
                 YsButton.neutral(
-                  label: _copied ? 'Copied' : 'Copy',
+                  label: _copied ? context.tr('Copied') : context.tr('Copy'),
                   onPressed: _copy,
                   textStyle: YsType.small,
                 ),
@@ -500,17 +501,23 @@ final class WelcomeScreen extends ConsumerWidget {
     final cards = [
       YsChoiceCard(
         art: YsArt.remote,
-        title: 'Connect to a machine',
+        title: context.tr('Connect to a machine'),
         body: onInstall == null
-            ? 'A Hermes already running on a server or another computer.'
-            : 'Use a server or another computer, with or without Hermes.',
+            ? context.tr(
+                'A Hermes already running on a server or another computer.',
+              )
+            : context.tr(
+                'Use a server or another computer, with or without Hermes.',
+              ),
         onPressed: onConnect,
       ),
       if (onInstall case final install?)
         YsChoiceCard(
           art: YsArt.local,
-          title: 'Install Hermes on this computer',
-          body: 'Hermuse installs it here and keeps it running for you.',
+          title: context.tr('Install Hermes on this computer'),
+          body: context.tr(
+            'Hermuse installs it here and keeps it running for you.',
+          ),
           onPressed: install,
         ),
     ];
@@ -526,7 +533,7 @@ final class WelcomeScreen extends ConsumerWidget {
                 const HermuseMascot(),
                 const SizedBox(height: YsSpace.xl),
                 Text(
-                  "Hi, I'm Hermuse",
+                  context.tr("Hi, I'm Hermuse"),
                   textAlign: TextAlign.center,
                   style: YsType.title.flutter.copyWith(
                     color: palette.contentColor,
@@ -534,7 +541,9 @@ final class WelcomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: YsSpace.sm),
                 Text(
-                  'I run on your own Hermes Agent. How do you want to start?',
+                  context.tr(
+                    'I run on your own Hermes Agent. How do you want to start?',
+                  ),
                   textAlign: TextAlign.center,
                   style: YsType.body.flutter.copyWith(
                     color: palette.contentMutedColor,
@@ -571,7 +580,7 @@ final class WelcomeScreen extends ConsumerWidget {
                 if (onUninstall case final uninstall?) ...[
                   const SizedBox(height: YsSpace.lg),
                   YsButton.neutral(
-                    label: 'Review local installation',
+                    label: context.tr('Review local installation'),
                     onPressed: uninstall,
                   ),
                 ],
@@ -596,11 +605,17 @@ final class KeystoreErrorScreen extends StatelessWidget {
     child: YsDialogCard(
       children: [
         YsDialogArt(YsArt.unreachable),
-        const YsDialogTitle('Secure storage unavailable'),
+        YsDialogTitle(context.tr('Secure storage unavailable')),
         YsDialogBody(
-          'Hermuse keeps your Hermes credentials in the system keyring, '
-          'which could not be reached. Nothing was stored in plain text.\n\n'
-          'Unlock the system keyring, then restart Hermuse.\n\n$error',
+          context.tr(
+            'Hermuse keeps your Hermes credentials in the system keyring, '
+            'which could not be reached. Nothing was stored in plain text.'
+            '\n\n'
+            'Unlock the system keyring, then restart Hermuse.'
+            '\n\n'
+            '{error}',
+            {'error': error},
+          ),
         ),
       ],
     ),
@@ -626,16 +641,16 @@ final class ChatErrorScreen extends StatelessWidget {
       child: YsDialogCard(
         children: [
           YsDialogArt(YsArt.unreachable),
-          const YsDialogTitle('Could not open the chat'),
+          YsDialogTitle(context.tr('Could not open the chat')),
           YsDialogBody(describeError(error)),
           Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              YsButton.primary(label: 'Retry', onPressed: onRetry),
+              YsButton.primary(label: context.tr('Retry'), onPressed: onRetry),
               const SizedBox(width: 12),
               YsButton.neutral(
-                label: 'Instances',
+                label: context.tr('Instances'),
                 onPressed: onManageInstances,
               ),
             ],

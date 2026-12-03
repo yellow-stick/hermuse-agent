@@ -96,6 +96,15 @@ final class FeedGeneration {
   final bool started;
 }
 
+/// How often both apps re-read the feed list after Generate, and for how
+/// many reads: an edition takes minutes to be written, so the page polls
+/// until the new posts appear instead of asking the user to reload. An
+/// edition publishes one to five posts: [feedEditionStableReads] unchanged
+/// reads after the first one landed end the watch, not the first post.
+const feedEditionRefreshEvery = Duration(seconds: 20);
+const feedEditionRefreshReads = 24;
+const feedEditionStableReads = 2;
+
 /// An idea. Shape: `{id, title, pitch, group, first_step, file,
 /// created_at, feedback: [{at, text}], seeded, icon}`. Starter-catalog
 /// ideas ([seeded], ids `seed-…`) carry no file nor creation time.
@@ -420,7 +429,7 @@ const hermusePluginByHandGuide =
 /// Version of the Hermuse plugin these apps are built with: the desktop app
 /// bundles it (`plugin.yaml`), and a remote Hermes running an older one is
 /// offered the update.
-const hermusePluginVersion = '0.5.0';
+const hermusePluginVersion = '0.5.1';
 
 /// Hermes' agent-plugin management API.
 const _pluginsApi = '/api/dashboard/agent-plugins';
@@ -782,13 +791,17 @@ class Ideas extends _$Ideas {
     String instanceId, {
     int limit = 200,
     String profile = 'default',
+    String lang = 'en',
   }) async {
     await _requirePlugin(ref, instanceId);
     final rest = await ref.watch(
       restClientProvider(instanceId, profile: profile).future,
     );
+    // `lang` selects the language of the plugin's starter catalog; the
+    // agent's own ideas are already written in the user's language.
     final body = await rest.getJson('$hermusePluginRoute/ideas', {
       'limit': '$limit',
+      'lang': lang,
     });
     return [
       for (final e in ((body['ideas'] as List?) ?? const []))
@@ -836,15 +849,24 @@ class Ideas extends _$Ideas {
   }
 }
 
-/// What the "New goal" form still needs before "Create goal" works (the
-/// server requires a title and a why), or null once both are filled.
-String? goalCreateHint({required String title, required String why}) =>
-    switch ((title.trim().isEmpty, why.trim().isEmpty)) {
-      (true, true) => 'Add a title and say why it matters to create the goal.',
-      (true, false) => 'Add a title to create the goal.',
-      (false, true) => 'Say why it matters to create the goal.',
-      (false, false) => null,
-    };
+/// What the "New goal" form still needs before "Create goal" works: a title.
+/// The why and the target date are optional — a goal set by hand can start
+/// sparse, and the agent fills in its own when it tracks one.
+String? goalCreateHint({required String title}) =>
+    title.trim().isEmpty ? 'Add a title to create the goal.' : null;
+
+/// What the Goals page's "Let Hermuse create it" entry sends to the main
+/// chat: the user's own description of the goal, for the agent to track.
+String goalIntentSeed(String description) =>
+    'Create this goal for me with goal_track, source "user": '
+    '${description.trim()}';
+
+/// What the Ideas page's "Ask Hermuse for ideas" entry sends to the main
+/// chat: the agent thinks of fresh ideas and stores each with `idea_propose`.
+const ideaIntentSeed =
+    'Suggest a few new ideas worth doing for me and save each one with '
+    'idea_propose, grouped sensibly. Only propose things you can actually '
+    'carry out.';
 
 /// Goals, newest first.
 @riverpod

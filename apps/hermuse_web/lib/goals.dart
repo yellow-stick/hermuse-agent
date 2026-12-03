@@ -20,18 +20,23 @@ import 'screens.dart';
 /// user), subgoals nested under their parent, each row with a done box, its
 /// live status line and a "…" menu (Complete, Add subgoal, Rename, Delete);
 /// completing a goal moves it to the folded "Completed goals", where its
-/// box (or "Mark not done") reactivates it; then "Create a goal"
-/// categories. A row opens the detail dialog with the summary and dated
+/// box (or "Mark not done") reactivates it; then "Create a goal" categories
+/// and the "Let Hermuse create it" row, which sends a described goal to the
+/// main chat. A row opens the detail dialog with the summary and dated
 /// activity timeline.
 class HermuseGoals extends StatefulComponent {
   const HermuseGoals({
     required this.instance,
     required this.profile,
+    required this.onCreateGoal,
     super.key,
   });
 
   final HermesInstance instance;
   final String profile;
+
+  /// Sends the described goal to the main chat for the agent to track.
+  final ValueChanged<String> onCreateGoal;
 
   @override
   State<HermuseGoals> createState() => _HermuseGoalsState();
@@ -225,6 +230,9 @@ class _HermuseGoalsState extends State<HermuseGoals> {
   String? _detailId;
   String? _createCategory;
 
+  /// The "Let Hermuse create a goal" dialog is open.
+  var _intentOpen = false;
+
   /// The open "…" menu: the goal it acts on and where it opens.
   ({Goal goal, YsMenuAnchor at})? _menu;
 
@@ -334,6 +342,17 @@ class _HermuseGoalsState extends State<HermuseGoals> {
             ),
           div(classes: 'hermuse-route-section', [
             h2(classes: 'hermuse-route-section-head', [.text('Create a goal')]),
+            YsPressable(
+              onPressed: () => setState(() => _intentOpen = true),
+              label: 'Ask Hermuse to create a goal',
+              classes: 'hermuse-goals-category ys-lift ys-press',
+              builder: (context, press) => .fragment([
+                span(classes: 'hermuse-goals-category-label', [
+                  .text('Let Hermuse create it'),
+                ]),
+                YsIconView(YsIcon.sparkles, size: 18),
+              ]),
+            ),
             for (final category in hermuseGoalCategories)
               YsPressable(
                 onPressed: () => setState(() => _createCategory = category),
@@ -370,6 +389,18 @@ class _HermuseGoalsState extends State<HermuseGoals> {
             profile: component.profile,
             category: category,
             onCreated: () => setState(() => _createCategory = null),
+          ),
+        ),
+      if (_intentOpen)
+        YsDialog(
+          title: 'Let Hermuse create a goal',
+          onClose: () => setState(() => _intentOpen = false),
+          child: _GoalIntent(
+            onCancel: () => setState(() => _intentOpen = false),
+            onSubmit: (description) {
+              setState(() => _intentOpen = false);
+              component.onCreateGoal(goalIntentSeed(description));
+            },
           ),
         ),
       if (_prompt case final prompt?)
@@ -830,7 +861,7 @@ class _GoalCreateState extends State<_GoalCreate> {
   String? _error;
 
   /// What the form still needs before Create works; null once ready.
-  String? get _hint => goalCreateHint(title: _title, why: _why);
+  String? get _hint => goalCreateHint(title: _title);
 
   @override
   Component build(BuildContext context) => .fragment([
@@ -845,7 +876,7 @@ class _GoalCreateState extends State<_GoalCreate> {
       ),
     ),
     YsField(
-      label: 'Why',
+      label: 'Why (optional)',
       child: YsTextBox(
         value: _why,
         onChanged: (v) => setState(() => _why = v),
@@ -909,6 +940,48 @@ class _GoalCreateState extends State<_GoalCreate> {
                 }
                 if (mounted) setState(() => _busy = false);
               },
+      ),
+    ]),
+  ]);
+}
+
+/// "Let Hermuse create it": the user describes the goal in their own words
+/// and the main chat gets a seed asking the agent to track it.
+class _GoalIntent extends StatefulComponent {
+  const _GoalIntent({required this.onCancel, required this.onSubmit});
+
+  final VoidCallback onCancel;
+  final ValueChanged<String> onSubmit;
+
+  @override
+  State<_GoalIntent> createState() => _GoalIntentState();
+}
+
+class _GoalIntentState extends State<_GoalIntent> {
+  var _text = '';
+
+  @override
+  Component build(BuildContext context) => .fragment([
+    YsField(
+      label: 'Goal',
+      child: YsTextBox(
+        value: _text,
+        onChanged: (v) => setState(() => _text = v),
+        placeholder: 'A goal in a sentence or two: what, and by when.',
+        name: 'goal-intent',
+        label: 'Describe your goal',
+        minHeight: 100,
+        maxHeight: 220,
+      ),
+    ),
+    div(classes: 'hermuse-ob-row', [
+      div(classes: 'hermuse-ob-grow', const []),
+      YsButton.neutral(label: 'Cancel', onPressed: () => component.onCancel()),
+      YsButton.primary(
+        label: 'Ask Hermuse',
+        onPressed: _text.trim().isEmpty
+            ? null
+            : () => component.onSubmit(_text.trim()),
       ),
     ]),
   ]);

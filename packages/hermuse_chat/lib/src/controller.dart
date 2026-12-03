@@ -1018,7 +1018,8 @@ final class ChatController {
       case MessageStartEvent():
         _startTurn(threadId);
       case MessageDeltaEvent(:final payload):
-        _appendText(threadId, payload.text);
+        final delta = payload.text;
+        if (delta != null) _appendText(threadId, delta);
       // The live status line: an explained wait (API retry backoff, slow
       // provider) shows on the pending turn; spinner chatter clears it.
       case ThinkingDeltaEvent(:final payload):
@@ -1579,30 +1580,18 @@ final class ChatController {
         ];
         pending = _PendingRequest(request.id, approval: true);
       case ClarifyServerRequest(:final params):
-        final questions = params.questions;
-        if (questions != null && questions.isNotEmpty) {
-          blocks = [
-            for (final q in questions)
-              ChoiceBlock(
-                prompt: q.question,
-                options: q.choices ?? const [],
-                customPlaceholder: 'Type your answer',
-              ),
-          ];
-          pending = _PendingRequest(
-            request.id,
-            questionIds: [for (final q in questions) q.qid],
-          );
-        } else {
-          blocks = [
+        blocks = [
+          for (final q in params.questions)
             ChoiceBlock(
-              prompt: params.question ?? '',
-              options: params.choices ?? const [],
+              prompt: q.question,
+              options: q.choices ?? const [],
               customPlaceholder: 'Type your answer',
             ),
-          ];
-          pending = _PendingRequest(request.id);
-        }
+        ];
+        pending = _PendingRequest(
+          request.id,
+          questionIds: [for (final q in params.questions) q.qid],
+        );
       default:
         throw UnsupportedError('${request.method} is not supported yet');
     }
@@ -1696,11 +1685,7 @@ final class ChatController {
       return;
     }
     final qids = pending.questionIds;
-    if (qids == null) {
-      _postAnswer(threadId, messageId, pending, trimmed);
-      _resolve(messageId, ClarifyResult(answer: trimmed));
-      return;
-    }
+    if (qids == null) return;
     pending.answers[qids[blockIndex]] = trimmed;
     if (pending.answers.length == qids.length) {
       _postAnswer(

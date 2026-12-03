@@ -1,10 +1,10 @@
 name: hermuse
-version: 0.5.0
+version: 0.5.1
 description: "Hermuse product layer: Feed, Ideas, Goals, Activity tasks, Library artifacts, Reflections and proactive preferences, stored as human-readable files under HERMES_HOME/hermuse/."
 author: Yellow Stick
 license: AGPL-3.0-only
 kind: standalone
-requires_hermes: ">=0.21.5,<0.22"
+requires_hermes: ">=0.23.6,<0.24"
 platforms:
   - linux
   - macos

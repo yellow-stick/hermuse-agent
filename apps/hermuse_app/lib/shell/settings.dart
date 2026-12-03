@@ -6,7 +6,9 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import 'agent_avatar.dart' show avatarErrorText;
+import 'default_agent_portrait_section.dart';
 
 /// A part of Settings another surface can open directly.
 enum SettingsSection { imageGeneration }
@@ -41,11 +43,19 @@ final class SettingsMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => YsMenuAnchor(
-    semanticLabel: 'Settings menu',
+    semanticLabel: context.tr('Settings menu'),
     items: [
-      YsMenuItem(label: 'Settings', icon: YsIcon.menu, onSelected: onSettings),
+      YsMenuItem(
+        label: context.tr('Settings'),
+        icon: YsIcon.menu,
+        onSelected: onSettings,
+      ),
       if (onInstances case final open?)
-        YsMenuItem(label: 'Instances', icon: YsIcon.monitor, onSelected: open),
+        YsMenuItem(
+          label: context.tr('Instances'),
+          icon: YsIcon.monitor,
+          onSelected: open,
+        ),
     ],
     builder: builder,
   );
@@ -80,7 +90,11 @@ final class SettingsScreen extends ConsumerStatefulWidget {
 
 final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _saving = false;
+  bool _savingLanguage = false;
+  bool _savingScheme = false;
   String? _saveError;
+  String? _languageError;
+  String? _schemeError;
   final _imageGeneration = GlobalKey();
 
   @override
@@ -107,11 +121,55 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } catch (_) {
       if (mounted) {
         setState(
-          () => _saveError = 'Appearance could not be saved. Try again.',
+          () => _saveError = context.tr(
+            'Appearance could not be saved. Try again.',
+          ),
         );
       }
     } finally {
       if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _selectScheme(YsThemeScheme scheme) async {
+    if (_savingScheme) return;
+    setState(() {
+      _savingScheme = true;
+      _schemeError = null;
+    });
+    try {
+      await ref.read(appThemeSchemeProvider.notifier).setScheme(scheme);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _schemeError = context.tr(
+            'Appearance could not be saved. Try again.',
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingScheme = false);
+    }
+  }
+
+  Future<void> _selectLanguage(AppLanguage language) async {
+    if (_savingLanguage) return;
+    setState(() {
+      _savingLanguage = true;
+      _languageError = null;
+    });
+    try {
+      await ref.read(appLanguageProvider.notifier).setLanguage(language);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _languageError = context.tr(
+            'Appearance could not be saved. Try again.',
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingLanguage = false);
     }
   }
 
@@ -120,6 +178,9 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final palette = YsTheme.of(context);
     final preference = ref.watch(appThemeProvider);
     final mode = preference.value ?? YsThemeMode.dark;
+    final language = ref.watch(appLanguageProvider);
+    final schemePreference = ref.watch(appThemeSchemeProvider);
+    final scheme = schemePreference.value ?? YsThemeScheme.yellow;
     final busy = _saving || preference.isLoading;
     return ColoredBox(
       color: palette.canvasColor,
@@ -133,8 +194,8 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: YsButton.icon(
                   icon: YsIcon.close,
                   onPressed: widget.onClose,
-                  semanticLabel: 'Close settings',
-                  tooltip: 'Close settings',
+                  semanticLabel: context.tr('Close settings'),
+                  tooltip: context.tr('Close settings'),
                   autofocus: true,
                   size: 44,
                 ),
@@ -156,10 +217,13 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('Settings', style: YsType.display.flutter),
+                        Text(
+                          context.tr('Settings'),
+                          style: YsType.display.flutter,
+                        ),
                         const SizedBox(height: YsSpace.sm),
                         Text(
-                          'Make Hermuse feel like home.',
+                          context.tr('Make Hermuse feel like home.'),
                           style: YsType.body.flutter.copyWith(
                             color: palette.contentMutedColor,
                           ),
@@ -169,10 +233,15 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text('Appearance', style: YsType.title.flutter),
+                              Text(
+                                context.tr('Appearance'),
+                                style: YsType.title.flutter,
+                              ),
                               const SizedBox(height: YsSpace.sm),
                               Text(
-                                'Choose how Hermuse looks on this device.',
+                                context.tr(
+                                  'Choose how Hermuse looks on this device.',
+                                ),
                                 style: YsType.body.flutter.copyWith(
                                   color: palette.contentMutedColor,
                                 ),
@@ -225,12 +294,151 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   );
                                 },
                               ),
+                              const SizedBox(height: YsSpace.lg),
+                              Text(
+                                context.tr('Color scheme'),
+                                style: YsType.label.flutter.copyWith(
+                                  color: palette.contentColor,
+                                ),
+                              ),
+                              const SizedBox(height: YsSpace.xs),
+                              Text(
+                                context.tr(
+                                  'Choose an accent and surface palette.',
+                                ),
+                                style: YsType.caption.flutter.copyWith(
+                                  color: palette.contentMutedColor,
+                                ),
+                              ),
+                              const SizedBox(height: YsSpace.md),
+                              Wrap(
+                                spacing: YsSpace.sm,
+                                runSpacing: YsSpace.sm,
+                                children: [
+                                  for (final choice in YsThemeScheme.values)
+                                    _SchemeChoice(
+                                      scheme: choice,
+                                      label: _schemeLabel(context, choice),
+                                      dark:
+                                          mode == YsThemeMode.dark ||
+                                          (mode == YsThemeMode.system &&
+                                              MediaQuery.platformBrightnessOf(
+                                                    context,
+                                                  ) ==
+                                                  Brightness.dark),
+                                      selected: scheme == choice,
+                                      onPressed:
+                                          _savingScheme ||
+                                              schemePreference.hasError
+                                          ? null
+                                          : () => _selectScheme(choice),
+                                    ),
+                                ],
+                              ),
+                              if (_savingScheme) ...[
+                                const SizedBox(height: YsSpace.sm),
+                                Text(
+                                  context.tr('Saving…'),
+                                  style: YsType.caption.flutter,
+                                ),
+                              ],
+                              if (_schemeError != null ||
+                                  schemePreference.hasError) ...[
+                                const SizedBox(height: YsSpace.sm),
+                                Text(
+                                  _schemeError ??
+                                      context.tr(
+                                        'Appearance could not be loaded.',
+                                      ),
+                                  style: YsType.body.flutter.copyWith(
+                                    color: palette.errorColor,
+                                  ),
+                                ),
+                                if (schemePreference.hasError) ...[
+                                  const SizedBox(height: YsSpace.xs),
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: YsButton.neutral(
+                                      label: context.tr('Try again'),
+                                      onPressed: () => ref.invalidate(
+                                        appThemeSchemeProvider,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                              const SizedBox(height: YsSpace.lg),
+                              Text(
+                                context.tr('Interface language'),
+                                style: YsType.label.flutter.copyWith(
+                                  color: palette.contentColor,
+                                ),
+                              ),
+                              const SizedBox(height: YsSpace.xs),
+                              Text(
+                                context.tr(
+                                  'Choose the language Hermuse uses on this device.',
+                                ),
+                                style: YsType.caption.flutter.copyWith(
+                                  color: palette.contentMutedColor,
+                                ),
+                              ),
+                              const SizedBox(height: YsSpace.md),
+                              Wrap(
+                                spacing: YsSpace.sm,
+                                runSpacing: YsSpace.sm,
+                                children: [
+                                  for (final choice in AppLanguage.values)
+                                    _LanguageChoice(
+                                      label: _languageLabel(context, choice),
+                                      selected:
+                                          (language.value ??
+                                              AppLanguage.system) ==
+                                          choice,
+                                      onPressed:
+                                          _savingLanguage || language.hasError
+                                          ? null
+                                          : () => _selectLanguage(choice),
+                                    ),
+                                ],
+                              ),
+                              if (_savingLanguage) ...[
+                                const SizedBox(height: YsSpace.sm),
+                                Text(
+                                  context.tr('Saving…'),
+                                  style: YsType.caption.flutter,
+                                ),
+                              ],
+                              if (_languageError != null ||
+                                  language.hasError) ...[
+                                const SizedBox(height: YsSpace.sm),
+                                Text(
+                                  _languageError ??
+                                      context.tr(
+                                        'Appearance could not be loaded.',
+                                      ),
+                                  style: YsType.body.flutter.copyWith(
+                                    color: palette.errorColor,
+                                  ),
+                                ),
+                                if (language.hasError) ...[
+                                  const SizedBox(height: YsSpace.xs),
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: YsButton.neutral(
+                                      label: context.tr('Try again'),
+                                      onPressed: () =>
+                                          ref.invalidate(appLanguageProvider),
+                                    ),
+                                  ),
+                                ],
+                              ],
                               if (busy) ...[
                                 const SizedBox(height: YsSpace.md),
                                 Text(
                                   _saving
-                                      ? 'Saving appearance…'
-                                      : 'Loading appearance…',
+                                      ? context.tr('Saving appearance…')
+                                      : context.tr('Loading appearance…'),
                                   style: YsType.caption.flutter,
                                 ),
                               ],
@@ -239,7 +447,9 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 const SizedBox(height: YsSpace.md),
                                 Text(
                                   _saveError ??
-                                      'Appearance could not be loaded.',
+                                      context.tr(
+                                        'Appearance could not be loaded.',
+                                      ),
                                   style: YsType.body.flutter.copyWith(
                                     color: palette.errorColor,
                                   ),
@@ -249,7 +459,7 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   Align(
                                     alignment: Alignment.centerLeft,
                                     child: YsButton.neutral(
-                                      label: 'Try again',
+                                      label: context.tr('Try again'),
                                       onPressed: () =>
                                           ref.invalidate(appThemeProvider),
                                     ),
@@ -259,6 +469,12 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ],
                           ),
                         ),
+                        if (widget.instanceId.isNotEmpty) ...[
+                          const SizedBox(height: YsSpace.lg),
+                          DefaultAgentPortraitSection(
+                            instanceId: widget.instanceId,
+                          ),
+                        ],
                         if (widget.instanceId.isNotEmpty) ...[
                           const SizedBox(height: YsSpace.lg),
                           _PermissionsSection(
@@ -287,7 +503,7 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text(
-                                    'Yellow Stick account',
+                                    context.tr('Yellow Stick account'),
                                     style: YsType.title.flutter,
                                   ),
                                   DecoratedBox(
@@ -303,7 +519,7 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                         vertical: YsSpace.sm,
                                       ),
                                       child: Text(
-                                        'Work in progress',
+                                        context.tr('Work in progress'),
                                         style: YsType.caption.flutter.copyWith(
                                           color: palette.contentColor,
                                         ),
@@ -320,19 +536,21 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ),
                               const SizedBox(height: YsSpace.md),
                               Text(
-                                'A place for your account.',
+                                context.tr('A place for your account.'),
                                 style: YsType.heading.flutter,
                               ),
                               const SizedBox(height: YsSpace.sm),
                               Text(
-                                'Yellow Stick sign-in is not available yet. You can keep using Hermuse and manage your instances without an account.',
+                                context.tr(
+                                  'Yellow Stick sign-in is not available yet. You can keep using Hermuse and manage your instances without an account.',
+                                ),
                                 style: YsType.body.flutter.copyWith(
                                   color: palette.contentMutedColor,
                                 ),
                               ),
                               const SizedBox(height: YsSpace.lg),
-                              const YsButton.primary(
-                                label: 'Sign in with Yellow Stick',
+                              YsButton.primary(
+                                label: context.tr('Sign in with Yellow Stick'),
                                 icon: YsIcon.user,
                                 onPressed: null,
                               ),
@@ -372,15 +590,21 @@ final class _SectionCard extends StatelessWidget {
 }
 
 /// What each approvals mode means, in one line.
-String approvalsModeHelp(ApprovalsMode mode) => switch (mode) {
-  ApprovalsMode.smart =>
+String approvalsModeHelp(
+  BuildContext context,
+  ApprovalsMode mode,
+) => switch (mode) {
+  ApprovalsMode.smart => context.tr(
     'Your agent judges which commands are risky and asks you only for those.',
-  ApprovalsMode.manual =>
+  ),
+  ApprovalsMode.manual => context.tr(
     'Your agent asks before every command that could change or delete '
-        'something.',
-  ApprovalsMode.off =>
-    'Your agent runs every command without asking. Use only on a server you '
-        'can rebuild.',
+    'something.',
+  ),
+  ApprovalsMode.off => context.tr(
+    'Your agent runs every command without asking. Use only on a server '
+    'you can rebuild.',
+  ),
 };
 
 /// Settings → Permissions: when the open agent asks before risky commands.
@@ -420,7 +644,11 @@ final class _PermissionsSectionState
           )
           .set(mode);
     } catch (error) {
-      if (mounted) setState(() => _error = 'Not saved: $error');
+      if (mounted) {
+        setState(
+          () => _error = context.tr('Not saved: {error}', {'error': '$error'}),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = null);
     }
@@ -438,40 +666,52 @@ final class _PermissionsSectionState
     final muted = YsType.body.flutter.copyWith(
       color: palette.contentMutedColor,
     );
-    final who = widget.agentName.isEmpty ? 'your agent' : widget.agentName;
+    final who = widget.agentName.isEmpty
+        ? context.tr('your agent')
+        : widget.agentName;
     return _SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Permissions', style: YsType.title.flutter),
+          Text(context.tr('Permissions'), style: YsType.title.flutter),
           const SizedBox(height: YsSpace.sm),
-          Text('When $who asks before running risky commands.', style: muted),
+          Text(
+            context.tr('When {who} asks before running risky commands.', {
+              'who': who,
+            }),
+            style: muted,
+          ),
           const SizedBox(height: YsSpace.lg),
           if (current == null && setting.hasError) ...[
             Text(
-              'Permissions could not be loaded: ${setting.error}',
+              context.tr('Permissions could not be loaded: {error}', {
+                'error': '${setting.error}',
+              }),
               style: YsType.body.flutter.copyWith(color: palette.errorColor),
             ),
             const SizedBox(height: YsSpace.sm),
             Align(
               alignment: Alignment.centerLeft,
               child: YsButton.neutral(
-                label: 'Try again',
+                label: context.tr('Try again'),
                 onPressed: () => ref.invalidate(provider),
               ),
             ),
           ] else if (current == null)
-            Text('Loading permissions…', style: YsType.caption.flutter)
+            Text(
+              context.tr('Loading permissions…'),
+              style: YsType.caption.flutter,
+            )
           else
             Semantics(
-              label: 'Approvals',
+              label: context.tr('Approvals'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final mode in ApprovalsMode.values)
                     _RadioRow(
-                      label: mode.label,
-                      help: approvalsModeHelp(mode),
+                      label: context.tr(mode.label),
+                      help: approvalsModeHelp(context, mode),
                       selected: (_saving ?? current) == mode,
                       onPressed: _saving == null && mode != current
                           ? () => _select(mode)
@@ -482,7 +722,7 @@ final class _PermissionsSectionState
             ),
           if (_saving != null) ...[
             const SizedBox(height: YsSpace.sm),
-            Text('Saving…', style: YsType.caption.flutter),
+            Text(context.tr('Saving…'), style: YsType.caption.flutter),
           ],
           if (_error case final error?) ...[
             const SizedBox(height: YsSpace.sm),
@@ -613,15 +853,17 @@ final class _ConnectorsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Connectors', style: YsType.title.flutter),
+          Text(context.tr('Connectors'), style: YsType.title.flutter),
           const SizedBox(height: YsSpace.lg),
           YsIconWidget(YsIcon.link, size: 32, color: palette.contentMutedColor),
           const SizedBox(height: YsSpace.md),
-          Text('No connectors yet', style: YsType.heading.flutter),
+          Text(context.tr('No connectors yet'), style: YsType.heading.flutter),
           const SizedBox(height: YsSpace.sm),
           Text(
-            'Connectors will let your agent reach your other accounts, such as '
-            'mail or calendars. None are available yet.',
+            context.tr(
+              'Connectors will let your agent reach your other accounts, such '
+              'as mail or calendars. None are available yet.',
+            ),
             style: YsType.body.flutter.copyWith(
               color: palette.contentMutedColor,
             ),
@@ -696,21 +938,24 @@ final class _ImageGenerationSectionState
     }
   }
 
-  Future<void> _save({bool clearToken = false}) => _run('save', () async {
-    final token = _token.text.trim();
-    await ref
-        .read(mediaConfigProvider(widget.instanceId).notifier)
-        .save(
-          endpoint: _endpoint.text,
-          token: clearToken ? '' : (token.isEmpty ? null : token),
-          imageModel: _imageModel.text.trim(),
-          videoModel: _videoModel.text.trim(),
-          feedFallback: _feedFallback,
-        );
-    _token.clear();
-    _tested = false;
-    return 'Saved.';
-  });
+  Future<void> _save({bool clearToken = false}) {
+    final saved = context.tr('Saved.');
+    return _run('save', () async {
+      final token = _token.text.trim();
+      await ref
+          .read(mediaConfigProvider(widget.instanceId).notifier)
+          .save(
+            endpoint: _endpoint.text,
+            token: clearToken ? '' : (token.isEmpty ? null : token),
+            imageModel: _imageModel.text.trim(),
+            videoModel: _videoModel.text.trim(),
+            feedFallback: _feedFallback,
+          );
+      _token.clear();
+      _tested = false;
+      return saved;
+    });
+  }
 
   Future<void> _test() => _run('test', () async {
     final provider = mediaStatusProvider(widget.instanceId);
@@ -745,42 +990,52 @@ final class _ImageGenerationSectionState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Image generation', style: YsType.title.flutter),
+          Text(context.tr('Image generation'), style: YsType.title.flutter),
           const SizedBox(height: YsSpace.sm),
           Text(
-            'Uses a ContentFlow service you run to draw portraits, '
-            'animations and Feed illustrations.',
+            context.tr(
+              'Uses a ContentFlow service you run to draw portraits, '
+              'animations and Feed illustrations.',
+            ),
             style: muted,
           ),
           const SizedBox(height: YsSpace.lg),
           if (config == null && setting.hasError) ...[
             Text(
-              'Image generation could not be loaded: '
-              '${avatarErrorText(setting.error!)}',
+              context.tr('Image generation could not be loaded: {error}', {
+                'error': avatarErrorText(setting.error!),
+              }),
               style: errorStyle,
             ),
             const SizedBox(height: YsSpace.sm),
             Align(
               alignment: Alignment.centerLeft,
               child: YsButton.neutral(
-                label: 'Try again',
+                label: context.tr('Try again'),
                 onPressed: () => ref.invalidate(provider),
               ),
             ),
           ] else if (config == null)
-            Text('Loading image generation…', style: YsType.caption.flutter)
+            Text(
+              context.tr('Loading image generation…'),
+              style: YsType.caption.flutter,
+            )
           else ...[
             if (locked) ...[
               Text(
-                "Set by the server's environment (HERMUSE_MEDIA_ENDPOINT); "
-                'edit it there.',
+                context.tr(
+                  "Set by the server's environment (HERMUSE_MEDIA_ENDPOINT); "
+                  'edit it there.',
+                ),
                 style: muted,
               ),
               const SizedBox(height: YsSpace.md),
             ] else if (!config.configured) ...[
               Text(
-                'Not set up: nothing is generated until you enter an '
-                'endpoint.',
+                context.tr(
+                  'Not set up: nothing is generated until you enter an '
+                  'endpoint.',
+                ),
                 style: muted,
               ),
               const SizedBox(height: YsSpace.md),
@@ -795,23 +1050,25 @@ final class _ImageGenerationSectionState
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       YsField(
-                        label: 'Endpoint',
+                        label: context.tr('Endpoint'),
                         child: YsInputBox(
                           controller: _endpoint,
-                          semanticLabel: 'Endpoint',
+                          semanticLabel: context.tr('Endpoint'),
                           placeholder: 'https://contentflow.example.com',
                           url: true,
                         ),
                       ),
                       const SizedBox(height: YsSpace.md),
                       YsField(
-                        label: 'Token',
+                        label: context.tr('Token'),
                         child: YsInputBox(
                           controller: _token,
-                          semanticLabel: 'Token',
+                          semanticLabel: context.tr('Token'),
                           placeholder: config.hasToken
-                              ? 'Leave empty to keep'
-                              : 'Leave empty if the service has none',
+                              ? context.tr('Leave empty to keep')
+                              : context.tr(
+                                  'Leave empty if the service has none',
+                                ),
                           obscure: true,
                         ),
                       ),
@@ -821,14 +1078,14 @@ final class _ImageGenerationSectionState
                           children: [
                             Expanded(
                               child: Text(
-                                'Token saved',
+                                context.tr('Token saved'),
                                 style: YsType.caption.flutter.copyWith(
                                   color: palette.contentMutedColor,
                                 ),
                               ),
                             ),
                             YsButton.neutral(
-                              label: 'Remove token',
+                              label: context.tr('Remove token'),
                               onPressed: () =>
                                   unawaited(_save(clearToken: true)),
                             ),
@@ -837,28 +1094,28 @@ final class _ImageGenerationSectionState
                       ],
                       const SizedBox(height: YsSpace.md),
                       YsDisclosure(
-                        label: 'Advanced',
-                        openLabel: 'Hide advanced',
+                        label: context.tr('Advanced'),
+                        openLabel: context.tr('Hide advanced'),
                         child: Padding(
                           padding: const EdgeInsets.only(top: YsSpace.sm),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               YsField(
-                                label: 'Image model',
+                                label: context.tr('Image model'),
                                 child: YsInputBox(
                                   controller: _imageModel,
-                                  semanticLabel: 'Image model',
-                                  placeholder: 'Service default',
+                                  semanticLabel: context.tr('Image model'),
+                                  placeholder: context.tr('Service default'),
                                 ),
                               ),
                               const SizedBox(height: YsSpace.md),
                               YsField(
-                                label: 'Video model',
+                                label: context.tr('Video model'),
                                 child: YsInputBox(
                                   controller: _videoModel,
-                                  semanticLabel: 'Video model',
-                                  placeholder: 'Service default',
+                                  semanticLabel: context.tr('Video model'),
+                                  placeholder: context.tr('Service default'),
                                 ),
                               ),
                             ],
@@ -867,10 +1124,13 @@ final class _ImageGenerationSectionState
                       ),
                       const SizedBox(height: YsSpace.sm),
                       _RadioRow(
-                        label: 'Illustrate Feed posts that have no image',
-                        help:
-                            'A post whose source has no picture gets a '
-                            'generated illustration.',
+                        label: context.tr(
+                          'Illustrate Feed posts that have no image',
+                        ),
+                        help: context.tr(
+                          'A post whose source has no picture gets a '
+                          'generated illustration.',
+                        ),
                         selected: _feedFallback ?? config.feedFallback,
                         checkbox: true,
                         onPressed: () => setState(
@@ -889,11 +1149,15 @@ final class _ImageGenerationSectionState
               runSpacing: YsSpace.sm,
               children: [
                 YsButton.primary(
-                  label: _busy == 'save' ? 'Saving…' : 'Save',
+                  label: _busy == 'save'
+                      ? context.tr('Saving…')
+                      : context.tr('Save'),
                   onPressed: busy || locked ? null : () => unawaited(_save()),
                 ),
                 YsButton.neutral(
-                  label: _busy == 'test' ? 'Testing…' : 'Test',
+                  label: _busy == 'test'
+                      ? context.tr('Testing…')
+                      : context.tr('Test'),
                   onPressed: busy || !config.configured
                       ? null
                       : () => unawaited(_test()),
@@ -911,11 +1175,18 @@ final class _ImageGenerationSectionState
               Text(
                 status.reachable
                     ? switch (status.credits) {
-                        final credits? =>
-                          'Reachable · $credits credit${credits == 1 ? '' : 's'}',
-                        null => 'Reachable',
+                        final credits? when credits == 1 => context.tr(
+                          'Reachable · 1 credit',
+                        ),
+                        final credits? => context.tr(
+                          'Reachable · {credits} credits',
+                          {'credits': '$credits'},
+                        ),
+                        null => context.tr('Reachable'),
                       }
-                    : 'Not reachable: ${status.error ?? 'no answer'}',
+                    : context.tr('Not reachable: {error}', {
+                        'error': status.error ?? context.tr('no answer'),
+                      }),
                 style: status.reachable
                     ? YsType.body.flutter.copyWith(color: palette.successColor)
                     : errorStyle,
@@ -943,20 +1214,20 @@ final class _AppearanceChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YsTheme.of(context);
     final label = switch (mode) {
-      YsThemeMode.system => 'System',
-      YsThemeMode.light => 'Light',
-      YsThemeMode.dark => 'Dark',
+      YsThemeMode.system => context.tr('System'),
+      YsThemeMode.light => context.tr('Light'),
+      YsThemeMode.dark => context.tr('Dark'),
     };
     final description = mode == YsThemeMode.system
-        ? 'Follow your device'
+        ? context.tr('Follow your device')
         : mode == YsThemeMode.light
-        ? 'A brighter canvas'
-        : 'A softer glow';
+        ? context.tr('A brighter canvas')
+        : context.tr('A softer glow');
     return Semantics(
       selected: selected,
       child: YsPressable(
         onPressed: onPressed,
-        semanticLabel: '$label appearance',
+        semanticLabel: context.tr('{label} appearance', {'label': label}),
         builder: (context, state) => YsFocusRing(
           visible: state.focused,
           radius: YsRadius.row,
@@ -1090,6 +1361,229 @@ final class _ThemePreview extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+String _languageLabel(BuildContext context, AppLanguage language) =>
+    switch (language) {
+      AppLanguage.system => context.tr('Follow your device'),
+      AppLanguage.english => 'English',
+      AppLanguage.chineseSimplified => '简体中文',
+    };
+
+/// One interface-language choice in Settings → Appearance.
+final class _LanguageChoice extends StatelessWidget {
+  const _LanguageChoice({
+    required this.label,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YsTheme.of(context);
+    return Semantics(
+      selected: selected,
+      child: YsPressable(
+        onPressed: onPressed,
+        semanticLabel: label,
+        builder: (context, state) => YsFocusRing(
+          visible: state.focused,
+          radius: YsRadius.pill,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: YsMotion.fast),
+            padding: const EdgeInsets.symmetric(
+              horizontal: YsSpace.md,
+              vertical: YsSpace.sm,
+            ),
+            decoration: BoxDecoration(
+              color: selected
+                  ? palette.primaryMutedColor
+                  : state.hovered
+                  ? palette.neutralWashColor
+                  : palette.canvasColor,
+              borderRadius: BorderRadius.circular(YsRadius.pill),
+              border: Border.all(
+                color: selected ? palette.primaryColor : palette.lineColor,
+                width: ysHairline,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: YsType.body.flutter.copyWith(
+                    color: palette.contentColor,
+                  ),
+                ),
+                if (selected) ...[
+                  const SizedBox(width: YsSpace.xs),
+                  YsIconWidget(
+                    YsIcon.check,
+                    size: 16,
+                    color: palette.contentColor,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String _schemeLabel(BuildContext context, YsThemeScheme scheme) =>
+    switch (scheme) {
+      YsThemeScheme.yellow => context.tr('Yellow Stick'),
+      YsThemeScheme.ocean => context.tr('Ocean'),
+      YsThemeScheme.forest => context.tr('Forest'),
+      YsThemeScheme.plum => context.tr('Plum'),
+      YsThemeScheme.rose => context.tr('Rose'),
+    };
+
+/// One full colour-scheme swatch in Settings → Appearance.
+final class _SchemeChoice extends StatelessWidget {
+  const _SchemeChoice({
+    required this.scheme,
+    required this.label,
+    required this.dark,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final YsThemeScheme scheme;
+  final String label;
+
+  /// Which variant the mini preview uses: the active light/dark choice.
+  final bool dark;
+  final bool selected;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YsTheme.of(context);
+    final preview = paletteFor(scheme, dark: dark);
+    return Semantics(
+      selected: selected,
+      child: YsPressable(
+        onPressed: onPressed,
+        semanticLabel: label,
+        builder: (context, state) => YsFocusRing(
+          visible: state.focused,
+          radius: YsRadius.row,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: YsMotion.fast),
+            width: 124,
+            padding: const EdgeInsets.all(YsSpace.sm),
+            decoration: BoxDecoration(
+              color: selected
+                  ? palette.neutralAmbientColor
+                  : state.hovered
+                  ? palette.neutralWashColor
+                  : palette.canvasColor,
+              borderRadius: BorderRadius.circular(YsRadius.row),
+              border: Border.all(
+                color: selected ? palette.primaryColor : palette.lineColor,
+                width: ysHairline,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ExcludeSemantics(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(YsRadius.option),
+                    child: SizedBox(
+                      height: 44,
+                      child: ColoredBox(
+                        color: Color(preview.canvas.value),
+                        child: Stack(
+                          children: [
+                            Positioned(
+                              left: 10,
+                              top: 10,
+                              bottom: 10,
+                              width: 26,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: Color(preview.paper.value),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color: Color(preview.line.value),
+                                    width: ysHairline,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              right: 10,
+                              top: 10,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: Color(preview.primary.value),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const SizedBox.square(dimension: 14),
+                              ),
+                            ),
+                            Positioned(
+                              left: 44,
+                              right: 28,
+                              top: 16,
+                              child: ColoredBox(
+                                color: Color(preview.contentMuted.value),
+                                child: const SizedBox(height: 4),
+                              ),
+                            ),
+                            Positioned(
+                              left: 44,
+                              right: 40,
+                              top: 26,
+                              child: ColoredBox(
+                                color: Color(preview.contentSubtle.value),
+                                child: const SizedBox(height: 4),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: YsSpace.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: YsType.caption.flutter.copyWith(
+                          color: palette.contentColor,
+                        ),
+                      ),
+                    ),
+                    if (selected)
+                      YsIconWidget(
+                        YsIcon.check,
+                        size: 14,
+                        color: palette.contentColor,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

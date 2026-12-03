@@ -3,6 +3,8 @@ import 'package:hermuse_chat/hermuse_chat.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
+
 /// "Today", "Now", "Daily", … heading over a group of panel rows.
 final class PanelHeading extends StatelessWidget {
   const PanelHeading(this.text, {super.key});
@@ -209,11 +211,14 @@ final class PanelEmptyState extends StatelessWidget {
           YsArtView(_artFor(tab), size: YsLayout.artCompact, active: hovered),
           const SizedBox(height: YsSpace.sm),
           Text(
-            tab.label,
+            context.tr(tab.label),
             style: YsType.label.flutter.copyWith(color: palette.contentColor),
           ),
           const SizedBox(height: YsSpace.xs),
-          Text(tab.emptyText, style: small),
+          Text(
+            tab.emptyText.isEmpty ? '' : context.tr(tab.emptyText),
+            style: small,
+          ),
           if (help != null) ...[
             const SizedBox(height: YsSpace.xs),
             Text(help, style: small, textAlign: TextAlign.center),

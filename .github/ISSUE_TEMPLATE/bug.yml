@@ -51,7 +51,7 @@ body:
     attributes:
       label: Hermes Agent version
       description: What `hermes --version` prints, if you know it.
-      placeholder: 0.21.5
+      placeholder: 0.23.6
   - type: textarea
     id: steps
     attributes:

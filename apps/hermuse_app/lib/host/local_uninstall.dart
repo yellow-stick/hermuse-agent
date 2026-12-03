@@ -12,6 +12,7 @@ import 'package:path/path.dart' as p;
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../platform/local_host.dart';
 import '../shell/screens.dart';
 import 'linux_setup.dart';
@@ -58,6 +59,7 @@ final class LocalUninstallController extends ChangeNotifier {
     required this.removeInstallation,
     required this.forgetRegistration,
     required this.release,
+    this.localizations = HermuseLocalizations.english,
   });
 
   final Future<RemoteUninstallInventory> Function() inspectInstallation;
@@ -70,6 +72,10 @@ final class LocalUninstallController extends ChangeNotifier {
   removeInstallation;
   final Future<void> Function(bool purge) forgetRegistration;
   final VoidCallback release;
+
+  /// The interface language of the screen: this controller has no
+  /// [BuildContext] of its own.
+  final HermuseLocalizations localizations;
 
   LocalRemovalState _state = const LocalRemovalInspecting();
   LocalRemovalState get state => _state;
@@ -96,7 +102,11 @@ final class LocalUninstallController extends ChangeNotifier {
       _publish(LocalRemovalReview(await inspectInstallation()));
     } on Object catch (error) {
       _publish(
-        LocalRemovalFailed('Could not inspect this installation: $error'),
+        LocalRemovalFailed(
+          localizations.tr('Could not inspect this installation: {error}', {
+            'error': error,
+          }),
+        ),
       );
     } finally {
       _inspecting = false;
@@ -125,10 +135,11 @@ final class LocalUninstallController extends ChangeNotifier {
         _publish(
           LocalRemovalReview(
             refreshed,
-            notice:
-                'The inventory changed while stopping local processes. '
-                'Review this updated inventory and confirm again. Local '
-                'processes remain stopped until you leave this page.',
+            notice: localizations.tr(
+              'The inventory changed while stopping local processes. Review '
+              'this updated inventory and confirm again. Local processes '
+              'remain stopped until you leave this page.',
+            ),
           ),
         );
         return;
@@ -148,9 +159,11 @@ final class LocalUninstallController extends ChangeNotifier {
         try {
           await forgetRegistration(purge);
         } on Object catch (error) {
-          registrationError =
-              'Installation removal finished, but its saved '
-              'local connection or credentials could not be removed: $error';
+          registrationError = localizations.tr(
+            'Installation removal finished, but its saved local connection '
+            'or credentials could not be removed: {error}',
+            {'error': error},
+          );
         }
       }
       _publish(
@@ -159,9 +172,12 @@ final class LocalUninstallController extends ChangeNotifier {
     } on Object catch (error) {
       _publish(
         LocalRemovalFailed(
-          'Removal did not finish: $error. Resources already removed are not '
-          'restored. Inspect again to review what remains. The saved local '
-          'connection was not intentionally removed.',
+          localizations.tr(
+            'Removal did not finish: {error}. Resources already removed are '
+            'not restored. Inspect again to review what remains. The saved '
+            'local connection was not intentionally removed.',
+            {'error': error},
+          ),
         ),
       );
     } finally {
@@ -235,6 +251,7 @@ final class _LocalUninstallScreenState
       workspaceRoot: root.isEmpty ? null : root,
     );
     _controller = LocalUninstallController(
+      localizations: HermuseLocalizations.of(context),
       inspectInstallation: () async {
         if (!Platform.isLinux || !host.canonicalService) {
           throw StateError('Local installation rollback is unavailable here');
@@ -336,7 +353,7 @@ final class _LocalUninstallScreenState
             spacing: YsSpace.xs,
             children: [
               Text(
-                'Uninstall from this computer',
+                context.tr('Uninstall from this computer'),
                 style: YsType.title.flutter.copyWith(
                   color: YsTheme.of(context).contentColor,
                 ),
@@ -350,8 +367,10 @@ final class _LocalUninstallScreenState
                 ),
               ),
               _text(
-                'Hermuse Agent stays installed. Only proven, target-owned '
-                'resources can be reverted. No force deletion.',
+                context.tr(
+                  'Hermuse Agent stays installed. Only proven, target-owned '
+                  'resources can be reverted. No force deletion.',
+                ),
               ),
             ],
           ),
@@ -367,7 +386,11 @@ final class _LocalUninstallScreenState
                     alignment: Alignment.centerLeft,
                     child: YsSpinner(size: YsLayout.inlineIcon),
                   ),
-                  _text('Reading installation ownership… Nothing is changed.'),
+                  _text(
+                    context.tr(
+                      'Reading installation ownership… Nothing is changed.',
+                    ),
+                  ),
                 ],
                 LocalRemovalReview(:final inventory, :final notice) => [
                   if (notice != null) YsDialogError(notice),
@@ -378,14 +401,16 @@ final class _LocalUninstallScreenState
                     alignment: Alignment.centerLeft,
                     child: YsSpinner(size: YsLayout.inlineIcon),
                   ),
-                  _heading('Removing selected resources'),
+                  _heading(context.tr('Removing selected resources')),
                   _text(
-                    'Keep Hermuse open until removal finishes. '
-                    'Live technical output appears in the log below.',
+                    context.tr(
+                      'Keep Hermuse open until removal finishes. Live '
+                      'technical output appears in the log below.',
+                    ),
                   ),
                 ],
                 LocalRemovalFailed(:final message) => [
-                  _heading('Removal could not finish'),
+                  _heading(context.tr('Removal could not finish')),
                   YsDialogError(message),
                 ],
                 LocalRemovalFinished() => _result(state),
@@ -426,28 +451,41 @@ final class _LocalUninstallScreenState
     }
     return [
       _text(
-        'Read-only inventory. Shared, pre-existing, changed and unproven '
-        'resources stay in place. Expand a row for its full path and reason.',
+        context.tr(
+          'Read-only inventory. Shared, pre-existing, changed and unproven '
+          'resources stay in place. Expand a row for its full path and reason.',
+        ),
       ),
       if (inventory.transactionActive)
-        const YsDialogError(
-          'Another setup or removal is active. Wait for it to finish, then inspect again.',
+        YsDialogError(
+          context.tr(
+            'Another setup or removal is active. Wait for it to finish, then '
+            'inspect again.',
+          ),
         ),
       if (inventory.resources.isEmpty)
         _text(
-          'No owned resources found. Legacy or unrecorded installations '
-          'cannot be safely removed here.',
+          context.tr(
+            'No owned resources found. Legacy or unrecorded installations '
+            'cannot be safely removed here.',
+          ),
         ),
-      _heading('Remove or restore · ${selected.length}'),
+      _heading(
+        context.tr('Remove or restore · {count}', {'count': selected.length}),
+      ),
       for (final resource in selected) _resourceRow(resource),
-      if (selected.isEmpty) _text('Nothing eligible for this choice.'),
-      _heading('Preserve · ${preserved.length}'),
+      if (selected.isEmpty)
+        _text(context.tr('Nothing eligible for this choice.')),
+      _heading(context.tr('Preserve · {count}', {'count': preserved.length})),
       for (final resource in preserved) _resourceRow(resource),
-      _heading('Connection and credentials'),
+      _heading(context.tr('Connection and credentials')),
       _text(
-        'The selected local connection and its credentials are forgotten '
-        'only after all selected operations finish. Other saved connections, '
-        'app storage and shared subscription bridge keys are preserved.',
+        context.tr(
+          'The selected local connection and its credentials are forgotten '
+          'only after all selected operations finish. Other saved '
+          'connections, app storage and shared subscription bridge keys are '
+          'preserved.',
+        ),
       ),
     ];
   }
@@ -470,11 +508,13 @@ final class _LocalUninstallScreenState
         ),
         _text(
           '${resource.kind}'
-          '${resource.purgeOnly ? ' · Data / cache' : ''}',
+          '${resource.purgeOnly ? context.tr(' · Data / cache') : ''}',
         ),
         Text(
           resource.removable && resource.purgeOnly && !_purge
-              ? 'Kept by your data choice. ${resource.reason}'
+              ? context.tr('Kept by your data choice. {reason}', {
+                  'reason': resource.reason,
+                })
               : resource.reason,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -483,8 +523,8 @@ final class _LocalUninstallScreenState
           ),
         ),
         YsDisclosure(
-          label: 'Path and reason',
-          openLabel: 'Hide details',
+          label: context.tr('Path and reason'),
+          openLabel: context.tr('Hide details'),
           child: SelectableText(
             '${resource.label}\n\n${resource.reason}',
             style: YsType.body.flutter.copyWith(
@@ -498,7 +538,9 @@ final class _LocalUninstallScreenState
 
   Widget _footer(LocalRemovalState state) {
     if (state is LocalRemovalRunning) {
-      return _text('Removal in progress. Closing is disabled for safety.');
+      return _text(
+        context.tr('Removal in progress. Closing is disabled for safety.'),
+      );
     }
     final canRemove =
         state is LocalRemovalReview &&
@@ -517,14 +559,18 @@ final class _LocalUninstallScreenState
             runSpacing: YsSpace.sm,
             children: [
               YsButton.neutral(
-                label: _purge ? 'Keep data' : 'Keep data (selected)',
+                label: _purge
+                    ? context.tr('Keep data')
+                    : context.tr('Keep data (selected)'),
                 onPressed: () => setState(() {
                   _purge = false;
                   _confirmation.clear();
                 }),
               ),
               YsButton.neutral(
-                label: _purge ? 'Purge data (selected)' : 'Purge data',
+                label: _purge
+                    ? context.tr('Purge data (selected)')
+                    : context.tr('Purge data'),
                 onPressed: () => setState(() {
                   _purge = true;
                   _confirmation.clear();
@@ -534,21 +580,30 @@ final class _LocalUninstallScreenState
           ),
           _text(
             _purge
-                ? 'Permanently delete eligible data and caches. Cannot be undone.'
-                : 'Keep settings, conversations and caches where permitted. '
-                      'You can review a purge later.',
+                ? context.tr(
+                    'Permanently delete eligible data and caches. Cannot be '
+                    'undone.',
+                  )
+                : context.tr(
+                    'Keep settings, conversations and caches where permitted. '
+                    'You can review a purge later.',
+                  ),
           ),
           if (canRemove)
             YsInputBox(
               controller: _confirmation,
-              placeholder: 'Type UNINSTALL to confirm',
-              semanticLabel: 'Type UNINSTALL to confirm local removal',
+              placeholder: context.tr('Type UNINSTALL to confirm'),
+              semanticLabel: context.tr(
+                'Type UNINSTALL to confirm local removal',
+              ),
               onChanged: (_) => setState(() {}),
             )
           else
             _text(
-              'Nothing eligible. Preserved resources and the saved '
-              'connection remain unchanged.',
+              context.tr(
+                'Nothing eligible. Preserved resources and the saved '
+                'connection remain unchanged.',
+              ),
             ),
         ],
         Wrap(
@@ -558,8 +613,8 @@ final class _LocalUninstallScreenState
             if (canRemove)
               YsButton.destructive(
                 label: _purge
-                    ? 'Uninstall and purge data'
-                    : 'Uninstall and keep data',
+                    ? context.tr('Uninstall and purge data')
+                    : context.tr('Uninstall and keep data'),
                 onPressed: _confirmation.text == 'UNINSTALL'
                     ? () => unawaited(_controller.uninstall(purge: _purge))
                     : null,
@@ -567,11 +622,14 @@ final class _LocalUninstallScreenState
             if (state is! LocalRemovalInspecting)
               YsButton.neutral(
                 label: state is LocalRemovalFinished
-                    ? 'Inspect remaining resources'
-                    : 'Inspect again',
+                    ? context.tr('Inspect remaining resources')
+                    : context.tr('Inspect again'),
                 onPressed: _inspect,
               ),
-            YsButton.neutral(label: 'Close', onPressed: widget.onClose),
+            YsButton.neutral(
+              label: context.tr('Close'),
+              onPressed: widget.onClose,
+            ),
           ],
         ),
       ],
@@ -581,28 +639,42 @@ final class _LocalUninstallScreenState
   List<Widget> _result(LocalRemovalFinished result) => [
     _heading(
       result.outcome.complete && result.registrationError == null
-          ? 'Selected removal completed'
-          : 'Removal partially completed',
+          ? context.tr('Selected removal completed')
+          : context.tr('Removal partially completed'),
     ),
     _text(
-      'Hermuse stays installed. The ownership audit is retained for later '
-      'review; this is not a trace-free uninstall.',
+      context.tr(
+        'Hermuse stays installed. The ownership audit is retained for later '
+        'review; this is not a trace-free uninstall.',
+      ),
     ),
     if (!result.outcome.complete)
       _text(
-        'Some operations did not finish. The saved local connection is kept. '
-        'Inspect remaining resources before retrying.',
+        context.tr(
+          'Some operations did not finish. The saved local connection is '
+          'kept. Inspect remaining resources before retrying.',
+        ),
       ),
     if (result.registrationError case final error?) YsDialogError(error),
-    _heading('Removed or restored · ${result.outcome.removed.length}'),
+    _heading(
+      context.tr('Removed or restored · {count}', {
+        'count': result.outcome.removed.length,
+      }),
+    ),
     for (final removed in result.outcome.removed) _resultRow(removed),
-    _heading('Retained · ${result.outcome.preserved.length}'),
+    _heading(
+      context.tr('Retained · {count}', {
+        'count': result.outcome.preserved.length,
+      }),
+    ),
     for (final retained in result.outcome.preserved) _resourceRow(retained),
     for (final warning in result.outcome.warnings) YsDialogError(warning),
-    _heading('Also preserved'),
+    _heading(context.tr('Also preserved')),
     _text(
-      'Shared subscription bridge keys in secure storage. Their ownership '
-      'cannot be attributed to this installation.',
+      context.tr(
+        'Shared subscription bridge keys in secure storage. Their ownership '
+        'cannot be attributed to this installation.',
+      ),
     ),
   ];
 

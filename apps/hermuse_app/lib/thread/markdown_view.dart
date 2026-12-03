@@ -126,8 +126,8 @@ final class _MarkdownViewState extends State<MarkdownView> {
   /// package, which would resolve `monospace` as a missing package font.
   TextStyle _mono(TextStyle base, double size, double line) => TextStyle(
     color: base.color,
-    fontFamily: 'monospace',
-    fontFamilyFallback: const ['Menlo', 'Consolas', 'Courier'],
+    fontFamily: YsType.monoFamily,
+    fontFamilyFallback: [...YsType.monoFallback, ...YsType.cjk],
     fontSize: size,
     height: line / size,
     leadingDistribution: TextLeadingDistribution.even,
@@ -151,7 +151,10 @@ final class _MarkdownViewState extends State<MarkdownView> {
                       : null,
                   color: s.href != null ? palette.primaryInkColor : null,
                   backgroundColor: s.code ? palette.neutralAmbientColor : null,
-                  fontFamily: s.code ? 'monospace' : null,
+                  fontFamily: s.code ? YsType.monoFamily : null,
+                  fontFamilyFallback: s.code
+                      ? [...YsType.monoFallback, ...YsType.cjk]
+                      : null,
                   fontSize: s.code ? 13 : null,
                 ),
                 recognizer: s.href == null ? null : _tap(s.href!),

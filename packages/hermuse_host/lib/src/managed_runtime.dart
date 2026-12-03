@@ -2,7 +2,7 @@
 ///
 /// The staged installer runs with `HOME=<hermesHome>/runtime`, a persistent
 /// private home: the command links it writes to `~/.local/bin` (`hermes`,
-/// `hermes-agent`, `node`, `npm`, `npx`), the uv-managed Python under
+/// `hermes-agent`, `hermes-acp`), the uv-managed Python under
 /// `~/.local/share/uv` and the npm/uv caches land there instead of in the
 /// user's home, and no shell rc file of the user is edited. `HERMES_HOME`
 /// and `<hermesHome>/hermes-agent` stay the standard ones, and the backend
@@ -17,7 +17,7 @@ final class ManagedRuntime {
   /// The private `HOME` of every installer stage.
   String get home => '$hermesHome/runtime';
 
-  /// The `hermes` launcher the installer's `path` stage writes.
+  /// The `hermes` launcher the installer's `products` stage writes.
   String get launcher => '$home/.local/bin/hermes';
 
   /// Directories holding the runtime's tools, in `PATH` order: the command

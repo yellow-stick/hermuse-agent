@@ -13,6 +13,7 @@ import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
 import '../host/linux_setup.dart';
+import '../l10n/hermuse_localizations.dart';
 import '../shell/screens.dart';
 import 'browser_parts.dart';
 
@@ -201,7 +202,7 @@ final class _ComputerViewerState extends ConsumerState<ComputerViewer> {
     if (_rechecked) {
       setState(
         () => _failure = reason.isEmpty
-            ? "Lost the connection to the agent's computer."
+            ? context.tr("Lost the connection to the agent's computer.")
             : reason,
       );
       return;
@@ -227,32 +228,39 @@ final class _ComputerViewerState extends ConsumerState<ComputerViewer> {
     if (gained) _canvas.requestFocus();
   }
 
-  static String _describe(Object error) => error is HermesException
+  String _describe(Object error) => error is HermesException
       ? error.message
-      : "Can't reach the agent's computer.";
+      : context.tr("Can't reach the agent's computer.");
 
   /// What the stage says until the first frame.
   String _statusText({required bool busy}) {
     if (_failure case final failure?) return failure;
     final status = _status;
     return switch (status?.state) {
-      ComputerState.dockerMissing =>
+      ComputerState.dockerMissing => context.tr(
         'Docker is not installed on the Hermes computer.',
-      ComputerState.daemonDown =>
+      ),
+      ComputerState.daemonDown => context.tr(
         'Docker is installed but not running. Start Docker to continue.',
-      ComputerState.imageMissing => "Preparing the agent's computer…",
+      ),
+      ComputerState.imageMissing => context.tr(
+        "Preparing the agent's computer…",
+      ),
       ComputerState.building =>
         status!.detail.isEmpty
-            ? "Preparing the agent's computer…"
+            ? context.tr("Preparing the agent's computer…")
             : status.detail,
       ComputerState.error =>
         status!.detail.isEmpty
-            ? "The agent's computer could not start."
+            ? context.tr("The agent's computer could not start.")
             : status.detail,
-      ComputerState.missing =>
+      ComputerState.missing => context.tr(
         'Install the Hermuse plugin on this Hermes to see its browser.',
+      ),
       null || ComputerState.stopped || ComputerState.running =>
-        busy ? 'Loading browser task' : 'Preparing browser preview',
+        busy
+            ? context.tr('Loading browser task')
+            : context.tr('Preparing browser preview'),
     };
   }
 
@@ -308,15 +316,19 @@ final class _ComputerViewerState extends ConsumerState<ComputerViewer> {
           )
         : null;
     final (title, subtitle) = view.inControl
-        ? ("You're in control", host)
+        ? (context.tr("You're in control"), host)
         : view.control == ComputerControl.human
-        ? ('Controlled from another device', host)
+        ? (context.tr('Controlled from another device'), host)
         : (
             working && block!.step.isNotEmpty
                 ? block.step
-                : browserTaskTitle(thread.title),
+                : browserTaskTitle(
+                    thread.title,
+                    session: context.tr('Browser session'),
+                  ),
             [
-              if (block != null) working ? 'Working' : 'Completed',
+              if (block != null)
+                working ? context.tr('Working') : context.tr('Completed'),
               if (host.isNotEmpty) host,
             ].join(' · '),
           );
@@ -330,7 +342,7 @@ final class _ComputerViewerState extends ConsumerState<ComputerViewer> {
         ),
       if (chat.busy)
         BrowserPill(
-          label: 'Stop',
+          label: context.tr('Stop'),
           leading: BrowserGlyphIcon(
             BrowserGlyph.record,
             color: palette.error,
@@ -342,14 +354,16 @@ final class _ComputerViewerState extends ConsumerState<ComputerViewer> {
         ),
       if (view.inControl)
         YsButton.primary(
-          label: 'Done',
-          semanticLabel: 'Hand browser control back to the assistant',
+          label: context.tr('Done'),
+          semanticLabel: context.tr(
+            'Hand browser control back to the assistant',
+          ),
           icon: YsIcon.check,
           onPressed: session?.release,
         )
       else
         YsButton.primary(
-          label: 'Take control of the browser',
+          label: context.tr('Take control of the browser'),
           onPressed: session?.take,
         ),
     ];
@@ -358,7 +372,7 @@ final class _ComputerViewerState extends ConsumerState<ComputerViewer> {
     return Semantics(
       container: true,
       role: SemanticsRole.region,
-      label: 'Browser session viewer',
+      label: context.tr('Browser session viewer'),
       explicitChildNodes: true,
       child: ColoredBox(
         color: palette.canvasColor,
@@ -493,7 +507,7 @@ final class _Header extends StatelessWidget {
     final close = YsButton.icon(
       icon: YsIcon.close,
       onPressed: onClose,
-      semanticLabel: 'Close browser session panel',
+      semanticLabel: context.tr('Close browser session panel'),
       size: 36,
       iconSize: 20,
     );
@@ -567,9 +581,9 @@ final class _ModeToggle extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final (label, value) in const [
-              ('Browser', ComputerMode.browser),
-              ('Desktop', ComputerMode.desktop),
+            for (final (label, value) in [
+              (context.tr('Browser'), ComputerMode.browser),
+              (context.tr('Desktop'), ComputerMode.desktop),
             ])
               Semantics(
                 container: true,
@@ -647,7 +661,7 @@ final class _Tabs extends StatelessWidget {
     child: Semantics(
       container: true,
       role: SemanticsRole.tabBar,
-      label: 'Open browser windows',
+      label: context.tr('Open browser windows'),
       explicitChildNodes: true,
       child: Row(
         children: [
@@ -695,8 +709,8 @@ final class _Tab extends StatelessWidget {
       role: SemanticsRole.tab,
       selected: tab.active,
       label: completed
-          ? 'Browser window: $host, Completed'
-          : 'Browser window: $host',
+          ? context.tr('Browser window: {host}, Completed', {'host': host})
+          : context.tr('Browser window: {host}', {'host': host}),
       child: YsPressable(
         onPressed: onActivate,
         excludeSemantics: true,
@@ -754,7 +768,9 @@ final class _Tab extends StatelessWidget {
                 YsButton.icon(
                   icon: YsIcon.close,
                   onPressed: onClose,
-                  semanticLabel: 'Close browser window: $host',
+                  semanticLabel: context.tr('Close browser window: {host}', {
+                    'host': host,
+                  }),
                   size: 24,
                   iconSize: 14,
                 ),
@@ -815,11 +831,17 @@ final class _Status extends StatelessWidget {
               ],
               if (onSetUp != null) ...[
                 const SizedBox(height: 12),
-                YsButton.neutral(label: 'Set up Docker', onPressed: onSetUp),
+                YsButton.neutral(
+                  label: context.tr('Set up Docker'),
+                  onPressed: onSetUp,
+                ),
               ],
               if (onRetry != null) ...[
                 const SizedBox(height: 12),
-                YsButton.neutral(label: 'Retry', onPressed: onRetry),
+                YsButton.neutral(
+                  label: context.tr('Retry'),
+                  onPressed: onRetry,
+                ),
               ],
             ],
           ),
@@ -950,7 +972,7 @@ final class _ScreenState extends State<_Screen> {
         return Center(
           child: Semantics(
             container: true,
-            label: 'Browser session canvas',
+            label: context.tr('Browser session canvas'),
             child: Focus(
               focusNode: widget.focusNode,
               onKeyEvent: input ? _onKey : null,

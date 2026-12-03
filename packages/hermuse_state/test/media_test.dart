@@ -606,5 +606,39 @@ void main() {
         throwsA(isA<ArgumentError>()),
       );
     });
+
+    test('a portrait is saved alone, for an agent with no SOUL yet', () async {
+      Map<String, Object?>? sent;
+      var stored = 'aya';
+      fake
+        ..on(
+          'profiles.list',
+          (_) => {
+            'profiles': [row(stored)],
+          },
+        )
+        ..on('profiles.configure', (params) {
+          sent = params;
+          stored =
+              ((params['ui_meta']! as Map)['hermuse'] as Map)['avatar_id']!
+                  as String;
+          return {
+            'ok': true,
+            'applied': {'soul': true, 'ui_meta': true},
+          };
+        });
+      final agents = await container.read(agentProfilesProvider('vps').future);
+
+      await container
+          .read(agentProfilesProvider('vps').notifier)
+          .saveAvatar(agent: agents.single, avatarId: 'hermuse');
+      expect(sent!.containsKey('soul'), isFalse);
+      expect(
+        ((sent!['ui_meta']! as Map)['hermuse'] as Map)['avatar_id'],
+        'hermuse',
+      );
+      final saved = container.read(agentProfilesProvider('vps')).value!.single;
+      expect(saved.avatarId, 'hermuse');
+    });
   });
 }

@@ -6,6 +6,7 @@ import 'package:hermuse_host/hermuse_host.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../platform/plugin_bundle.dart';
 import '../shell/screens.dart';
 import 'linux_setup_gate.dart' show migrationNotice;
@@ -141,15 +142,17 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
     final host = _host.text.trim();
     final port = int.tryParse(_port.text.trim());
     final error = host.isEmpty
-        ? 'Enter a host name or IP address.'
+        ? context.tr('Enter a host name or IP address.')
         : RegExp(r'[\s/@?#]').hasMatch(host)
-        ? 'Enter only a host name or IP address, not a dashboard URL.'
+        ? context.tr(
+            'Enter only a host name or IP address, not a dashboard URL.',
+          )
         : port == null || port < 1 || port > 65535
-        ? 'Enter an SSH port between 1 and 65535.'
+        ? context.tr('Enter an SSH port between 1 and 65535.')
         : _username.text.trim().isEmpty
-        ? 'Enter the SSH user name.'
+        ? context.tr('Enter the SSH user name.')
         : !_removing && _webApp == null
-        ? 'Choose whether to publish the web app on this server.'
+        ? context.tr('Choose whether to publish the web app on this server.')
         : null;
     setState(() {
       _error = error;
@@ -159,6 +162,7 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
 
   Future<void> _start() async {
     if (_phase != _Phase.consent) return;
+    final localizations = HermuseLocalizations.of(context);
     final attempt = ++_attempt;
     final host = _host.text.trim();
     final port = int.parse(_port.text.trim());
@@ -217,12 +221,21 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
             onError: (Object error, StackTrace stack) {
               if (!_current(attempt)) return;
               _fail(
-                error is HostException ? error.message : 'Remote setup could not finish. Check the server and try again.',
+                error is HostException
+                    ? error.message
+                    : localizations.tr(
+                        'Remote setup could not finish. Check the server and '
+                        'try again.',
+                      ),
               );
             },
             onDone: () {
               if (!_current(attempt) || _phase == _Phase.failed) return;
-              _fail('Remote setup ended before the server was verified.');
+              _fail(
+                localizations.tr(
+                  'Remote setup ended before the server was verified.',
+                ),
+              );
             },
             cancelOnError: true,
           );
@@ -232,8 +245,14 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
       if (_current(attempt)) {
         _fail(
           _removing
-              ? 'Could not inspect the server. Check SSH access and try again.'
-              : 'Could not load the bundled installer assets. Reinstall Hermuse and try again.',
+              ? localizations.tr(
+                  'Could not inspect the server. Check SSH access and try '
+                  'again.',
+                )
+              : localizations.tr(
+                  'Could not load the bundled installer assets. Reinstall '
+                  'Hermuse and try again.',
+                ),
         );
       }
     }
@@ -274,10 +293,10 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
 
   Widget _migrationReview() => YsDialogCard(
     children: [
-      const YsDialogTitle('Review legacy migration'),
-      YsDialogBody(migrationNotice(_migration!).text),
+      YsDialogTitle(context.tr('Review legacy migration')),
+      YsDialogBody(migrationNotice(context, _migration!).text),
       YsButton.primary(
-        label: 'Approve backed-up migration',
+        label: context.tr('Approve backed-up migration'),
         onPressed: () {
           final decision = _migrationDecision;
           if (decision == null || decision.isCompleted) return;
@@ -286,13 +305,16 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
           decision.complete(true);
         },
       ),
-      YsButton.neutral(label: 'Cancel', onPressed: _cancel),
+      YsButton.neutral(label: context.tr('Cancel'), onPressed: _cancel),
     ],
   );
 
   void _declineHostKey() {
     _fail(
-      'SSH host key declined. No SSH credentials were sent and no server changes were made.',
+      context.tr(
+        'SSH host key declined. No SSH credentials were sent and no server '
+        'changes were made.',
+      ),
     );
   }
 
@@ -343,6 +365,7 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
         inventory.transactionActive) {
       return;
     }
+    final localizations = HermuseLocalizations.of(context);
     final attempt = _attempt;
     final password = _inspectionPassword ?? '';
     _inspectionPassword = null;
@@ -397,13 +420,22 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
             onError: (Object error, StackTrace stack) {
               if (_current(attempt)) {
                 _fail(
-                  error is HostException ? error.message : 'Server removal could not finish. Inspect the server again before retrying.',
+                  error is HostException
+                      ? error.message
+                      : localizations.tr(
+                          'Server removal could not finish. Inspect the '
+                          'server again before retrying.',
+                        ),
                 );
               }
             },
             onDone: () {
               if (_current(attempt) && _phase != _Phase.failed) {
-                _fail('Server removal ended before its result was verified.');
+                _fail(
+                  localizations.tr(
+                    'Server removal ended before its result was verified.',
+                  ),
+                );
               }
             },
             cancelOnError: true,
@@ -413,7 +445,10 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
     } on Object {
       if (_current(attempt)) {
         _fail(
-          'Server removal could not start. Inspect the server again before retrying.',
+          localizations.tr(
+            'Server removal could not start. Inspect the server again before '
+            'retrying.',
+          ),
         );
       }
     }
@@ -484,62 +519,91 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
       YsDialogHead(
         art: YsArt.remote,
         title: _removing
-            ? 'Uninstall from your server'
-            : 'Connect to a machine',
-        helper:
-            'Use root, or an administrator who already has passwordless sudo.',
+            ? context.tr('Uninstall from your server')
+            : context.tr('Connect to a machine'),
+        helper: context.tr(
+          'Use root, or an administrator who already has passwordless sudo.',
+        ),
         trailing: YsButton.icon(
           icon: YsIcon.close,
           onPressed: _cancel,
-          semanticLabel: 'Cancel',
-          tooltip: 'Cancel',
+          semanticLabel: context.tr('Cancel'),
+          tooltip: context.tr('Cancel'),
         ),
       ),
       if (_retrying)
         YsDialogBody(
           _removing
-              ? 'Inspect the server again before retrying removal. Use your SSH key or re-enter your SSH password.'
-              : 'Existing server setup will be checked again; only missing or unhealthy parts are repaired. Use your SSH key or re-enter your SSH password.',
+              ? context.tr(
+                  'Inspect the server again before retrying removal. Use your '
+                  'SSH key or re-enter your SSH password.',
+                )
+              : context.tr(
+                  'Existing server setup will be checked again; only missing '
+                  'or unhealthy parts are repaired. Use your SSH key or '
+                  're-enter your SSH password.',
+                ),
         ),
       if (!_removing)
-        const YsDialogBody(
-          'Connect over SSH to detect what is already installed. Healthy components are kept; only missing or unhealthy parts are set up.',
+        YsDialogBody(
+          context.tr(
+            'Connect over SSH to detect what is already installed. Healthy '
+            'components are kept; only missing or unhealthy parts are set up.',
+          ),
         ),
       if (_removing)
-        const YsDialogBody(
-          'First inspect a complete or partial installation. Nothing is removed until you review the findings and choose whether to keep or purge its data.',
+        YsDialogBody(
+          context.tr(
+            'First inspect a complete or partial installation. Nothing is '
+            'removed until you review the findings and choose whether to keep '
+            'or purge its data.',
+          ),
         ),
-      _field('Host or IP address', _host, icon: YsIcon.link, autofocus: true),
-      _field('SSH port', _port, icon: YsIcon.link),
-      _field('SSH user', _username, icon: YsIcon.user),
       _field(
-        'SSH password (optional)',
+        context.tr('Host or IP address'),
+        _host,
+        icon: YsIcon.link,
+        autofocus: true,
+      ),
+      _field(context.tr('SSH port'), _port, icon: YsIcon.link),
+      _field(context.tr('SSH user'), _username, icon: YsIcon.user),
+      _field(
+        context.tr('SSH password (optional)'),
         _password,
         icon: YsIcon.lock,
         obscure: true,
       ),
-      const YsDialogBody(
-        'Leave blank if an SSH key is already set up for this machine.',
+      YsDialogBody(
+        context.tr(
+          'Leave blank if an SSH key is already set up for this machine.',
+        ),
       ),
-      const YsDialogBody(
-        'Your SSH password is never saved. You will verify the server fingerprint before any SSH credentials are sent.',
+      YsDialogBody(
+        context.tr(
+          'Your SSH password is never saved. You will verify the server '
+          'fingerprint before any SSH credentials are sent.',
+        ),
       ),
       if (!_removing) ..._webAppChoice(),
       if (_error case final error?) YsDialogError(error),
       YsButton.primary(
-        label: _removing ? 'Review inspection' : 'Review setup',
+        label: _removing
+            ? context.tr('Review inspection')
+            : context.tr('Review setup'),
         onPressed: _review,
       ),
       if (widget.onDashboard case final onDashboard? when !_removing)
         YsButton.neutral(
-          label: 'Connect with a dashboard URL',
+          label: context.tr('Connect with a dashboard URL'),
           onPressed: onDashboard,
         ),
       // The other operation, kept quiet: a connected server's row offers
       // its uninstall in "More actions".
       YsDialogLinks([
         (
-          _removing ? 'Connect instead' : 'Uninstall Hermes from a server',
+          _removing
+              ? context.tr('Connect instead')
+              : context.tr('Uninstall Hermes from a server'),
           _switchOperation,
         ),
       ]),
@@ -566,12 +630,12 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
 
   List<Widget> _webAppChoice() => [
     YsField(
-      label: 'Publish the web app on this server?',
+      label: context.tr('Publish the web app on this server?'),
       child: Row(
         children: [
-          for (final (value, label) in const [
-            (true, 'Yes'),
-            (false, 'No'),
+          for (final (value, label) in [
+            (true, context.tr('Yes')),
+            (false, context.tr('No')),
           ]) ...[
             if (!value) const SizedBox(width: YsSpace.sm),
             Expanded(
@@ -594,9 +658,12 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
         ],
       ),
     ),
-    const YsDialogBody(
-      'Open Hermuse in any browser, on your phone or computer, at its own HTTPS sslip.io address. '
-      'This adds a second address to the server and one more certificate.',
+    YsDialogBody(
+      context.tr(
+        'Open Hermuse in any browser, on your phone or computer, at its own '
+        'HTTPS sslip.io address. This adds a second address to the server and '
+        'one more certificate.',
+      ),
     ),
   ];
 
@@ -610,95 +677,133 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
     }
   }
 
-  Widget _consent() => _removing
-      ? YsDialogCard(
-          children: [
-            const YsDialogTitle('Inspect before removing?'),
-            YsDialogBody(
-              'Connect to ${_username.text.trim()}@${_host.text.trim()} on SSH port ${_port.text.trim()}.',
-            ),
-            const YsDialogBody(
-              'This inspection is read-only. After verifying the SSH fingerprint, review what belongs to this installation before choosing to uninstall. Unrelated server services and packages are preserved.',
-            ),
-            YsButton.primary(label: 'Agree and inspect', onPressed: _start),
-            YsButton.neutral(
-              label: 'Back',
-              onPressed: () => setState(() => _phase = _Phase.form),
-            ),
-            YsButton.neutral(label: 'Cancel', onPressed: _cancel),
-          ],
-        )
-      : YsDialogCard(
-          children: [
-            const YsDialogTitle('Allow server setup?'),
-            YsDialogBody(
-              'Connect to ${_username.text.trim()}@${_host.text.trim()} on SSH port ${_port.text.trim()}.',
-            ),
-            const YsDialogBody(
-              'First check what is already installed on this machine. Keep healthy components and install or repair only what is missing or unhealthy.',
-            ),
-            const YsDialogBody(
-              'For Ubuntu 24.04/26.04 or Debian 12/13 with systemd, x86-64 or ARM64, '
-              'at least 4 GiB RAM and 10 GiB free disk.',
-            ),
-            const YsDialogBody(
-              'Install Hermes under a dedicated hermes account, the bundled Hermuse '
-              'plugin and scheduled jobs, Docker and the agent’s computer image. '
-              'Docker group membership gives that account root-equivalent control of this server.',
-            ),
-            const YsDialogBody(
-              'Install Caddy and publish the password-protected dashboard over HTTPS '
-              'at a public sslip.io address. Existing unrelated Caddy configuration '
-              'and firewall rules are preserved.',
-            ),
-            if (_webApp ?? false)
+  Widget _consent() {
+    final target = context.tr('Connect to {user}@{host} on SSH port {port}.', {
+      'user': _username.text.trim(),
+      'host': _host.text.trim(),
+      'port': _port.text.trim(),
+    });
+    return _removing
+        ? YsDialogCard(
+            children: [
+              YsDialogTitle(context.tr('Inspect before removing?')),
+              YsDialogBody(target),
               YsDialogBody(
-                'Serve the Hermuse web app from a container at $_webAppUrl, '
-                'behind the same Caddy.',
+                context.tr(
+                  'This inspection is read-only. After verifying the SSH '
+                  'fingerprint, review what belongs to this installation '
+                  'before choosing to uninstall. Unrelated server services '
+                  'and packages are preserved.',
+                ),
               ),
-            YsDialogBody(
-              'Allow SSH port ${_port.text.trim()} and TCP 80/443 through UFW. '
-              'A rollback is armed before firewall changes, then a fresh SSH login '
-              'checks access. You must also allow ports 80/443 in your provider firewall.',
-            ),
-            const YsDialogBody(
-              'Only continue for a server you administer. Cancelling closes SSH; '
-              'packages and other changes already installed are not removed.',
-            ),
-            YsButton.primary(label: 'Agree and connect', onPressed: _start),
-            YsButton.neutral(
-              label: 'Back',
-              onPressed: () => setState(() => _phase = _Phase.form),
-            ),
-            YsButton.neutral(label: 'Cancel', onPressed: _cancel),
-          ],
-        );
+              YsButton.primary(
+                label: context.tr('Agree and inspect'),
+                onPressed: _start,
+              ),
+              YsButton.neutral(
+                label: context.tr('Back'),
+                onPressed: () => setState(() => _phase = _Phase.form),
+              ),
+              YsButton.neutral(label: context.tr('Cancel'), onPressed: _cancel),
+            ],
+          )
+        : YsDialogCard(
+            children: [
+              YsDialogTitle(context.tr('Allow server setup?')),
+              YsDialogBody(target),
+              YsDialogBody(
+                context.tr(
+                  'First check what is already installed on this machine. '
+                  'Keep healthy components and install or repair only what is '
+                  'missing or unhealthy.',
+                ),
+              ),
+              YsDialogBody(
+                context.tr(
+                  'For Ubuntu 24.04/26.04 or Debian 12/13 with systemd, x86-64 '
+                  'or ARM64, at least 4 GiB RAM and 10 GiB free disk.',
+                ),
+              ),
+              YsDialogBody(
+                context.tr(
+                  'Install Hermes under a dedicated hermes account, the '
+                  'bundled Hermuse plugin and scheduled jobs, Docker and the '
+                  'agent’s computer image. Docker group membership gives that '
+                  'account root-equivalent control of this server.',
+                ),
+              ),
+              YsDialogBody(
+                context.tr(
+                  'Install Caddy and publish the password-protected dashboard '
+                  'over HTTPS at a public sslip.io address. Existing unrelated '
+                  'Caddy configuration and firewall rules are preserved.',
+                ),
+              ),
+              if (_webApp ?? false)
+                YsDialogBody(
+                  context.tr(
+                    'Serve the Hermuse web app from a container at {url}, '
+                    'behind the same Caddy.',
+                    {'url': _webAppUrl},
+                  ),
+                ),
+              YsDialogBody(
+                context.tr(
+                  'Allow SSH port {port} and TCP 80/443 through UFW. '
+                  'A rollback is armed before firewall changes, then a fresh '
+                  'SSH login checks access. You must also allow ports 80/443 '
+                  'in your provider firewall.',
+                  {'port': _port.text.trim()},
+                ),
+              ),
+              YsDialogBody(
+                context.tr(
+                  'Only continue for a server you administer. Cancelling '
+                  'closes SSH; packages and other changes already installed '
+                  'are not removed.',
+                ),
+              ),
+              YsButton.primary(
+                label: context.tr('Agree and connect'),
+                onPressed: _start,
+              ),
+              YsButton.neutral(
+                label: context.tr('Back'),
+                onPressed: () => setState(() => _phase = _Phase.form),
+              ),
+              YsButton.neutral(label: context.tr('Cancel'), onPressed: _cancel),
+            ],
+          );
+  }
 
   Widget _fingerprint(RemoteHostKey key) {
     final palette = YsTheme.of(context);
     return YsDialogCard(
       children: [
-        const YsDialogTitle('Verify the SSH host key'),
+        YsDialogTitle(context.tr('Verify the SSH host key')),
         YsDialogBody('${key.host}:${key.port} · ${key.type}'),
         SelectableText(
           key.fingerprint,
           textAlign: TextAlign.center,
-          style: YsType.body.flutter.copyWith(
-            fontFamily: YsType.monoFamily,
-            color: palette.contentColor,
+          style: YsType.body.flutterMono.copyWith(color: palette.contentColor),
+        ),
+        YsDialogBody(
+          context.tr(
+            'Compare this SHA-256 fingerprint with the host key shown by your '
+            'server console or administrator through a separate trusted '
+            'channel. Accept only if it matches. No SSH credentials have been '
+            'sent yet.',
           ),
         ),
-        const YsDialogBody(
-          'Compare this SHA-256 fingerprint with the host key shown by your '
-          'server console or administrator through a separate trusted channel. '
-          'Accept only if it matches. No SSH credentials have been sent yet.',
-        ),
         YsButton.primary(
-          label: 'Accept fingerprint',
+          label: context.tr('Accept fingerprint'),
           onPressed: _acceptHostKey,
         ),
-        YsButton.neutral(label: 'Decline', onPressed: _declineHostKey),
-        YsButton.neutral(label: 'Cancel', onPressed: _cancel),
+        YsButton.neutral(
+          label: context.tr('Decline'),
+          onPressed: _declineHostKey,
+        ),
+        YsButton.neutral(label: context.tr('Cancel'), onPressed: _cancel),
       ],
     );
   }
@@ -706,24 +811,39 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
   Widget _removalReview() {
     final inventory = _inventory!;
     return SetupCard(
-      title: 'Review server removal',
-      status: 'Server: ${_host.text.trim()}',
+      title: context.tr('Review server removal'),
+      status: context.tr('Server: {host}', {'host': _host.text.trim()}),
       notices: [
-        const SetupNotice(
-          'Uninstall stops and removes the inspected installation’s services, code and owned network configuration. Keep data to retain its settings, conversations and caches for later use.',
+        SetupNotice(
+          context.tr(
+            'Uninstall stops and removes the inspected installation’s '
+            'services, code and owned network configuration. Keep data to '
+            'retain its settings, conversations and caches for later use.',
+          ),
         ),
-        const SetupNotice(
-          'Purge also permanently deletes the inspected, installer-owned data, configuration and caches, including its dedicated account when safe. This cannot be undone. Shared packages, unrelated users and unrelated sites are preserved.',
+        SetupNotice(
+          context.tr(
+            'Purge also permanently deletes the inspected, installer-owned '
+            'data, configuration and caches, including its dedicated account '
+            'when safe. This cannot be undone. Shared packages, unrelated '
+            'users and unrelated sites are preserved.',
+          ),
           alert: true,
         ),
-        const SetupNotice(
-          'Saved instances and dashboard credentials in this app are not deleted by server removal.',
+        SetupNotice(
+          context.tr(
+            'Saved instances and dashboard credentials in this app are not '
+            'deleted by server removal.',
+          ),
         ),
         if (inventory.resources.isEmpty)
-          const SetupNotice('No installer-owned resources were found.'),
+          SetupNotice(context.tr('No installer-owned resources were found.')),
         if (inventory.transactionActive)
-          const SetupNotice(
-            'Another server setup or rollback is active. Wait for it to finish, then inspect again. No removal is allowed now.',
+          SetupNotice(
+            context.tr(
+              'Another server setup or rollback is active. Wait for it to '
+              'finish, then inspect again. No removal is allowed now.',
+            ),
             alert: true,
           ),
       ],
@@ -737,50 +857,55 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
                 ? YsStepState.pending
                 : YsStepState.skipped,
             status: !resource.removable
-                ? 'Preserved'
+                ? context.tr('Preserved')
                 : resource.purgeOnly
-                ? 'Removed only with purge'
-                : 'Removed with either option',
+                ? context.tr('Removed only with purge')
+                : context.tr('Removed with either option'),
             notes: [YsChecklistNote(resource.reason)],
           ),
       ],
       actions: [
         if (!inventory.transactionActive) ...[
           YsButton.primary(
-            label: 'Uninstall and keep data',
+            label: context.tr('Uninstall and keep data'),
             onPressed: () => _remove(purge: false),
           ),
           YsButton.destructive(
-            label: 'Uninstall and purge data',
+            label: context.tr('Uninstall and purge data'),
             onPressed: () => _remove(purge: true),
           ),
         ],
-        YsButton.neutral(label: 'Inspect again', onPressed: _retry),
-        YsButton.neutral(label: 'Cancel', onPressed: _cancel),
+        YsButton.neutral(label: context.tr('Inspect again'), onPressed: _retry),
+        YsButton.neutral(label: context.tr('Cancel'), onPressed: _cancel),
       ],
     );
   }
 
   Widget _removalProgressCard() => SetupCard(
     title: _inspecting
-        ? 'Inspecting your server'
-        : 'Removing server installation',
+        ? context.tr('Inspecting your server')
+        : context.tr('Removing server installation'),
     status: _phase == _Phase.failed
-        ? 'Removal stopped'
+        ? context.tr('Removal stopped')
         : _inspecting
-        ? 'Read-only inspection; no changes yet…'
+        ? context.tr('Read-only inspection; no changes yet…')
         : _removalRunning == null
-        ? 'Preparing the next removal step…'
+        ? context.tr('Preparing the next removal step…')
         : _removalRunning == RemoteUninstallStep.purge && !_purging
-        ? 'Keeping data, configuration and caches'
-        : _removalStepDetails(_removalRunning!).$2,
+        ? context.tr('Keeping data, configuration and caches')
+        : _removalStepDetails(context, _removalRunning!).$2,
     busy: _phase != _Phase.failed,
     notices: [
       if (_error case final error?) SetupNotice(error, alert: true),
       SetupNotice(
         _inspecting
-            ? 'Nothing is removed until you confirm the inspected plan.'
-            : 'Cancelling closes SSH. Resources already removed are not restored. Inspect again before retrying.',
+            ? context.tr(
+                'Nothing is removed until you confirm the inspected plan.',
+              )
+            : context.tr(
+                'Cancelling closes SSH. Resources already removed are not '
+                'restored. Inspect again before retrying.',
+              ),
       ),
     ],
     log: _log,
@@ -789,30 +914,32 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
             YsChecklistItem(
               id: RemoteUninstallStep.inspect,
               icon: YsIcon.check,
-              title: 'Read-only server inspection',
+              title: context.tr('Read-only server inspection'),
               state: _phase == _Phase.failed
                   ? YsStepState.failed
                   : YsStepState.checking,
-              status: _phase == _Phase.failed ? 'Stopped' : 'Inspecting…',
+              status: _phase == _Phase.failed
+                  ? context.tr('Stopped')
+                  : context.tr('Inspecting…'),
             ),
           ]
         : [for (final step in RemoteUninstallStep.values) _removalStep(step)],
     actions: [
       if (_phase == _Phase.failed)
-        YsButton.primary(label: 'Try again', onPressed: _retry),
-      YsButton.neutral(label: 'Cancel', onPressed: _cancel),
+        YsButton.primary(label: context.tr('Try again'), onPressed: _retry),
+      YsButton.neutral(label: context.tr('Cancel'), onPressed: _cancel),
     ],
   );
 
   YsChecklistItem _removalStep(RemoteUninstallStep step) {
-    final (icon, title) = _removalStepDetails(step);
+    final (icon, title) = _removalStepDetails(context, step);
     final done = _removalFinished.contains(step);
     final active = step == _removalRunning;
     return YsChecklistItem(
       id: step,
       icon: icon,
       title: step == RemoteUninstallStep.purge && !_purging
-          ? 'Keep data, configuration and caches'
+          ? context.tr('Keep data, configuration and caches')
           : title,
       state: done
           ? YsStepState.done
@@ -822,12 +949,12 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
                 : YsStepState.working
           : YsStepState.pending,
       status: done
-          ? 'Finished'
+          ? context.tr('Finished')
           : active
           ? _phase == _Phase.failed
-                ? 'Stopped'
-                : 'Working…'
-          : 'Waiting',
+                ? context.tr('Stopped')
+                : context.tr('Working…')
+          : context.tr('Waiting'),
     );
   }
 
@@ -836,22 +963,31 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
     return SetupCard(
       title: outcome.complete
           ? outcome.purged
-                ? 'Server installation purged'
-                : 'Server installation removed'
-          : 'Some server resources were kept',
-      status: 'Server: ${_host.text.trim()}',
+                ? context.tr('Server installation purged')
+                : context.tr('Server installation removed')
+          : context.tr('Some server resources were kept'),
+      status: context.tr('Server: {host}', {'host': _host.text.trim()}),
       notices: [
         if (!outcome.complete)
-          const SetupNotice(
-            'Removal could not safely finish for every managed resource. Review what was preserved below before taking further action.',
+          SetupNotice(
+            context.tr(
+              'Removal could not safely finish for every managed resource. '
+              'Review what was preserved below before taking further action.',
+            ),
             alert: true,
           ),
         if (outcome.removed.isEmpty)
-          const SetupNotice('No removable installer-owned resources remained.'),
+          SetupNotice(
+            context.tr('No removable installer-owned resources remained.'),
+          ),
         for (final warning in outcome.warnings)
           SetupNotice(warning, alert: true),
-        const SetupNotice(
-          'Your saved instance and its dashboard credentials remain in this app. You can delete that saved connection separately from Hermes instances.',
+        SetupNotice(
+          context.tr(
+            'Your saved instance and its dashboard credentials remain in this '
+            'app. You can delete that saved connection separately from Hermes '
+            'instances.',
+          ),
         ),
       ],
       items: [
@@ -861,7 +997,7 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
             icon: YsIcon.check,
             title: removed,
             state: YsStepState.done,
-            status: 'Removed',
+            status: context.tr('Removed'),
           ),
         for (final resource in outcome.preserved)
           YsChecklistItem(
@@ -869,7 +1005,7 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
             icon: YsIcon.package,
             title: resource.label,
             state: YsStepState.skipped,
-            status: 'Kept',
+            status: context.tr('Kept'),
             notes: [YsChecklistNote(resource.reason)],
           ),
       ],
@@ -877,10 +1013,10 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
       actions: [
         if (!outcome.complete)
           YsButton.neutral(
-            label: 'Inspect remaining resources',
+            label: context.tr('Inspect remaining resources'),
             onPressed: _retry,
           ),
-        YsButton.primary(label: 'Done', onPressed: _cancel),
+        YsButton.primary(label: context.tr('Done'), onPressed: _cancel),
       ],
     );
   }
@@ -890,44 +1026,51 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
   Widget _installed(RemoteInstallOutcome outcome) => YsDialogCard(
     narrow: true,
     children: [
-      const YsDialogTitle('Your Hermes is ready'),
+      YsDialogTitle(context.tr('Your Hermes is ready')),
       YsDialogBody(
-        'Its dashboard is at ${outcome.baseUrl}, protected by this account:',
+        context.tr('Its dashboard is at {url}, protected by this account:', {
+          'url': outcome.baseUrl,
+        }),
       ),
       SignInBox(
         username: outcome.username,
         password: outcome.password,
         onPaper: true,
       ),
-      const YsDialogBody(
-        'Hermuse saves it securely on this computer when you continue, and '
-        'you can find it again later in Hermes instances. You will need it '
-        'to connect to this Hermes from another computer or from the web '
-        'app.',
+      YsDialogBody(
+        context.tr(
+          'Hermuse saves it securely on this computer when you continue, and '
+          'you can find it again later in Hermes instances. You will need it '
+          'to connect to this Hermes from another computer or from the web '
+          'app.',
+        ),
       ),
       YsButton.primary(
-        label: 'Continue',
+        label: context.tr('Continue'),
         onPressed: () => widget.onDone(outcome),
       ),
     ],
   );
 
   Widget _progressCard() => SetupCard(
-    title: 'Setting up your server',
+    title: context.tr('Setting up your server'),
     status: _phase == _Phase.failed
-        ? 'Setup stopped'
+        ? context.tr('Setup stopped')
         : _phase == _Phase.loading
-        ? 'Loading the bundled Hermuse plugin…'
+        ? context.tr('Loading the bundled Hermuse plugin…')
         : _checkingExisting
-        ? 'Checking existing server setup…'
+        ? context.tr('Checking existing server setup…')
         : _running == null
-        ? 'Preparing the next step…'
-        : _stepDetails(_running!).$2,
+        ? context.tr('Preparing the next step…')
+        : _stepDetails(context, _running!).$2,
     busy: _phase != _Phase.failed,
     notices: [
       if (_error case final error?) SetupNotice(error, alert: true),
-      const SetupNotice(
-        'Cancelling closes SSH. Changes already installed remain on the server.',
+      SetupNotice(
+        context.tr(
+          'Cancelling closes SSH. Changes already installed remain on the '
+          'server.',
+        ),
       ),
     ],
     log: _log,
@@ -941,18 +1084,18 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
     ],
     actions: [
       if (_phase == _Phase.failed)
-        YsButton.primary(label: 'Try again', onPressed: _retry),
+        YsButton.primary(label: context.tr('Try again'), onPressed: _retry),
       if (_phase == _Phase.failed)
         YsButton.neutral(
-          label: 'Uninstall from server',
+          label: context.tr('Uninstall from server'),
           onPressed: _switchOperation,
         ),
-      YsButton.neutral(label: 'Cancel', onPressed: _cancel),
+      YsButton.neutral(label: context.tr('Cancel'), onPressed: _cancel),
     ],
   );
 
   YsChecklistItem _step(RemoteInstallStep step) {
-    final (icon, title) = _stepDetails(step);
+    final (icon, title) = _stepDetails(context, step);
     final state = _finished.contains(step)
         ? _previouslyCompleted.contains(step)
               ? YsStepState.found
@@ -969,52 +1112,90 @@ final class _RemoteInstallScreenState extends State<RemoteInstallScreen> {
       state: state,
       status: _finished.contains(step)
           ? _previouslyCompleted.contains(step)
-                ? 'Already installed'
+                ? context.tr('Already installed')
                 : switch (step) {
-                    RemoteInstallStep.connect => 'Connected',
+                    RemoteInstallStep.connect => context.tr('Connected'),
                     RemoteInstallStep.preflight ||
-                    RemoteInstallStep.verify => 'Checked',
-                    RemoteInstallStep.firewall => 'Set up now',
-                    _ => 'Installed now',
+                    RemoteInstallStep.verify => context.tr('Checked'),
+                    RemoteInstallStep.firewall => context.tr('Set up now'),
+                    _ => context.tr('Installed now'),
                   }
           : step == _running
           ? _phase == _Phase.failed
-                ? 'Stopped'
-                : 'Working…'
-          : 'Waiting',
+                ? context.tr('Stopped')
+                : context.tr('Working…')
+          : context.tr('Waiting'),
     );
   }
 }
 
-(YsIcon, String) _stepDetails(RemoteInstallStep step) => switch (step) {
-  RemoteInstallStep.connect => (YsIcon.link, 'SSH connection'),
-  RemoteInstallStep.preflight => (YsIcon.check, 'Server requirements'),
-  RemoteInstallStep.firewall => (YsIcon.lock, 'Guarded firewall setup'),
-  RemoteInstallStep.hermesUser => (YsIcon.user, 'Dedicated Hermes account'),
-  RemoteInstallStep.hermes => (YsIcon.bot, 'Hermes Agent'),
-  RemoteInstallStep.plugin => (YsIcon.puzzle, 'Hermuse plugin and jobs'),
-  RemoteInstallStep.computer => (YsIcon.monitor, 'Docker and agent’s computer'),
-  RemoteInstallStep.dashboard => (YsIcon.keyRound, 'Dashboard account'),
-  RemoteInstallStep.scheduler => (YsIcon.upcoming, 'Scheduler'),
-  RemoteInstallStep.web => (YsIcon.globe, 'Web app'),
-  RemoteInstallStep.https => (YsIcon.lock, 'Caddy and public HTTPS'),
-  RemoteInstallStep.verify => (YsIcon.check, 'Final readiness checks'),
-};
+(YsIcon, String) _stepDetails(BuildContext context, RemoteInstallStep step) =>
+    switch (step) {
+      RemoteInstallStep.connect => (YsIcon.link, context.tr('SSH connection')),
+      RemoteInstallStep.preflight => (
+        YsIcon.check,
+        context.tr('Server requirements'),
+      ),
+      RemoteInstallStep.firewall => (
+        YsIcon.lock,
+        context.tr('Guarded firewall setup'),
+      ),
+      RemoteInstallStep.hermesUser => (
+        YsIcon.user,
+        context.tr('Dedicated Hermes account'),
+      ),
+      RemoteInstallStep.hermes => (YsIcon.bot, 'Hermes Agent'),
+      RemoteInstallStep.plugin => (
+        YsIcon.puzzle,
+        context.tr('Hermuse plugin and jobs'),
+      ),
+      RemoteInstallStep.computer => (
+        YsIcon.monitor,
+        context.tr('Docker and agent’s computer'),
+      ),
+      RemoteInstallStep.dashboard => (
+        YsIcon.keyRound,
+        context.tr('Dashboard account'),
+      ),
+      RemoteInstallStep.scheduler => (YsIcon.upcoming, context.tr('Scheduler')),
+      RemoteInstallStep.web => (YsIcon.globe, context.tr('Web app')),
+      RemoteInstallStep.https => (
+        YsIcon.lock,
+        context.tr('Caddy and public HTTPS'),
+      ),
+      RemoteInstallStep.verify => (
+        YsIcon.check,
+        context.tr('Final readiness checks'),
+      ),
+    };
 
 (YsIcon, String) _removalStepDetails(
+  BuildContext context,
   RemoteUninstallStep step,
 ) => switch (step) {
-  RemoteUninstallStep.connect => (YsIcon.link, 'SSH connection'),
-  RemoteUninstallStep.inspect => (YsIcon.check, 'Recheck removal plan'),
-  RemoteUninstallStep.services => (YsIcon.bot, 'Stop installer-owned services'),
-  RemoteUninstallStep.runtime => (YsIcon.puzzle, 'Remove installed runtime'),
+  RemoteUninstallStep.connect => (YsIcon.link, context.tr('SSH connection')),
+  RemoteUninstallStep.inspect => (
+    YsIcon.check,
+    context.tr('Recheck removal plan'),
+  ),
+  RemoteUninstallStep.services => (
+    YsIcon.bot,
+    context.tr('Stop installer-owned services'),
+  ),
+  RemoteUninstallStep.runtime => (
+    YsIcon.puzzle,
+    context.tr('Remove installed runtime'),
+  ),
   RemoteUninstallStep.network => (
     YsIcon.lock,
-    'Restore owned network configuration',
+    context.tr('Restore owned network configuration'),
   ),
   RemoteUninstallStep.purge => (
     YsIcon.user,
-    'Purge owned data and dedicated account',
+    context.tr('Purge owned data and dedicated account'),
   ),
-  RemoteUninstallStep.verify => (YsIcon.check, 'Verify server removal'),
+  RemoteUninstallStep.verify => (
+    YsIcon.check,
+    context.tr('Verify server removal'),
+  ),
 };

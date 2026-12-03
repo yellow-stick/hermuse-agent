@@ -555,6 +555,79 @@ SEED_IDEAS: tuple[dict[str, Any], ...] = (
 
 _SEEDS_BY_ID = {seed["id"]: seed for seed in SEED_IDEAS}
 
+# The same starter catalog in Simplified Chinese (same ids), served when the
+# client asks for it (`lang=zh…`). Group labels stay in English: the apps
+# translate the known ones, and the icon mapping reads the labels.
+SEED_IDEAS_ZH: tuple[dict[str, Any], ...] = (
+    _seed("inbox-triage", "Productivity", "inbox",
+          "每天早上帮你整理收件箱",
+          "每天早上我会过一遍新邮件，标出今天需要你处理的，替简单的邮件拟好"
+          "回复草稿，其余的汇总成一条消息。",
+          "告诉我关注哪个邮箱，以及对你来说什么算紧急。"),
+    _seed("paperwork", "Productivity", "documents",
+          "帮你盯住各种文书的截止日期",
+          "续期、报税表、保险和订阅：我记下每件事的到期时间，并在还来得及"
+          "从容处理时提前提醒你。",
+          "列出你担心会忘记的文件或合同。"),
+    _seed("workout-plan", "Health & Fitness", "workout",
+          "按你的一周安排训练计划",
+          "我会制定适合你日程和水平的每周训练计划，每次训练后跟进情况，并"
+          "调整接下来的安排。",
+          "告诉我你的目标、水平以及能训练的日子。"),
+    _seed("health-checkups", "Health & Fitness", "health",
+          "提醒你体检和补药",
+          "牙医、眼科检查、疫苗、处方药：我记录每项的到期时间，在疏忽之前"
+          "提醒你。",
+          "告诉我你最近的体检日期和固定的处方药。"),
+    _seed("price-watch", "Shopping", "shopping",
+          "帮你留意想买商品的价格",
+          "把你在看的商品告诉我；我会定期查价，降价或出现更划算的选择时"
+          "通知你。",
+          "说一件你想买的商品，以及你能接受的价位。"),
+    _seed("returns", "Shopping", "returns",
+          "不漏掉任何退货期限",
+          "买到拿不准的东西时，我记下退货截止日期，并在到期前几天提醒你。",
+          "说说最近买下、可能想退的东西。"),
+    _seed("budget-check", "Money", "money",
+          "每周帮你做一次支出小结",
+          "每周我会过一遍你告诉我的支出，和预算对比，指出值得调整的地方。",
+          "告诉我你的月度预算和关心的消费类别。"),
+    _seed("subscriptions", "Money", "money",
+          "找出你不再使用的订阅",
+          "我们一起列出你的定期付款；我标出最近没在用的，并在下次续费前"
+          "提醒你。",
+          "列出你记得在付费的订阅。"),
+    _seed("birthdays", "Relationships", "people",
+          "记住生日，帮你想礼物",
+          "我记下你在意的人的重要日子，提前一周提醒你，并附上几个礼物或"
+          "祝福的点子。",
+          "先告诉我三个人的生日。"),
+    _seed("keep-in-touch", "Relationships", "people",
+          "帮你和朋友保持联系",
+          "告诉我你想多见见谁；隔得太久时我会提醒你，并建议一个轻松的"
+          "联络方式。",
+          "说几个朋友，以及你希望多久联系一次。"),
+    _seed("trip-planner", "Travel", "travel",
+          "和你一起规划下一次旅行",
+          "从日期、预算到预订和逐日计划，我帮你查选项，记录哪些已经订好、"
+          "哪些还没定。",
+          "告诉我你想去哪里、大致什么时候去。"),
+    _seed("travel-checklist", "Travel", "documents",
+          "每次出行前帮你做好准备",
+          "护照有效期、值机时间、行李和当地提示：我为每次旅行准备清单，并"
+          "逐项提醒你。",
+          "说说你的下一次旅行。"),
+    _seed("local-events", "Home & city", "city",
+          "每周帮你发现城市里的好去处",
+          "每周我会在你附近找符合你兴趣的演出、市集、展览和活动，分享一个"
+          "简短推荐。",
+          "告诉我你的城市和你的兴趣。"),
+    _seed("home-upkeep", "Home & city", "city",
+          "帮你按计划做好家居维护",
+          "锅炉保养、滤网、绿植、季节性家务：我维护清单，每项到期时提醒你。",
+          "列出几件你常忘记的周期性家务。"),
+)
+
 
 def _idea_view(record: dict[str, Any]) -> dict[str, Any]:
     """Agent ideas written before ``icon``/``seeded`` existed read with their defaults."""
@@ -620,8 +693,12 @@ def propose_idea(
     return record
 
 
-def list_ideas(root: Path, limit: int = 200) -> list[dict[str, Any]]:
-    """Agent ideas (newest first), then the starter catalog; dismissed ones hidden."""
+def list_ideas(root: Path, limit: int = 200, lang: str = "en") -> list[dict[str, Any]]:
+    """Agent ideas (newest first), then the starter catalog; dismissed ones hidden.
+
+    ``lang`` picks the starter catalog language (``zh…`` → Simplified Chinese);
+    the agent's own ideas are already written in the user's language.
+    """
     hidden = _dismissed(root)
     agent = sorted(
         (r for r in _read_index(root, "ideas").values() if r.get("id") not in hidden),
@@ -629,7 +706,8 @@ def list_ideas(root: Path, limit: int = 200) -> list[dict[str, Any]]:
         reverse=True,
     )
     merged = [_idea_view(r) for r in agent]
-    merged.extend(dict(seed) for seed in SEED_IDEAS if seed["id"] not in hidden)
+    seeds = SEED_IDEAS_ZH if lang.strip().lower().startswith("zh") else SEED_IDEAS
+    merged.extend(dict(seed) for seed in seeds if seed["id"] not in hidden)
     return merged[: max(0, limit)]
 
 

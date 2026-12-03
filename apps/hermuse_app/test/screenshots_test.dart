@@ -348,7 +348,7 @@ Future<void> main() async {
       final httpClient = MockClient((request) async {
         if (request.url.path == '/api/status') {
           return http.Response(
-            '{"version":"0.21.5","auth_required":true,'
+            '{"version":"0.23.6","auth_required":true,'
             '"auth_providers":["basic"],"auth_flows":["cookie"]}',
             200,
           );
@@ -386,7 +386,7 @@ Future<void> main() async {
       await tester.pump();
       await tester.tap(find.widgetWithText(YsButton, 'Check'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Hermes 0.21.5'), findsOneWidget);
+      expect(find.textContaining('Hermes 0.23.6'), findsOneWidget);
 
       await tester.enterText(fields.at(2), 'admin');
       await tester.enterText(fields.at(3), 'wrong');
@@ -720,7 +720,7 @@ Future<void> main() async {
       DateTime daysBefore(DateTime t, int days) =>
           DateTime(t.year, t.month, t.day - days, t.hour);
       final reminderAt = DateTime(now.year, now.month, now.day + 2, 9, 15);
-      // Hermes 0.21.5 rows; no scheduler heartbeat: the gateway is not up.
+      // Hermes 0.23.6 rows; no scheduler heartbeat: the gateway is not up.
       Map<String, Object?> job(
         String id,
         String name,
@@ -1317,7 +1317,7 @@ Future<void> main() async {
       },
     );
 
-    testWidgets('Create goal says what is missing until title and why', (
+    testWidgets('Create goal says what is missing until the title is set', (
       tester,
     ) async {
       final harness = await _Harness.open();
@@ -1351,24 +1351,18 @@ Future<void> main() async {
               .widget<YsButton>(find.widgetWithText(YsButton, 'Create goal'))
               .onPressed !=
           null;
-      expect(
-        find.text('Add a title and say why it matters to create the goal.'),
-        findsOneWidget,
-      );
+      expect(find.text('Add a title to create the goal.'), findsOneWidget);
       expect(createEnabled(), isFalse);
 
       await tester.enterText(input(0), 'Swim twice a week');
       await tester.pumpAndSettle();
-      expect(
-        find.text('Say why it matters to create the goal.'),
-        findsOneWidget,
-      );
-      expect(createEnabled(), isFalse);
+      expect(find.textContaining('to create the goal'), findsNothing);
+      expect(createEnabled(), isTrue);
       await _capture(tester, 'proof-goals-create-hint.png');
 
+      // The why stays optional.
       await tester.enterText(input(1), 'Back pain');
       await tester.pumpAndSettle();
-      expect(find.textContaining('to create the goal'), findsNothing);
       expect(createEnabled(), isTrue);
     });
 

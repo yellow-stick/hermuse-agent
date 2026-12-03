@@ -9,6 +9,7 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../platform/open_url.dart';
 import '../product/route.dart' show HermuseRouteSkeleton;
 import '../shell/screens.dart' show YsDialogError, YsDialogHead;
@@ -81,7 +82,9 @@ final class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
     // A featured sign-in is found by what its row shows, too.
     bool featuredMatches(ConnectionCard card, _SignIn signIn) =>
         matches(card.name) ||
-        matches('Sign in with ${signIn.product}') ||
+        matches(
+          context.tr('Sign in with {product}', {'product': signIn.product}),
+        ) ||
         matches(signIn.plan);
     final (signIns, rest) = _featuredSignIns(state?.cards ?? const []);
     final featured = [
@@ -165,50 +168,57 @@ final class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
               YsDialogHead(
                 art: failed ? YsArt.unreachable : YsArt.accounts,
                 busy: connections.isLoading,
-                title: 'Model accounts',
-                helper: 'Subscriptions and API keys ${instance.label} can use.',
+                title: context.tr('Model accounts'),
+                helper: context.tr(
+                  'Subscriptions and API keys {label} can use.',
+                  {'label': instance.label},
+                ),
                 trailing: YsButton.icon(
                   icon: YsIcon.close,
                   onPressed: widget.onBack,
-                  semanticLabel: 'Back',
+                  semanticLabel: context.tr('Back'),
                   size: 36,
                 ),
               ),
               const SizedBox(height: 16),
               YsInputBox(
                 controller: _query,
-                placeholder: 'Search connections',
-                semanticLabel: 'Search connections',
+                placeholder: context.tr('Search connections'),
+                semanticLabel: context.tr('Search connections'),
                 icon: YsIcon.search,
               ),
               if (connections.isLoading && state == null) ...[
                 const SizedBox(height: 12),
-                const HermuseRouteSkeleton(label: 'Loading connections…'),
+                HermuseRouteSkeleton(label: context.tr('Loading connections…')),
               ] else if (failed) ...[
                 const SizedBox(height: 12),
                 YsDialogError(
-                  'Could not load connections: ${connections.error}.',
+                  context.tr('Could not load connections: {error}.', {
+                    'error': connections.error,
+                  }),
                 ),
                 const SizedBox(height: 12),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: YsButton.neutral(
-                    label: 'Try again',
+                    label: context.tr('Try again'),
                     onPressed: () =>
                         ref.invalidate(connectionCardsProvider(instance.id)),
                   ),
                 ),
               ] else ...[
                 if (featured.isNotEmpty)
-                  group('Use your subscription', [
+                  group(context.tr('Use your subscription'), [
                     for (final (card, signIn) in featured) row(card, signIn),
                   ]),
                 if (connected.isNotEmpty)
-                  group('Connected', [for (final c in connected) row(c)]),
+                  group(context.tr('Connected'), [
+                    for (final c in connected) row(c),
+                  ]),
                 const SizedBox(height: 8),
-                Text('Your own endpoint', style: groupStyle),
+                Text(context.tr('Your own endpoint'), style: groupStyle),
                 Text(
-                  'OpenAI-compatible or Anthropic-compatible API',
+                  context.tr('OpenAI-compatible or Anthropic-compatible API'),
                   style: YsType.caption.flutter.copyWith(
                     color: palette.contentSubtleColor,
                   ),
@@ -223,8 +233,8 @@ final class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
                       expanded: _others,
                       child: YsButton.neutral(
                         label: _others
-                            ? 'Hide other providers'
-                            : 'Show other providers',
+                            ? context.tr('Hide other providers')
+                            : context.tr('Show other providers'),
                         onPressed: () => setState(() => _others = !_others),
                       ),
                     ),
@@ -233,10 +243,12 @@ final class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
                 ],
                 if (unfolded) ...[
                   if (available.isNotEmpty)
-                    group('Available', [for (final c in available) row(c)]),
+                    group(context.tr('Available'), [
+                      for (final c in available) row(c),
+                    ]),
                   if (featured.isEmpty && others.isEmpty) ...[
                     const SizedBox(height: 12),
-                    Text('No connection matches.', style: muted),
+                    Text(context.tr('No connection matches.'), style: muted),
                   ],
                 ],
               ],
@@ -375,11 +387,11 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
         ? card.name
         : connected
         ? signIn.product
-        : 'Sign in with ${signIn.product}';
+        : context.tr('Sign in with {product}', {'product': signIn.product});
     final idle =
         card.state == ConnectionCardState.disconnected && !card.needsPlugin;
     final subtitle = signIn != null && (idle || card.detail.isEmpty)
-        ? 'Use your ${signIn.plan} subscription'
+        ? context.tr('Use your {plan} subscription', {'plan': signIn.plan})
         : card.detail;
     final titleType = featured ? YsType.heading : YsType.label;
     final subtitleType = featured ? YsType.small : YsType.caption;
@@ -390,21 +402,27 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
     final (action, actionColor) = switch ((card.state, card.flow)) {
       _ when card.needsPlugin => (
         card.detail == serverBridgeInstallPlugin
-            ? 'Install plugin'
-            : 'Update plugin',
+            ? context.tr('Install plugin')
+            : context.tr('Update plugin'),
         palette.primaryInkColor,
       ),
       (ConnectionCardState.connected, _) => (
-        'Manage',
+        context.tr('Manage'),
         palette.contentMutedColor,
       ),
       (ConnectionCardState.pending, _) => (
-        'Waiting…',
+        context.tr('Waiting…'),
         palette.contentMutedColor,
       ),
-      (ConnectionCardState.error, _) => ('Retry', palette.primaryInkColor),
-      (_, ConnectionFlow.external) => ('Terminal', palette.contentMutedColor),
-      _ => ('Connect', palette.primaryInkColor),
+      (ConnectionCardState.error, _) => (
+        context.tr('Retry'),
+        palette.primaryInkColor,
+      ),
+      (_, ConnectionFlow.external) => (
+        context.tr('Terminal'),
+        palette.contentMutedColor,
+      ),
+      _ => (context.tr('Connect'), palette.primaryInkColor),
     };
     // The row's state dot: connected pings once as the row shows; waiting
     // and failed logins keep a still dot.
@@ -421,8 +439,12 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
       if (card.flow == ConnectionFlow.external)
         Text(
           card.cliCommand.isNotEmpty
-              ? 'Sign in from a terminal: ${card.cliCommand}'
-              : 'Sign in from a terminal; Hermes picks up the credentials.',
+              ? context.tr('Sign in from a terminal: {command}', {
+                  'command': card.cliCommand,
+                })
+              : context.tr(
+                  'Sign in from a terminal; Hermes picks up the credentials.',
+                ),
           style: const YsTextStyle(
             14,
             20,
@@ -449,7 +471,7 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
         Align(
           alignment: Alignment.centerRight,
           child: YsButton.neutral(
-            label: _busy ? 'Working…' : 'Disconnect',
+            label: _busy ? context.tr('Working…') : context.tr('Disconnect'),
             onPressed: _busy
                 ? null
                 : () async {
@@ -581,6 +603,9 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
     final caption = YsType.caption.flutter.copyWith(
       color: palette.contentSubtleColor,
     );
+    final modelsLabel = card.models.length == 1
+        ? context.tr('1 model')
+        : context.tr('{count} models', {'count': card.models.length});
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -595,12 +620,7 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
           SelectableText(card.baseUrl, style: caption),
         if (card.models.isNotEmpty) ...[
           const SizedBox(height: 4),
-          Text(
-            '${card.models.length} '
-            '${card.models.length == 1 ? 'model' : 'models'}: '
-            '${card.models.join(' · ')}',
-            style: caption,
-          ),
+          Text('$modelsLabel: ${card.models.join(' · ')}', style: caption),
         ],
       ],
     );
@@ -611,7 +631,7 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
       return Align(
         alignment: Alignment.centerRight,
         child: YsButton.primary(
-          label: _busy ? 'Starting…' : 'Connect',
+          label: _busy ? context.tr('Starting…') : context.tr('Connect'),
           onPressed: _busy
               ? null
               : () async {
@@ -658,7 +678,7 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
             _LinkRow(url: login.verificationUrl),
             const SizedBox(height: 8),
             Text(
-              'Enter the code at the link, then wait for approval.',
+              context.tr('Enter the code at the link, then wait for approval.'),
               style: const YsTextStyle(
                 14,
                 20,
@@ -668,12 +688,12 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
             Row(
               children: [
                 YsButton.neutral(
-                  label: 'Open link',
+                  label: context.tr('Open link'),
                   onPressed: () => openExternalUrl(login.verificationUrl),
                 ),
                 const Spacer(),
                 YsButton.neutral(
-                  label: 'Cancel',
+                  label: context.tr('Cancel'),
                   onPressed: () => unawaited(_cards().cancelLogin()),
                 ),
               ],
@@ -690,16 +710,16 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
         child: YsInputBox(
           controller: _key,
           placeholder: card.keyEnv.isEmpty
-              ? 'API key'
-              : 'API key (${card.keyEnv})',
-          semanticLabel: '${card.name} API key',
+              ? context.tr('API key')
+              : context.tr('API key ({env})', {'env': card.keyEnv}),
+          semanticLabel: context.tr('{name} API key', {'name': card.name}),
           obscure: true,
           onSubmitted: (_) => unawaited(_saveKey(card)),
         ),
       ),
       const SizedBox(width: 8),
       YsButton.primary(
-        label: _busy ? 'Saving…' : 'Save',
+        label: _busy ? context.tr('Saving…') : context.tr('Save'),
         onPressed: _busy || _key.text.trim().isEmpty
             ? null
             : () => unawaited(_saveKey(card)),
@@ -733,10 +753,15 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'The sign-in keeps your subscription on the server, which needs '
-            'the Hermuse plugin $hermusePluginVersion or later. '
-            '${install ? 'Install' : 'Update'} it from what is installed on '
-            'the server, then come back here.',
+            context.tr(
+              'The sign-in keeps your subscription on the server, which needs '
+              'the Hermuse plugin {version} or later. {action} it from what is '
+              'installed on the server, then come back here.',
+              {
+                'version': hermusePluginVersion,
+                'action': context.tr(install ? 'Install' : 'Update'),
+              },
+            ),
             style: YsType.small.flutter.copyWith(
               color: palette.contentMutedColor,
             ),
@@ -746,7 +771,9 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
             Align(
               alignment: Alignment.centerRight,
               child: YsButton.primary(
-                label: install ? 'Install the plugin' : 'Update the plugin',
+                label: install
+                    ? context.tr('Install the plugin')
+                    : context.tr('Update the plugin'),
                 onPressed: setup,
               ),
             ),
@@ -761,9 +788,11 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Personal use only: using a consumer subscription outside its '
-            'official clients may breach the vendor ToS and can stop working '
-            'without notice.',
+            context.tr(
+              'Personal use only: using a consumer subscription outside its '
+              'official clients may breach the vendor ToS and can stop '
+              'working without notice.',
+            ),
             style: YsType.caption.flutter.copyWith(
               color: palette.contentSubtleColor,
             ),
@@ -773,12 +802,12 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
             alignment: Alignment.centerRight,
             child: YsButton.primary(
               label: _busy
-                  ? 'Starting…'
+                  ? context.tr('Starting…')
                   : connected
-                  ? 'Reconnect'
+                  ? context.tr('Reconnect')
                   : card.state == ConnectionCardState.error
-                  ? 'Retry'
-                  : 'Connect',
+                  ? context.tr('Retry')
+                  : context.tr('Connect'),
               onPressed: _busy
                   ? null
                   : () async {
@@ -828,9 +857,13 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
             const SizedBox(height: 8),
             Text(
               login.deviceFlow
-                  ? 'Enter the code at the link, then wait for approval.'
-                  : 'Open the link and approve. Your browser then lands on '
-                        'a page that does not load: paste its address here.',
+                  ? context.tr(
+                      'Enter the code at the link, then wait for approval.',
+                    )
+                  : context.tr(
+                      'Open the link and approve. Your browser then lands on '
+                      'a page that does not load: paste its address here.',
+                    ),
               style: const YsTextStyle(
                 14,
                 20,
@@ -844,15 +877,17 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
                     child: YsInputBox(
                       controller: _redirect,
                       placeholder: 'http://localhost:…/callback?code=…',
-                      semanticLabel:
-                          'Address the browser showed after the '
-                          'sign-in',
+                      semanticLabel: context.tr(
+                        'Address the browser showed after the sign-in',
+                      ),
                       onSubmitted: (_) => unawaited(_finishBridgeLogin()),
                     ),
                   ),
                   const SizedBox(width: 8),
                   YsButton.primary(
-                    label: _finishing ? 'Finishing…' : 'Finish',
+                    label: _finishing
+                        ? context.tr('Finishing…')
+                        : context.tr('Finish'),
                     onPressed: _finishing || _redirect.text.trim().isEmpty
                         ? null
                         : () => unawaited(_finishBridgeLogin()),
@@ -864,12 +899,12 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
             Row(
               children: [
                 YsButton.neutral(
-                  label: 'Open link',
+                  label: context.tr('Open link'),
                   onPressed: () => openExternalUrl(login.url),
                 ),
                 const Spacer(),
                 YsButton.neutral(
-                  label: 'Cancel',
+                  label: context.tr('Cancel'),
                   onPressed: () => unawaited(_cards().cancelBridgeLogin()),
                 ),
               ],
@@ -897,27 +932,29 @@ final class _ConnectionCardState extends ConsumerState<_ConnectionCard> {
     if (mounted) setState(() => _finishing = false);
   }
 
-  static String _deviceVerdict(DevicePollResult result) =>
-      switch (result.outcome) {
-        DevicePollOutcome.denied => 'The login was denied in the browser.',
-        DevicePollOutcome.expired => 'The code expired. Try again.',
-        DevicePollOutcome.cancelled => 'The login was cancelled.',
-        DevicePollOutcome.timeout => 'Timed out waiting for approval.',
-        DevicePollOutcome.error =>
-          result.message.isEmpty ? 'The login failed.' : result.message,
-        DevicePollOutcome.approved => '',
-      };
+  String _deviceVerdict(DevicePollResult result) => switch (result.outcome) {
+    DevicePollOutcome.denied => context.tr(
+      'The login was denied in the browser.',
+    ),
+    DevicePollOutcome.expired => context.tr('The code expired. Try again.'),
+    DevicePollOutcome.cancelled => context.tr('The login was cancelled.'),
+    DevicePollOutcome.timeout => context.tr('Timed out waiting for approval.'),
+    DevicePollOutcome.error =>
+      result.message.isEmpty ? context.tr('The login failed.') : result.message,
+    DevicePollOutcome.approved => '',
+  };
 
   /// What a finished sign-in leaves under the row: a failure already reads
   /// on the row's line, a cancel was the user's doing; only the app's own
   /// timeout needs saying.
-  static String? _bridgeVerdict(BridgePollResult result) =>
-      switch (result.outcome) {
-        BridgePollOutcome.timeout => 'The sign-in timed out. Start it again.',
-        BridgePollOutcome.ok ||
-        BridgePollOutcome.cancelled ||
-        BridgePollOutcome.error => null,
-      };
+  String? _bridgeVerdict(BridgePollResult result) => switch (result.outcome) {
+    BridgePollOutcome.timeout => context.tr(
+      'The sign-in timed out. Start it again.',
+    ),
+    BridgePollOutcome.ok ||
+    BridgePollOutcome.cancelled ||
+    BridgePollOutcome.error => null,
+  };
 }
 
 /// Marks the provider running the instance's main model.
@@ -938,7 +975,7 @@ final class _DefaultTag extends StatelessWidget {
           vertical: YsSpace.xxs,
         ),
         child: Text(
-          'Default',
+          context.tr('Default'),
           style: YsType.caption.flutter.copyWith(
             color: palette.primaryInkColor,
           ),
@@ -1030,7 +1067,7 @@ final class _LinkRowState extends State<_LinkRow> {
         ),
         const SizedBox(width: 8),
         YsButton.neutral(
-          label: _copied ? 'Copied' : 'Copy',
+          label: _copied ? context.tr('Copied') : context.tr('Copy'),
           onPressed: _copy,
           textStyle: YsType.small,
           height: 28,
@@ -1110,7 +1147,7 @@ final class _ModelSlotsState extends ConsumerState<_ModelSlots> {
     final current = selection.value;
     if (selection.isLoading && current == null) {
       return Text(
-        'Loading models…',
+        context.tr('Loading models…'),
         style: YsType.caption.flutter.copyWith(
           color: palette.contentSubtleColor,
         ),
@@ -1118,7 +1155,7 @@ final class _ModelSlotsState extends ConsumerState<_ModelSlots> {
     }
     if (current == null) {
       return Text(
-        'Models unavailable: ${selection.error}',
+        context.tr('Models unavailable: {error}', {'error': selection.error}),
         style: YsType.caption.flutter.copyWith(
           color: palette.contentSubtleColor,
         ),
@@ -1128,12 +1165,15 @@ final class _ModelSlotsState extends ConsumerState<_ModelSlots> {
     return OverlayPortal(
       controller: _dialog,
       overlayChildBuilder: (context) => YsDialog(
-        title: 'Use this model?',
+        title: context.tr('Use this model?'),
         onClose: _closeConfirm,
         actions: [
-          YsButton.neutral(label: 'Cancel', onPressed: _closeConfirm),
+          YsButton.neutral(
+            label: context.tr('Cancel'),
+            onPressed: _closeConfirm,
+          ),
           YsButton.primary(
-            label: 'Use it anyway',
+            label: context.tr('Use it anyway'),
             onPressed: () {
               _closeConfirm();
               unawaited(_makeDefault(confirmed: true));
@@ -1151,19 +1191,23 @@ final class _ModelSlotsState extends ConsumerState<_ModelSlots> {
         mainAxisSize: MainAxisSize.min,
         children: [
           _Slot(
-            label: 'Large',
+            label: context.tr('Large'),
             value: current.large ?? '',
             options: options,
-            semanticLabel: '${widget.card.name} large model',
+            semanticLabel: context.tr('{name} large model', {
+              'name': widget.card.name,
+            }),
             onChanged: (v) =>
                 unawaited(_select(ModelTier.large, v.isEmpty ? null : v)),
           ),
           const SizedBox(height: 8),
           _Slot(
-            label: 'Small',
+            label: context.tr('Small'),
             value: current.small ?? '',
             options: options,
-            semanticLabel: '${widget.card.name} small model',
+            semanticLabel: context.tr('{name} small model', {
+              'name': widget.card.name,
+            }),
             onChanged: (v) =>
                 unawaited(_select(ModelTier.small, v.isEmpty ? null : v)),
           ),
@@ -1172,10 +1216,10 @@ final class _ModelSlotsState extends ConsumerState<_ModelSlots> {
             alignment: Alignment.centerRight,
             child: YsButton.neutral(
               label: _busy
-                  ? 'Working…'
+                  ? context.tr('Working…')
                   : widget.card.isDefault
-                  ? 'Update default'
-                  : 'Use as default',
+                  ? context.tr('Update default')
+                  : context.tr('Use as default'),
               onPressed: _busy || current.large == null
                   ? null
                   : () => unawaited(_makeDefault()),
@@ -1232,7 +1276,7 @@ final class _Slot extends StatelessWidget {
         Expanded(
           child: YsSelect(
             value: value,
-            options: [('', 'None'), ...options],
+            options: [('', context.tr('None')), ...options],
             onChanged: onChanged,
             semanticLabel: semanticLabel,
           ),
@@ -1356,7 +1400,7 @@ final class _CustomEndpointCardState
       return Align(
         alignment: Alignment.centerRight,
         child: YsButton.neutral(
-          label: 'Add a connection',
+          label: context.tr('Add a connection'),
           onPressed: () => setState(() => _open = true),
         ),
       );
@@ -1373,36 +1417,36 @@ final class _CustomEndpointCardState
     final fields = probe == null
         ? <Widget>[
             YsField(
-              label: 'API type',
+              label: context.tr('API type'),
               child: YsSelect(
                 value: _apiMode,
                 options: customEndpointApiModes,
                 onChanged: (v) => setState(() => _apiMode = v),
-                semanticLabel: 'Endpoint API type',
+                semanticLabel: context.tr('Endpoint API type'),
               ),
             ),
             YsField(
-              label: 'Name',
+              label: context.tr('Name'),
               child: YsInputBox(
                 controller: _name,
-                placeholder: 'My models',
-                semanticLabel: 'Endpoint name',
+                placeholder: context.tr('My models'),
+                semanticLabel: context.tr('Endpoint name'),
               ),
             ),
             YsField(
-              label: 'Base URL',
+              label: context.tr('Base URL'),
               child: YsInputBox(
                 controller: _baseUrl,
                 placeholder: 'https://api.example.com/v1',
-                semanticLabel: 'Endpoint base URL',
+                semanticLabel: context.tr('Endpoint base URL'),
               ),
             ),
             YsField(
-              label: 'API key (optional)',
+              label: context.tr('API key (optional)'),
               child: YsInputBox(
                 controller: _apiKey,
                 placeholder: 'sk-…',
-                semanticLabel: 'Endpoint API key',
+                semanticLabel: context.tr('Endpoint API key'),
                 obscure: true,
                 onSubmitted: (_) {
                   if (!_busy &&
@@ -1422,30 +1466,34 @@ final class _CustomEndpointCardState
             ),
             Text(
               probe.models.isEmpty
-                  ? 'The endpoint lists no models: type the id of the one to '
-                        'use.'
-                  : 'Found ${probe.models.length} '
-                        '${probe.models.length == 1 ? 'model' : 'models'}. '
-                        'Pick the default one.',
+                  ? context.tr(
+                      'The endpoint lists no models: type the id of the one '
+                      'to use.',
+                    )
+                  : probe.models.length == 1
+                  ? context.tr('Found 1 model. Pick the default one.')
+                  : context.tr('Found {count} models. Pick the default one.', {
+                      'count': probe.models.length,
+                    }),
               style: muted,
             ),
             if (probe.models.isEmpty)
               YsField(
-                label: 'Model',
+                label: context.tr('Model'),
                 child: YsInputBox(
                   controller: _model,
-                  placeholder: 'model id',
-                  semanticLabel: 'Endpoint model',
+                  placeholder: context.tr('model id'),
+                  semanticLabel: context.tr('Endpoint model'),
                 ),
               )
             else
               YsField(
-                label: 'Default model',
+                label: context.tr('Default model'),
                 child: YsSelect(
                   value: _picked,
                   options: [for (final id in probe.models) (id, id)],
                   onChanged: (v) => setState(() => _picked = v),
-                  semanticLabel: 'Endpoint default model',
+                  semanticLabel: context.tr('Endpoint default model'),
                 ),
               ),
           ];
@@ -1461,7 +1509,7 @@ final class _CustomEndpointCardState
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Add a connection',
+              context.tr('Add a connection'),
               style: const YsTextStyle(
                 15,
                 20,
@@ -1470,8 +1518,8 @@ final class _CustomEndpointCardState
             ),
             Text(
               probe == null
-                  ? 'Step 1 of 2 · Check the endpoint'
-                  : 'Step 2 of 2 · Choose the default model',
+                  ? context.tr('Step 1 of 2 · Check the endpoint')
+                  : context.tr('Step 2 of 2 · Choose the default model'),
               style: muted,
             ),
             for (final field in fields) ...[const SizedBox(height: 12), field],
@@ -1490,12 +1538,12 @@ final class _CustomEndpointCardState
                 const Spacer(),
                 if (probe == null)
                   YsButton.neutral(
-                    label: 'Cancel',
+                    label: context.tr('Cancel'),
                     onPressed: _busy ? null : _close,
                   )
                 else
                   YsButton.neutral(
-                    label: 'Back',
+                    label: context.tr('Back'),
                     onPressed: _busy
                         ? null
                         : () => setState(() {
@@ -1506,7 +1554,9 @@ final class _CustomEndpointCardState
                 const SizedBox(width: 12),
                 if (probe == null)
                   YsButton.primary(
-                    label: _busy ? 'Checking…' : 'Check',
+                    label: _busy
+                        ? context.tr('Checking…')
+                        : context.tr('Check'),
                     onPressed:
                         _busy ||
                             _name.text.trim().isEmpty ||
@@ -1516,7 +1566,7 @@ final class _CustomEndpointCardState
                   )
                 else
                   YsButton.primary(
-                    label: _busy ? 'Adding…' : 'Add',
+                    label: _busy ? context.tr('Adding…') : context.tr('Add'),
                     onPressed: _busy || model.isEmpty
                         ? null
                         : () => unawaited(_add(probe, model)),

@@ -6,6 +6,7 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../shell/agents.dart';
 import '../shell/brand.dart';
 import '../shell/screens.dart' show YsDialogError;
@@ -115,8 +116,8 @@ final class ProfilePanelState extends ConsumerState<ProfilePanel> {
             child: YsButton.icon(
               icon: YsIcon.close,
               onPressed: widget.onClose,
-              semanticLabel: 'Close panel',
-              tooltip: 'Close panel',
+              semanticLabel: context.tr('Close panel'),
+              tooltip: context.tr('Close panel'),
               size: 36,
               iconSize: 18,
             ),
@@ -128,10 +129,12 @@ final class ProfilePanelState extends ConsumerState<ProfilePanel> {
             builder: (context, edit) => YsAvatar(
               widget.avatar,
               size: 100,
-              semanticLabel: '${widget.agentName} avatar',
+              semanticLabel: context.tr('{name} avatar', {
+                'name': widget.agentName,
+              }),
               badgeIcon: YsIcon.pencil,
               onBadgePressed: edit,
-              badgeSemanticLabel: 'Edit avatar and name',
+              badgeSemanticLabel: context.tr('Edit avatar and name'),
             ),
           ),
           const SizedBox(height: 8),
@@ -143,17 +146,17 @@ final class ProfilePanelState extends ConsumerState<ProfilePanel> {
           _StatusLine(step: widget.agentStep),
           const SizedBox(height: 16),
           YsButton.neutral(
-            label: 'Open computer',
+            label: context.tr('Open computer'),
             onPressed: widget.onOpenComputer,
           ),
           const SizedBox(height: 44),
           SizedBox(
             width: 327,
             child: YsSegmentedTabs(
-              semanticLabel: 'Profile sections',
+              semanticLabel: context.tr('Profile sections'),
               segments: [
                 for (final tab in PanelTab.values)
-                  YsSegment(icon: _iconFor(tab), label: tab.label),
+                  YsSegment(icon: _iconFor(tab), label: context.tr(tab.label)),
               ],
               selectedIndex: _tab.index,
               onSelected: (index) => _select(PanelTab.values[index]),
@@ -227,7 +230,7 @@ final class _StatusLine extends StatelessWidget {
           const SizedBox(width: 5),
           Flexible(
             child: Text(
-              step ?? 'Connected',
+              step ?? context.tr('Connected'),
               style: style,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -269,12 +272,14 @@ final class _ActivityTab extends ConsumerWidget {
     final failure = error is StateError ? null : error;
     final reason = failure == null
         ? null
-        : "Couldn't load activity: ${switch (failure) {
-            final HermesException e => hermesReason(e),
-            _ => '$failure',
-          }}";
+        : context.tr("Couldn't load activity: {error}", {
+            'error': switch (failure) {
+              final HermesException e => hermesReason(e),
+              _ => '$failure',
+            },
+          });
     final retry = YsButton.neutral(
-      label: 'Retry',
+      label: context.tr('Retry'),
       onPressed: () => ref.read(provider.notifier).refresh(),
     );
     if (running.isEmpty && items.isEmpty) {
@@ -293,7 +298,7 @@ final class _ActivityTab extends ConsumerWidget {
       padding: EdgeInsets.zero,
       children: [
         if (running.isNotEmpty) ...[
-          const PanelHeading('Now'),
+          PanelHeading(context.tr('Now')),
           for (final task in running)
             _RunningRow(
               key: ValueKey('running-${task.threadId}'),
@@ -311,7 +316,7 @@ final class _ActivityTab extends ConsumerWidget {
           Align(alignment: Alignment.centerLeft, child: retry),
         ],
         for (final day in activityDays(items, DateTime.now())) ...[
-          PanelHeading(day.label),
+          PanelHeading(context.tr(day.label)),
           for (final task in day.items)
             _TaskRow(
               key: ValueKey('task-${task.id}'),
@@ -339,25 +344,25 @@ final class _RunningRow extends StatelessWidget {
   final VoidCallback? onOpen;
   final VoidCallback? onStop;
 
-  String get _title => task.request.isNotEmpty
+  String _title(BuildContext context) => task.request.isNotEmpty
       ? task.request
       : task.threadTitle.isNotEmpty
       ? task.threadTitle
       : task.isMain
-      ? 'Main chat'
-      : 'New chat';
+      ? context.tr('Main chat')
+      : context.tr('New chat');
 
   @override
   Widget build(BuildContext context) {
-    final title = _title;
+    final title = _title(context);
     return PanelRow(
       icon: YsIcon.zap,
       onPressed: onOpen,
       trailing: YsButton.icon(
         icon: YsIcon.stop,
         onPressed: onStop,
-        semanticLabel: 'Stop $title',
-        tooltip: 'Stop',
+        semanticLabel: context.tr('Stop {title}', {'title': title}),
+        tooltip: context.tr('Stop'),
         size: 32,
         iconSize: 16,
       ),
@@ -400,14 +405,16 @@ final class _ApprovalsList extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: EdgeInsets.zero,
     children: [
-      const PanelHeading('Pending'),
+      PanelHeading(context.tr('Pending')),
       for (final request in approvals)
         Padding(
           padding: const EdgeInsets.only(bottom: YsSpace.xxs),
           child: PanelRow(
             icon: YsIcon.approvals,
             onPressed: () => onOpen(request),
-            semanticLabel: 'Open approval in ${request.threadTitle}',
+            semanticLabel: context.tr('Open approval in {title}', {
+              'title': request.threadTitle,
+            }),
             body: PanelRowText(
               title: request.command.split('\n').first,
               time: request.threadTitle,

@@ -10,6 +10,7 @@ import 'package:uuid/uuid.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../platform/open_url.dart';
 import 'screens.dart';
 
@@ -25,17 +26,32 @@ final class InstanceStatusDot extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = YsTheme.of(context);
     final state = ref.watch(connectionStateProvider(instanceId));
-    final failed = (palette.errorColor, signedOut ? 'Signed out' : 'Error');
+    final failed = (
+      palette.errorColor,
+      signedOut ? context.tr('Signed out') : context.tr('Error'),
+    );
     final (color, label) = switch (state) {
       AsyncData(:final value) => switch (value) {
-        ConnectionState.ready => (palette.successColor, 'Connected'),
-        ConnectionState.connecting => (palette.primaryColor, 'Connecting…'),
-        ConnectionState.reconnecting => (palette.primaryColor, 'Reconnecting…'),
+        ConnectionState.ready => (
+          palette.successColor,
+          context.tr('Connected'),
+        ),
+        ConnectionState.connecting => (
+          palette.primaryColor,
+          context.tr('Connecting…'),
+        ),
+        ConnectionState.reconnecting => (
+          palette.primaryColor,
+          context.tr('Reconnecting…'),
+        ),
         ConnectionState.error => failed,
-        ConnectionState.disconnected => (palette.contentSubtleColor, 'Idle'),
+        ConnectionState.disconnected => (
+          palette.contentSubtleColor,
+          context.tr('Idle'),
+        ),
       },
       AsyncError() => failed,
-      _ => (palette.contentSubtleColor, 'Idle'),
+      _ => (palette.contentSubtleColor, context.tr('Idle')),
     };
     return Semantics(
       label: label,
@@ -137,15 +153,16 @@ final class InstancesScreen extends ConsumerWidget {
               children: [
                 YsDialogHead(
                   art: YsArt.remote,
-                  title: 'Hermes instances',
-                  helper:
-                      'The Hermes you chat with and the state of each '
-                      'connection.',
+                  title: context.tr('Hermes instances'),
+                  helper: context.tr(
+                    'The Hermes you chat with and the state of each '
+                    'connection.',
+                  ),
                   trailing: YsButton.icon(
                     icon: YsIcon.close,
                     onPressed: onClose,
-                    semanticLabel: 'Close instances',
-                    tooltip: 'Close',
+                    semanticLabel: context.tr('Close instances'),
+                    tooltip: context.tr('Close'),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -158,19 +175,19 @@ final class InstancesScreen extends ConsumerWidget {
                     // Neutral: each row's "Open chat" is the accent.
                     YsButton.neutral(
                       label: addOverSsh
-                          ? 'Connect to a machine'
-                          : 'Add a Hermes',
+                          ? context.tr('Connect to a machine')
+                          : context.tr('Add a Hermes'),
                       icon: YsIcon.plus,
                       onPressed: onAdd,
                     ),
                     if (onInstall case final install?)
                       YsButton.neutral(
-                        label: 'Install Hermes on this computer',
+                        label: context.tr('Install Hermes on this computer'),
                         onPressed: install,
                       ),
                     if (onReviewLocalInstallation case final review?)
                       YsButton.neutral(
-                        label: 'Review local installation',
+                        label: context.tr('Review local installation'),
                         onPressed: review,
                       ),
                   ],
@@ -193,7 +210,7 @@ final class InstancesScreen extends ConsumerWidget {
     if (list != null) {
       if (list.isEmpty) {
         return Text(
-          'No instances yet. Add one to start chatting.',
+          context.tr('No instances yet. Add one to start chatting.'),
           style: YsType.body.flutter.copyWith(color: palette.contentMutedColor),
         );
       }
@@ -222,7 +239,9 @@ final class InstancesScreen extends ConsumerWidget {
     }
     if (instances.hasError) {
       return Text(
-        'Could not load instances: ${instances.error}',
+        context.tr('Could not load instances: {error}', {
+          'error': instances.error,
+        }),
         style: YsType.body.flutter.copyWith(color: palette.errorColor),
       );
     }
@@ -298,13 +317,13 @@ final class _InstanceRowState extends ConsumerState<_InstanceRow> {
     final username = _signUser.text.trim();
     final password = _signPassword.text;
     if (username.isEmpty || password.isEmpty) {
-      setState(() => _error = 'Enter your username and password.');
+      setState(() => _error = context.tr('Enter your username and password.'));
       return;
     }
     setState(() {
       _signBusy = true;
       _error = null;
-      _signCheck = 'Signing in as $username…';
+      _signCheck = context.tr('Signing in as {name}…', {'name': username});
       _signedIn = false;
     });
     try {
@@ -314,7 +333,7 @@ final class _InstanceRowState extends ConsumerState<_InstanceRow> {
       if (mounted) {
         setState(() {
           _signingIn = false;
-          _signCheck = 'Signed in as $username';
+          _signCheck = context.tr('Signed in as {name}', {'name': username});
           _signedIn = true;
           _signUser.clear();
           _signPassword.clear();
@@ -351,7 +370,7 @@ final class _InstanceRowState extends ConsumerState<_InstanceRow> {
   Future<void> _rename() async {
     final label = _label.text.trim();
     if (label.isEmpty || label.length > HermesInstance.maxLabelLength) {
-      setState(() => _error = 'Name must be 1–64 characters');
+      setState(() => _error = context.tr('Name must be 1–64 characters'));
       return;
     }
     try {
@@ -364,7 +383,9 @@ final class _InstanceRowState extends ConsumerState<_InstanceRow> {
         });
       }
     } on DuplicateInstance {
-      if (mounted) setState(() => _error = 'That name is already used');
+      if (mounted) {
+        setState(() => _error = context.tr('That name is already used'));
+      }
     }
   }
 
@@ -391,7 +412,12 @@ final class _InstanceRowState extends ConsumerState<_InstanceRow> {
     try {
       await registry.remove(id);
     } on Object catch (e) {
-      if (mounted) setState(() => _error = 'Could not remove it: $e');
+      if (mounted) {
+        setState(
+          () =>
+              _error = context.tr('Could not remove it: {error}', {'error': e}),
+        );
+      }
       return;
     }
     if (!showing) return;
@@ -485,7 +511,7 @@ final class _InstanceRowState extends ConsumerState<_InstanceRow> {
               ? YsInputBox(
                   controller: _label,
                   focusNode: _labelFocus,
-                  semanticLabel: 'Instance name',
+                  semanticLabel: context.tr('Instance name'),
                   onSubmitted: (_) => _rename(),
                 )
               : Column(
@@ -530,7 +556,9 @@ final class _InstanceRowState extends ConsumerState<_InstanceRow> {
   /// chat), the model accounts and components, the rest in "More actions".
   Widget _actions({required bool signIn}) {
     final instance = widget.instance;
-    final more = 'More actions for ${instance.label}';
+    final more = context.tr('More actions for {name}', {
+      'name': instance.label,
+    });
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -541,22 +569,22 @@ final class _InstanceRowState extends ConsumerState<_InstanceRow> {
             children: [
               if (signIn)
                 YsButton.primary(
-                  label: 'Sign in',
+                  label: context.tr('Sign in'),
                   onPressed: () =>
                       _start(() => _signingIn = true, focus: _signUserFocus),
                 )
               else
                 YsButton.primary(
-                  label: 'Open chat',
+                  label: context.tr('Open chat'),
                   onPressed: () => widget.onOpen(instance.id),
                 ),
               YsButton.neutral(
-                label: 'Model accounts',
+                label: context.tr('Model accounts'),
                 onPressed: () => widget.onConnections(instance.id),
               ),
               if (instance.kind != InstanceKind.local)
                 YsButton.neutral(
-                  label: "What's installed",
+                  label: context.tr("What's installed"),
                   onPressed: () => widget.onComponents(instance.id),
                 ),
             ],
@@ -567,7 +595,7 @@ final class _InstanceRowState extends ConsumerState<_InstanceRow> {
           semanticLabel: more,
           items: [
             YsMenuItem(
-              label: 'Rename',
+              label: context.tr('Rename'),
               icon: YsIcon.pencil,
               onSelected: () => _start(() {
                 _label.text = instance.label;
@@ -576,31 +604,31 @@ final class _InstanceRowState extends ConsumerState<_InstanceRow> {
             ),
             if (!widget.isDefault)
               YsMenuItem(
-                label: 'Make default',
+                label: context.tr('Make default'),
                 icon: YsIcon.checkCircle,
                 onSelected: () => unawaited(_makeDefault()),
               ),
             YsMenuItem(
-              label: 'Run setup again',
+              label: context.tr('Run setup again'),
               icon: YsIcon.sparkles,
               onSelected: () => widget.onSetup(instance.id),
             ),
             if (widget.onRemoveFromServer case final uninstall?
                 when instance.kind == InstanceKind.remote)
               YsMenuItem(
-                label: 'Uninstall from server…',
+                label: context.tr('Uninstall from server…'),
                 icon: YsIcon.package,
                 onSelected: () => uninstall(instance.id),
               ),
             if (widget.onRemoveFromComputer case final uninstall?
                 when instance.kind != InstanceKind.remote)
               YsMenuItem(
-                label: 'Uninstall from this computer…',
+                label: context.tr('Uninstall from this computer…'),
                 icon: YsIcon.package,
                 onSelected: () => uninstall(instance.id),
               ),
             YsMenuItem(
-              label: 'Remove from Hermuse',
+              label: context.tr('Remove from Hermuse'),
               icon: YsIcon.trash,
               destructive: true,
               onSelected: _askRemove,
@@ -610,7 +638,7 @@ final class _InstanceRowState extends ConsumerState<_InstanceRow> {
             icon: YsIcon.more,
             onPressed: () => menu.open(),
             semanticLabel: more,
-            tooltip: 'More actions',
+            tooltip: context.tr('More actions'),
             size: YsLayout.pillHeight,
           ),
         ),
@@ -623,16 +651,16 @@ final class _InstanceRowState extends ConsumerState<_InstanceRow> {
     YsInputBox(
       controller: _signUser,
       focusNode: _signUserFocus,
-      placeholder: 'Username',
-      semanticLabel: 'Username',
+      placeholder: context.tr('Username'),
+      semanticLabel: context.tr('Username'),
       icon: YsIcon.user,
       onSubmitted: (_) => _signIn(),
     ),
     const SizedBox(height: YsSpace.sm),
     YsInputBox(
       controller: _signPassword,
-      placeholder: 'Password',
-      semanticLabel: 'Password',
+      placeholder: context.tr('Password'),
+      semanticLabel: context.tr('Password'),
       icon: YsIcon.lock,
       obscure: true,
       onSubmitted: (_) => _signIn(),
@@ -641,12 +669,12 @@ final class _InstanceRowState extends ConsumerState<_InstanceRow> {
     Row(
       children: [
         YsButton.primary(
-          label: _signBusy ? 'Signing in…' : 'Sign in',
+          label: _signBusy ? context.tr('Signing in…') : context.tr('Sign in'),
           onPressed: _signBusy ? null : _signIn,
         ),
         const SizedBox(width: YsSpace.sm),
         YsButton.neutral(
-          label: 'Cancel',
+          label: context.tr('Cancel'),
           onPressed: _signBusy
               ? null
               : () => setState(() {
@@ -661,10 +689,10 @@ final class _InstanceRowState extends ConsumerState<_InstanceRow> {
 
   Widget _renameActions() => Row(
     children: [
-      YsButton.primary(label: 'Save', onPressed: _rename),
+      YsButton.primary(label: context.tr('Save'), onPressed: _rename),
       const SizedBox(width: YsSpace.sm),
       YsButton.neutral(
-        label: 'Cancel',
+        label: context.tr('Cancel'),
         onPressed: () => setState(() {
           _renaming = false;
           _error = null;
@@ -680,22 +708,30 @@ final class _InstanceRowState extends ConsumerState<_InstanceRow> {
     final palette = YsTheme.of(context);
     final instance = widget.instance;
     final where = instance.kind != InstanceKind.remote
-        ? 'this computer'
-        : 'the server';
+        ? context.tr('this computer')
+        : context.tr('the server');
     return YsDialog(
-      title: 'Remove “${instance.label}” from Hermuse?',
+      title: context.tr('Remove “{name}” from Hermuse?', {
+        'name': instance.label,
+      }),
       onClose: _removeDialog.hide,
       actions: [
-        YsButton.neutral(label: 'Cancel', onPressed: _removeDialog.hide),
+        YsButton.neutral(
+          label: context.tr('Cancel'),
+          onPressed: _removeDialog.hide,
+        ),
         YsButton.destructive(
-          label: 'Remove',
+          label: context.tr('Remove'),
           onPressed: () => unawaited(_remove()),
         ),
       ],
       child: Text(
-        'Hermuse forgets this connection and the sign-in saved for it in '
-        'this app. Nothing is deleted on $where: Hermes, its chats and its '
-        'data stay as they are.',
+        context.tr(
+          'Hermuse forgets this connection and the sign-in saved for it in '
+          'this app. Nothing is deleted on {where}: Hermes, its chats and its '
+          'data stay as they are.',
+          {'where': where},
+        ),
         style: YsType.small.flutter.copyWith(color: palette.contentColor),
       ),
     );
@@ -753,7 +789,7 @@ final class _DefaultBadge extends StatelessWidget {
           vertical: YsSpace.xxs,
         ),
         child: Text(
-          'Default',
+          context.tr('Default'),
           style: YsType.caption.flutter.copyWith(
             color: palette.contentMutedColor,
           ),
@@ -902,8 +938,11 @@ final class AddInstanceScreenState extends ConsumerState<AddInstanceScreen> {
 
   void _failProbe(String message) => setState(() {
     _error = !widget.localSystem && widget.initialUrl != null && _isInitialUrl
-        ? '$message\n\nMake sure TCP ports 80 and 443 are reachable from '
-              'the internet in both the server and provider firewalls.'
+        ? context.tr(
+            '{error}\n\nMake sure TCP ports 80 and 443 are reachable from '
+            'the internet in both the server and provider firewalls.',
+            {'error': message},
+          )
         : message;
     _probeFailed = true;
   });
@@ -912,7 +951,7 @@ final class AddInstanceScreenState extends ConsumerState<AddInstanceScreen> {
     if (_busy || _cancelled) return;
     final url = _parsedUrl;
     if (url == null) {
-      setState(() => _error = 'Enter a valid http(s) URL');
+      setState(() => _error = context.tr('Enter a valid http(s) URL'));
       return;
     }
     setState(() {
@@ -930,17 +969,22 @@ final class AddInstanceScreenState extends ConsumerState<AddInstanceScreen> {
       ).getStatus();
       checkSupportedVersion(status.version);
       if (!current()) return;
+      if (!mounted) return;
       if (status.loginMethod == null) {
         _failProbe(
-          'This Hermes needs a login Hermuse does not support '
-          '(${status.authProviders.join(', ')}).',
+          context.tr(
+            'This Hermes needs a login Hermuse does not support ({providers}).',
+            {'providers': status.authProviders.join(', ')},
+          ),
         );
         return;
       }
       setState(() {
         _status = status;
         if (!_labelEdited.value) {
-          _label.text = widget.localSystem ? 'This computer' : url.host;
+          _label.text = widget.localSystem
+              ? context.tr('This computer')
+              : url.host;
         }
         if (_initialCredentialsPending && _isInitialUrl) {
           _username.text = widget.initialUsername ?? 'admin';
@@ -949,13 +993,16 @@ final class AddInstanceScreenState extends ConsumerState<AddInstanceScreen> {
         }
       });
     } on UnsupportedServerVersion catch (e) {
-      if (current()) {
-        _failProbe(
-          'Hermes ${e.version} is not supported (needs ${e.supported}.x)',
-        );
-      }
+      if (!current() || !mounted) return;
+      _failProbe(
+        context.tr('Hermes {version} is not supported (needs {supported})', {
+          'version': e.version,
+          'supported': supportedHermesVersions,
+        }),
+      );
     } on HermesUnreachable {
-      if (current()) _failProbe('Host unreachable: $url');
+      if (!current() || !mounted) return;
+      _failProbe(context.tr('Host unreachable: {url}', {'url': url}));
     } on HermesException catch (e) {
       if (current()) _failProbe(e.message);
     } on Object catch (e) {
@@ -972,21 +1019,21 @@ final class AddInstanceScreenState extends ConsumerState<AddInstanceScreen> {
     if (url == null || login == null) return;
     final label = _label.text.trim();
     if (label.isEmpty || label.length > HermesInstance.maxLabelLength) {
-      setState(() => _error = 'Name must be 1–64 characters');
+      setState(() => _error = context.tr('Name must be 1–64 characters'));
       return;
     }
     final token = login == AuthMethod.loopbackToken;
     final username = _username.text.trim();
     if (!token && username.isEmpty) {
-      setState(() => _error = 'Enter the dashboard username');
+      setState(() => _error = context.tr('Enter the dashboard username'));
       return;
     }
     final secret = token ? _token.text.trim() : _password.text;
     if (secret.isEmpty) {
       setState(
         () => _error = token
-            ? 'Enter the session token'
-            : 'Enter the dashboard password',
+            ? context.tr('Enter the session token')
+            : context.tr('Enter the dashboard password'),
       );
       return;
     }
@@ -1031,27 +1078,33 @@ final class AddInstanceScreenState extends ConsumerState<AddInstanceScreen> {
       if (mounted) {
         setState(
           () => _error = e.field == 'label'
-              ? 'That name is already used'
-              : 'That Hermes is already registered',
+              ? context.tr('That name is already used')
+              : context.tr('That Hermes is already registered'),
         );
       }
     } on HermesAuthFailed {
       if (mounted) {
         setState(
           () => _error = token
-              ? 'Wrong session token.'
-              : 'Login rejected (401): check username and password',
+              ? context.tr('Wrong session token.')
+              : context.tr('Login rejected (401): check username and password'),
         );
       }
     } on UnsupportedServerVersion catch (e) {
       if (mounted) {
         setState(
-          () => _error =
-              'Hermes ${e.version} is not supported (needs ${e.supported}.x)',
+          () => _error = context.tr(
+            'Hermes {version} is not supported (needs {supported})',
+            {'version': e.version, 'supported': supportedHermesVersions},
+          ),
         );
       }
     } on HermesUnreachable {
-      if (mounted) setState(() => _error = 'Host unreachable: $url');
+      if (mounted) {
+        setState(
+          () => _error = context.tr('Host unreachable: {url}', {'url': url}),
+        );
+      }
     } on HermesException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } on Object catch (e) {
@@ -1067,10 +1120,10 @@ final class AddInstanceScreenState extends ConsumerState<AddInstanceScreen> {
     final status = _status;
     final checking = _busy && status == null;
     final check = checking
-        ? 'Checking…'
+        ? context.tr('Checking…')
         : _probeFailed
-        ? 'Try again'
-        : 'Check';
+        ? context.tr('Try again')
+        : context.tr('Check');
     final onCheck = _busy || _parsedUrl == null ? null : _probe;
     return YsEntrance(
       child: Center(
@@ -1094,16 +1147,22 @@ final class AddInstanceScreenState extends ConsumerState<AddInstanceScreen> {
                     art: _probeFailed ? YsArt.unreachable : YsArt.remote,
                     busy: _busy,
                     title: widget.localSystem
-                        ? 'Connect to this computer'
-                        : 'Add a Hermes',
+                        ? context.tr('Connect to this computer')
+                        : context.tr('Add a Hermes'),
                     helper: widget.localSystem
-                        ? 'This computer already has a running dashboard. Sign in with its existing account. Nothing will be reinstalled or restarted.'
-                        : 'Paste the web address of your Hermes dashboard.',
+                        ? context.tr(
+                            'This computer already has a running dashboard. '
+                            'Sign in with its existing account. Nothing will '
+                            'be reinstalled or restarted.',
+                          )
+                        : context.tr(
+                            'Paste the web address of your Hermes dashboard.',
+                          ),
                     trailing: YsButton.icon(
                       icon: YsIcon.close,
                       onPressed: _cancel,
-                      semanticLabel: 'Cancel',
-                      tooltip: 'Cancel',
+                      semanticLabel: context.tr('Cancel'),
+                      tooltip: context.tr('Cancel'),
                     ),
                   ),
                   const SizedBox(height: YsSpace.lg),
@@ -1116,10 +1175,10 @@ final class AddInstanceScreenState extends ConsumerState<AddInstanceScreen> {
                     )
                   else
                     _Field(
-                      label: 'Instance URL',
+                      label: context.tr('Instance URL'),
                       controller: _url,
                       placeholder: 'https://hermes.example.com',
-                      semanticLabel: 'Instance URL',
+                      semanticLabel: context.tr('Instance URL'),
                       icon: YsIcon.link,
                       url: true,
                       autofocus: true,
@@ -1141,18 +1200,23 @@ final class AddInstanceScreenState extends ConsumerState<AddInstanceScreen> {
                       // Web add-instance wording: no "no login" claim, since
                       // a gateless `hermes serve` still wants its token.
                       text: switch (status) {
-                        null =>
-                          'Looking for Hermes at '
-                              '${_checking?.authority ?? ''}…',
+                        null => context.tr('Looking for Hermes at {address}…', {
+                          'address': _checking?.authority ?? '',
+                        }),
                         HermesStatus(
                           loginMethod: AuthMethod.loopbackToken,
                           :final version,
                         ) =>
-                          'Hermes $version · paste its session token '
-                              '(HERMES_DASHBOARD_SESSION_TOKEN).',
-                        HermesStatus(:final version) =>
-                          'Hermes $version · sign in with your dashboard '
-                              'account.',
+                          context.tr(
+                            'Hermes {version} · paste its session token '
+                            '(HERMES_DASHBOARD_SESSION_TOKEN).',
+                            {'version': version},
+                          ),
+                        HermesStatus(:final version) => context.tr(
+                          'Hermes {version} · sign in with your dashboard '
+                          'account.',
+                          {'version': version},
+                        ),
                       },
                     ),
                   ],
@@ -1173,7 +1237,7 @@ final class AddInstanceScreenState extends ConsumerState<AddInstanceScreen> {
                   if (widget.webUrl case final webUrl?) ...[
                     const SizedBox(height: YsSpace.lg),
                     SelectableText(
-                      'Web app: $webUrl',
+                      context.tr('Web app: {url}', {'url': webUrl}),
                       textAlign: TextAlign.center,
                       style: YsType.body.flutter.copyWith(
                         color: palette.contentMutedColor,
@@ -1181,14 +1245,14 @@ final class AddInstanceScreenState extends ConsumerState<AddInstanceScreen> {
                     ),
                     const SizedBox(height: YsSpace.sm),
                     YsButton.neutral(
-                      label: 'Open web app',
+                      label: context.tr('Open web app'),
                       onPressed: () => unawaited(openExternalUrl(webUrl)),
                     ),
                   ],
                   if (widget.onSsh case final onSsh?) ...[
                     const SizedBox(height: YsSpace.lg),
                     YsButton.neutral(
-                      label: 'Connect with SSH instead',
+                      label: context.tr('Connect with SSH instead'),
                       onPressed: _busy ? null : () => _leave(onSsh),
                     ),
                   ],
@@ -1208,20 +1272,20 @@ final class AddInstanceScreenState extends ConsumerState<AddInstanceScreen> {
     children: [
       const SizedBox(height: 12),
       _Field(
-        label: 'Name',
+        label: context.tr('Name'),
         controller: _label,
         placeholder: status.version,
-        semanticLabel: 'Instance name',
+        semanticLabel: context.tr('Instance name'),
         icon: YsIcon.pencil,
         onChanged: (_) => _labelEdited.value = true,
       ),
       if (status.loginMethod == AuthMethod.loopbackToken) ...[
         const SizedBox(height: 12),
         _Field(
-          label: 'Session token',
+          label: context.tr('Session token'),
           controller: _token,
           placeholder: '••••••••',
-          semanticLabel: 'Session token',
+          semanticLabel: context.tr('Session token'),
           icon: YsIcon.keyRound,
           obscure: true,
           onSubmitted: (_) => _save(),
@@ -1229,18 +1293,18 @@ final class AddInstanceScreenState extends ConsumerState<AddInstanceScreen> {
       ] else ...[
         const SizedBox(height: 12),
         _Field(
-          label: 'Username',
+          label: context.tr('Username'),
           controller: _username,
-          placeholder: 'Dashboard username',
-          semanticLabel: 'Username',
+          placeholder: context.tr('Dashboard username'),
+          semanticLabel: context.tr('Username'),
           icon: YsIcon.user,
         ),
         const SizedBox(height: 12),
         _Field(
-          label: 'Password',
+          label: context.tr('Password'),
           controller: _password,
           placeholder: '••••••••',
-          semanticLabel: 'Password',
+          semanticLabel: context.tr('Password'),
           icon: YsIcon.lock,
           obscure: true,
           onSubmitted: (_) => _save(),
@@ -1248,7 +1312,9 @@ final class AddInstanceScreenState extends ConsumerState<AddInstanceScreen> {
       ],
       const SizedBox(height: 16),
       YsButton.primary(
-        label: _busy ? 'Connecting…' : 'Save and connect',
+        label: _busy
+            ? context.tr('Connecting…')
+            : context.tr('Save and connect'),
         onPressed: _busy ? null : _save,
       ),
     ],

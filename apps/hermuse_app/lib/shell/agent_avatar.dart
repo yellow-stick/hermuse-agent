@@ -9,6 +9,8 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
+
 /// Bundled stand-in shown while a generated portrait loads, or when the
 /// agent has none.
 final customAvatarStandIn = AssetImage(
@@ -267,12 +269,12 @@ final class _AvatarGeneratorState extends ConsumerState<AvatarGenerator> {
             Text(avatarErrorText(config.error!), style: errorStyle),
             const SizedBox(height: YsSpace.sm),
             YsButton.neutral(
-              label: 'Try again',
+              label: context.tr('Try again'),
               onPressed: () =>
                   ref.invalidate(mediaConfigProvider(widget.instanceId)),
             ),
           ] else
-            Text('Checking the image service…', style: muted),
+            Text(context.tr('Checking the image service…'), style: muted),
         ],
       );
     }
@@ -282,14 +284,16 @@ final class _AvatarGeneratorState extends ConsumerState<AvatarGenerator> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Portrait generation needs an image service. Set it up in '
-            'Settings → Image generation.',
+            context.tr(
+              'Portrait generation needs an image service. Set it up in '
+              'Settings → Image generation.',
+            ),
             style: muted,
           ),
           if (widget.onOpenSettings case final open?) ...[
             const SizedBox(height: YsSpace.sm),
             YsButton.neutral(
-              label: 'Open Settings',
+              label: context.tr('Open Settings'),
               icon: YsIcon.menu,
               onPressed: open,
             ),
@@ -309,12 +313,13 @@ final class _AvatarGeneratorState extends ConsumerState<AvatarGenerator> {
       mainAxisSize: MainAxisSize.min,
       children: [
         YsField(
-          label: 'Describe your agent',
+          label: context.tr('Describe your agent'),
           child: YsTextArea(
             controller: _description,
-            semanticLabel: 'Describe your agent',
-            placeholder:
-                'A cheerful plush fox with round glasses and a green scarf',
+            semanticLabel: context.tr('Describe your agent'),
+            placeholder: context.tr(
+              'A cheerful plush fox with round glasses and a green scarf',
+            ),
             minLines: 2,
             maxLines: 4,
             textInputAction: TextInputAction.newline,
@@ -326,7 +331,9 @@ final class _AvatarGeneratorState extends ConsumerState<AvatarGenerator> {
         Align(
           alignment: Alignment.centerLeft,
           child: YsButton.neutral(
-            label: generating ? 'Generating…' : 'Generate portraits',
+            label: generating
+                ? context.tr('Generating…')
+                : context.tr('Generate portraits'),
             icon: YsIcon.sparkles,
             onPressed:
                 _busy != null || running || _description.text.trim().isEmpty
@@ -341,12 +348,17 @@ final class _AvatarGeneratorState extends ConsumerState<AvatarGenerator> {
         if (job != null && job.kind == AvatarJobKind.portrait) ...[
           const SizedBox(height: YsSpace.md),
           if (job.running)
-            _Progress('Generating portraits… this takes about 15 seconds.')
+            _Progress(
+              context.tr('Generating portraits… this takes about 15 seconds.'),
+            )
           else if (job.status == AvatarJobStatus.failed)
-            Text(job.error ?? 'Portrait generation failed.', style: errorStyle)
+            Text(
+              job.error ?? context.tr('Portrait generation failed.'),
+              style: errorStyle,
+            )
           else if (job.candidates.isNotEmpty && profile != null) ...[
             Text(
-              'Pick a portrait',
+              context.tr('Pick a portrait'),
               style: YsType.label.flutter.copyWith(
                 color: palette.contentMutedColor,
               ),
@@ -398,13 +410,13 @@ final class _AvatarGeneratorState extends ConsumerState<AvatarGenerator> {
     ];
     final (String label, List<String>? states) = animation != null && running
         // The run in progress: its own clips and price.
-        ? ('Animate', animation.states.keys.toList())
+        ? (context.tr('Animate'), animation.states.keys.toList())
         : !running && failed.isNotEmpty
-        ? ('Retry failed', failed)
+        ? (context.tr('Retry failed'), failed)
         : missing.isEmpty
-        ? ('Animate again', null)
+        ? (context.tr('Animate again'), null)
         : (
-            'Animate',
+            context.tr('Animate'),
             missing.length == customAvatarStates.length ? null : missing,
           );
     final target = states ?? customAvatarStates;
@@ -417,7 +429,7 @@ final class _AvatarGeneratorState extends ConsumerState<AvatarGenerator> {
             profile: profile,
             avatarId: AgentAvatar.customId,
             size: 56,
-            semanticLabel: 'Generated portrait',
+            semanticLabel: context.tr('Generated portrait'),
           ),
           const SizedBox(width: YsSpace.md),
           Expanded(
@@ -458,8 +470,10 @@ final class _AvatarGeneratorState extends ConsumerState<AvatarGenerator> {
         if (animation.running) ...[
           const SizedBox(height: YsSpace.sm),
           Text(
-            'You can save the agent now; the animations keep going on the '
-            'server.',
+            context.tr(
+              'You can save the agent now; the animations keep going on the '
+              'server.',
+            ),
             style: YsType.caption.flutter.copyWith(
               color: palette.contentMutedColor,
             ),
@@ -552,7 +566,9 @@ final class _Candidate extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YsTheme.of(context);
     return YsPressable(
-      semanticLabel: 'Portrait ${index + 1}${selected ? ', selected' : ''}',
+      semanticLabel: selected
+          ? context.tr('Portrait {index}, selected', {'index': '${index + 1}'})
+          : context.tr('Portrait {index}', {'index': '${index + 1}'}),
       onPressed: onPressed,
       builder: (context, state) => YsFocusRing(
         visible: state.focused,
@@ -608,14 +624,25 @@ final class _StateRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YsTheme.of(context);
-    final name = state.isEmpty
-        ? state
-        : '${state[0].toUpperCase()}${state.substring(1)}';
+    final name = switch (state) {
+      'idle' => context.tr('Idle'),
+      'thinking' => context.tr('Thinking'),
+      'replying' => context.tr('Replying'),
+      'working' => context.tr('Working'),
+      '' => state,
+      _ => '${state[0].toUpperCase()}${state.substring(1)}',
+    };
     final (label, color) = switch (status) {
-      AvatarStateStatus.queued => ('Queued', palette.contentMutedColor),
-      AvatarStateStatus.running => ('Generating…', palette.contentColor),
-      AvatarStateStatus.done => ('Done', palette.successColor),
-      AvatarStateStatus.failed => ('Failed', palette.errorColor),
+      AvatarStateStatus.queued => (
+        context.tr('Queued'),
+        palette.contentMutedColor,
+      ),
+      AvatarStateStatus.running => (
+        context.tr('Generating…'),
+        palette.contentColor,
+      ),
+      AvatarStateStatus.done => (context.tr('Done'), palette.successColor),
+      AvatarStateStatus.failed => (context.tr('Failed'), palette.errorColor),
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: YsSpace.xxs),

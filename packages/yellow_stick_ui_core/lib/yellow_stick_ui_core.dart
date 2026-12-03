@@ -7,5 +7,6 @@ export 'src/layout.dart';
 export 'src/motion.dart';
 export 'src/palette.dart';
 export 'src/provider_logos.dart';
+export 'src/schemes.dart';
 export 'src/shape.dart';
 export 'src/typography.dart';

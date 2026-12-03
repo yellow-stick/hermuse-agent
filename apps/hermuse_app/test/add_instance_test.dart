@@ -92,7 +92,7 @@ final class _TokenHermes {
               return switch (request.url.path) {
                 '/api/status' => http.Response(
                   jsonEncode({
-                    'version': '0.21.5',
+                    'version': '0.23.6',
                     'auth_required': false,
                     'auth_providers': <String>[],
                     'auth_flows': <String>[],
@@ -201,7 +201,7 @@ void main() {
 
       await hermes.check(tester, 'http://127.0.0.1:9119');
       expect(hermes.probes, 1);
-      expect(find.textContaining('Hermes 0.21.5'), findsOneWidget);
+      expect(find.textContaining('Hermes 0.23.6'), findsOneWidget);
     });
 
     testWidgets('should say when nothing answers and check again on retry', (
@@ -531,7 +531,7 @@ final class _DashboardHermes {
               if (unreachable) throw http.ClientException('Connection refused');
               return http.Response(
                 jsonEncode({
-                  'version': '0.21.5',
+                  'version': '0.23.6',
                   'auth_required': true,
                   'auth_providers': ['basic'],
                   'auth_flows': ['cookie'],

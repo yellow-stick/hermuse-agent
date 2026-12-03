@@ -112,16 +112,23 @@ void main() {
 
     group('on Windows', () {
       const home = r'C:\Users\t\AppData\Local\hermes';
+      const gitEntry = 'git-2.56.1-win32-x64';
+      const gitBash = '$home\\tools\\$gitEntry\\usr\\bin\\bash.exe';
       HermesDetector windows({required bool portableGit}) => HermesDetector(
         isWindows: true,
         environment: const {'LOCALAPPDATA': r'C:\Users\t\AppData\Local'},
         homeDirectory: r'C:\Users\t',
         fileExists: (path) async =>
             path == '$home\\bin\\hermes.exe' ||
-            (portableGit && path == '$home\\git\\bin\\bash.exe'),
+            (portableGit && path == gitBash),
         runVersion: (_, _) async =>
             ProcessResult(0, 0, 'Hermes Agent v0.21.5\n', ''),
         which: (_) async => null,
+        readText: (path) async {
+          final facts = path == '$home\\tools\\facts.json';
+          if (!portableGit || !facts) return null;
+          return '{"packages":{"git":{"entry":"$gitEntry"}}}';
+        },
       );
 
       test(
@@ -129,7 +136,7 @@ void main() {
         () async {
           final found = (await windows(portableGit: true).detect())!;
           expect(found.managed, isFalse);
-          expect(found.gitBash, '$home\\git\\bin\\bash.exe');
+          expect(found.gitBash, gitBash);
           // A snapshot taken before the install: Path spelled as Windows
           // does, the hermes bin dir already listed once.
           final environment = found.runtimeEnvironment({
@@ -138,9 +145,9 @@ void main() {
           });
           expect(environment, {
             'Path':
-                '$home\\bin;$home\\node;C:\\Windows\\system32;'
-                '$home\\git\\cmd',
-            'HERMES_GIT_BASH_PATH': '$home\\git\\bin\\bash.exe',
+                '$home\\bin;C:\\Windows\\system32;'
+                '$home\\tools\\$gitEntry\\cmd',
+            'HERMES_GIT_BASH_PATH': gitBash,
             'PYTHONUTF8': '1',
           });
         },
@@ -155,7 +162,8 @@ void main() {
         });
         expect(environment, {
           'PATH':
-              '$home\\bin;$home\\node;C:\\Windows\\system32;$home\\git\\cmd',
+              '$home\\bin;C:\\Windows\\system32;'
+              '$home\\tools\\$gitEntry\\cmd',
         });
       });
 
@@ -163,7 +171,7 @@ void main() {
         final found = (await windows(portableGit: false).detect())!;
         expect(found.gitBash, isNull);
         expect(found.runtimeEnvironment({'Path': r'C:\Windows\system32'}), {
-          'Path': '$home\\bin;$home\\node;C:\\Windows\\system32',
+          'Path': '$home\\bin;C:\\Windows\\system32',
           'PYTHONUTF8': '1',
         });
       });
@@ -234,27 +242,27 @@ void main() {
     DetectedHermes withVersion(String line) =>
         DetectedHermes(executable: '/h/hermes', version: line, home: '/h');
 
-    test('accepts the 0.21 series from 0.21.5', () {
+    test('accepts the 0.23 series from 0.23.6', () {
       for (final line in [
-        'Hermes Agent v0.21.5 (2026.9.24) · upstream 130b8f2c',
-        'Hermes Agent v0.21.9',
-        'Hermes Agent v0.21.5.post1',
-        'hermes 0.21.6rc1',
+        'Hermes Agent v0.23.6 (2026.9.24) · upstream a6d60eda',
+        'Hermes Agent v0.23.9',
+        'Hermes Agent v0.23.6.post1',
+        'hermes 0.23.7rc1',
       ]) {
         expect(withVersion(line).compatible, isTrue, reason: line);
       }
-      expect(withVersion('Hermes Agent v0.21.5 (2026.9.24)').semver, '0.21.5');
+      expect(withVersion('Hermes Agent v0.23.6 (2026.9.24)').semver, '0.23.6');
     });
 
     test('rejects older, newer and pre-release boundaries', () {
       for (final line in [
-        'Hermes Agent v0.21.4',
-        'Hermes Agent v0.21.5rc2',
-        'Hermes Agent v0.21.5.dev0',
-        'Hermes Agent v0.22.0',
-        'Hermes Agent v0.22.0rc1',
-        'Hermes Agent v1.21.5',
-        'Hermes Agent v0.20.9',
+        'Hermes Agent v0.23.5',
+        'Hermes Agent v0.23.6rc2',
+        'Hermes Agent v0.23.6.dev0',
+        'Hermes Agent v0.24.0',
+        'Hermes Agent v0.24.0rc1',
+        'Hermes Agent v1.23.6',
+        'Hermes Agent v0.22.9',
       ]) {
         expect(withVersion(line).compatible, isFalse, reason: line);
       }

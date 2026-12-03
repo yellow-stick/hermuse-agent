@@ -308,11 +308,3 @@ final class YsPalette {
 
 /// Which theme the app shows.
 enum YsThemeMode { system, light, dark }
-
-/// Resolves [mode] to a palette: [system] follows [platformDark].
-YsPalette resolveTheme(YsThemeMode mode, {required bool platformDark}) =>
-    switch (mode) {
-      YsThemeMode.system => platformDark ? YsPalette.dark : YsPalette.light,
-      YsThemeMode.light => YsPalette.light,
-      YsThemeMode.dark => YsPalette.dark,
-    };

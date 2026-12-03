@@ -35,9 +35,9 @@ const _guideServer = {
 };
 
 /// A Hermes dashboard with or without the Hermuse plugin, answering the way
-/// Hermes 0.21.5 and the plugin do.
+/// Hermes 0.23.6 and the plugin do.
 final class _Server {
-  var version = '0.21.5';
+  var version = '0.23.6';
 
   /// Nothing answers: the connection is refused.
   var down = false;
@@ -312,7 +312,7 @@ void main() {
 
   test('a Hermes older than the plugin supports blocks its install with the '
       'reason', () async {
-    server.version = '0.21.4';
+    server.version = '0.23.5';
 
     final s = await looked();
 

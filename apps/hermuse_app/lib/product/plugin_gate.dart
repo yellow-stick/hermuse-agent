@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hermes_client/hermes_client.dart';
+import 'package:hermes_client/hermes_client.dart' hide PluginScanFinding;
 import 'package:hermuse_host/hermuse_host.dart';
 import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
 import '../host/linux_setup.dart';
+import '../l10n/hermuse_localizations.dart';
 import '../platform/local_host.dart';
 import '../platform/open_url.dart';
 import 'route.dart';
@@ -81,11 +82,15 @@ final class _PluginGateState extends ConsumerState<PluginGate> {
         title: title,
         children: [
           HermuseRouteArt(YsArt.unreachable, busy: status.isLoading),
-          HermuseRouteError('Could not reach the Hermuse plugin: $error'),
+          HermuseRouteError(
+            context.tr('Could not reach the Hermuse plugin: {error}', {
+              'error': error,
+            }),
+          ),
           Align(
             alignment: Alignment.centerLeft,
             child: YsButton.neutral(
-              label: 'Check again',
+              label: context.tr('Check again'),
               onPressed: () =>
                   ref.invalidate(pluginStatusProvider(instance.id)),
             ),
@@ -95,7 +100,7 @@ final class _PluginGateState extends ConsumerState<PluginGate> {
       // Loading: the page's cards shimmer where its content will be.
       _ => HermuseRoute(
         title: title,
-        children: const [HermuseRouteSkeleton(label: 'Loading…')],
+        children: [HermuseRouteSkeleton(label: context.tr('Loading…'))],
       ),
     };
   }
@@ -130,17 +135,26 @@ final class _DockerNotice extends StatelessWidget {
                 Expanded(
                   child: HermuseRouteSub(
                     dockerMissing
-                        ? "Install Docker to let Hermuse show the agent's browser."
-                        : "Start Docker to let Hermuse show the agent's browser.",
+                        ? context.tr(
+                            "Install Docker to let Hermuse show the agent's "
+                            'browser.',
+                          )
+                        : context.tr(
+                            "Start Docker to let Hermuse show the agent's "
+                            'browser.',
+                          ),
                   ),
                 ),
                 if (onSetUp case final setUp?) ...[
                   const SizedBox(width: 12),
-                  YsButton.neutral(label: 'Set up Docker', onPressed: setUp),
+                  YsButton.neutral(
+                    label: context.tr('Set up Docker'),
+                    onPressed: setUp,
+                  ),
                 ] else if (dockerMissing) ...[
                   const SizedBox(width: 12),
                   YsButton.neutral(
-                    label: 'Get Docker',
+                    label: context.tr('Get Docker'),
                     onPressed: () => unawaited(
                       openExternalUrl(
                         'https://docs.docker.com/get-started/get-docker/',
@@ -280,17 +294,27 @@ final class _PluginMissingState extends ConsumerState<_PluginMissing> {
         // The plugin piece, looping while it installs.
         HermuseRouteArt(YsArt.plugin, busy: _busy),
         Text(
-          'Enable the Hermuse plugin',
+          context.tr('Enable the Hermuse plugin'),
           style: YsType.heading.flutter.copyWith(color: palette.contentColor),
         ),
         HermuseRouteSub(
-          'Feed, Ideas, Goals and Library live on your Hermes instance. '
-          '${local ? 'Hermuse can install the plugin on this computer.' : 'Hermuse can install the plugin on ${widget.instance.label}.'}',
+          local
+              ? context.tr(
+                  'Feed, Ideas, Goals and Library live on your Hermes '
+                  'instance. Hermuse can install the plugin on this computer.',
+                )
+              : context.tr(
+                  'Feed, Ideas, Goals and Library live on your Hermes '
+                  'instance. Hermuse can install the plugin on {name}.',
+                  {'name': widget.instance.label},
+                ),
         ),
         if (_consent case final consent?) ...[
-          const HermuseRouteSub(
-            'Hermuse needs permission to install Docker with sudo on this '
-            'server (Hermes flags this for review).',
+          HermuseRouteSub(
+            context.tr(
+              'Hermuse needs permission to install Docker with sudo on this '
+              'server (Hermes flags this for review).',
+            ),
           ),
           Text(
             consent,
@@ -301,7 +325,9 @@ final class _PluginMissingState extends ConsumerState<_PluginMissing> {
           Align(
             alignment: Alignment.centerLeft,
             child: YsButton.primary(
-              label: _busy ? 'Installing…' : 'Allow and install',
+              label: _busy
+                  ? context.tr('Installing…')
+                  : context.tr('Allow and install'),
               onPressed: _busy
                   ? null
                   : () => unawaited(_installRemote(force: true)),
@@ -312,10 +338,10 @@ final class _PluginMissingState extends ConsumerState<_PluginMissing> {
             alignment: Alignment.centerLeft,
             child: YsButton.primary(
               label: _busy
-                  ? 'Installing…'
+                  ? context.tr('Installing…')
                   : local
-                  ? 'Install the plugin'
-                  : 'Install Hermuse on this Hermes',
+                  ? context.tr('Install the plugin')
+                  : context.tr('Install Hermuse on this Hermes'),
               onPressed: _busy
                   ? null
                   : () => unawaited(local ? _install(host) : _installRemote()),
@@ -323,8 +349,11 @@ final class _PluginMissingState extends ConsumerState<_PluginMissing> {
           ),
         if (_restart case final restart?) ...[
           HermuseRouteSub(
-            'Restart the Hermes dashboard to finish installing Hermuse. '
-            '${restart.note}',
+            context.tr(
+              'Restart the Hermes dashboard to finish installing Hermuse. '
+              '{note}',
+              {'note': restart.note},
+            ),
           ),
           if (restart.command case final command?) HermuseCodeBlock(command),
         ],
@@ -333,13 +362,16 @@ final class _PluginMissingState extends ConsumerState<_PluginMissing> {
           HermuseCodeBlock([for (final f in _findings) '$f'].join('\n')),
         if (!local) ...[
           HermuseRouteSub(
-            'To install it by hand on ${widget.instance.label} instead, '
-            'follow the server guide.',
+            context.tr(
+              'To install it by hand on {name} instead, follow the server '
+              'guide.',
+              {'name': widget.instance.label},
+            ),
           ),
           Align(
             alignment: Alignment.centerLeft,
             child: YsButton.neutral(
-              label: 'Open the server guide',
+              label: context.tr('Open the server guide'),
               onPressed: () =>
                   unawaited(openExternalUrl(hermusePluginByHandGuide)),
             ),
@@ -348,7 +380,7 @@ final class _PluginMissingState extends ConsumerState<_PluginMissing> {
         Align(
           alignment: Alignment.centerLeft,
           child: YsButton.neutral(
-            label: 'Check again',
+            label: context.tr('Check again'),
             onPressed: () =>
                 ref.invalidate(pluginStatusProvider(widget.instance.id)),
           ),

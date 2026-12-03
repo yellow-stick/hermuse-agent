@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_client/hermes_client.dart';
 import 'package:hermes_client/testing.dart';
+import 'package:hermuse_app/l10n/hermuse_localizations.dart';
 import 'package:hermuse_app/product/feed.dart';
 import 'package:hermuse_app/product/goals.dart';
 import 'package:hermuse_app/product/ideas.dart';
@@ -60,13 +61,20 @@ Future<List<http.Request>> _pump(
           ),
         ),
       ],
-      child: MediaQuery(
-        data: MediaQueryData.fromView(tester.view),
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: YsTheme(
-            palette: YsPalette.dark,
-            child: Overlay.wrap(child: child),
+      child: Localizations(
+        locale: const Locale('en'),
+        delegates: const [
+          DefaultWidgetsLocalizations.delegate,
+          HermuseLocalizations.delegate,
+        ],
+        child: MediaQuery(
+          data: MediaQueryData.fromView(tester.view),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: YsTheme(
+              palette: YsPalette.dark,
+              child: Overlay.wrap(child: child),
+            ),
           ),
         ),
       ),
@@ -132,7 +140,7 @@ const _files = 'GET /api/plugins/hermuse/files';
 void main() {
   testWidgets('goals: agent goals under Tracking, subgoals nested, status '
       'lines shown', (tester) async {
-    await _pump(tester, GoalsScreen(instance: _instance), {
+    await _pump(tester, GoalsScreen(instance: _instance, onAskAgent: (_) {}), {
       _files: (_) => {'files': []},
       'GET /api/plugins/hermuse/goals': (_) => {
         'goals': [
@@ -157,16 +165,20 @@ void main() {
 
   testWidgets('goals: Delete asks first; Cancel keeps the goal, Delete '
       'removes it and its subgoals', (tester) async {
-    final calls = await _pump(tester, GoalsScreen(instance: _instance), {
-      _files: (_) => {'files': []},
-      'GET /api/plugins/hermuse/goals': (_) => {
-        'goals': [
-          _goal('g1', 'Run 10k'),
-          _goal('g3', 'Run 5k first', parent: 'g1'),
-        ],
+    final calls = await _pump(
+      tester,
+      GoalsScreen(instance: _instance, onAskAgent: (_) {}),
+      {
+        _files: (_) => {'files': []},
+        'GET /api/plugins/hermuse/goals': (_) => {
+          'goals': [
+            _goal('g1', 'Run 10k'),
+            _goal('g3', 'Run 5k first', parent: 'g1'),
+          ],
+        },
+        'DELETE /api/plugins/hermuse/goals/g1': (_) => {'ok': true},
       },
-      'DELETE /api/plugins/hermuse/goals/g1': (_) => {'ok': true},
-    });
+    );
 
     Future<void> openDelete() async {
       await tester.tap(find.bySemanticsLabel('More actions for Run 10k'));
@@ -207,15 +219,19 @@ void main() {
   testWidgets('goals: Add subgoal and Rename post the typed title', (
     tester,
   ) async {
-    final calls = await _pump(tester, GoalsScreen(instance: _instance), {
-      _files: (_) => {'files': []},
-      'GET /api/plugins/hermuse/goals': (_) => {
-        'goals': [_goal('g1', 'Run 10k')],
+    final calls = await _pump(
+      tester,
+      GoalsScreen(instance: _instance, onAskAgent: (_) {}),
+      {
+        _files: (_) => {'files': []},
+        'GET /api/plugins/hermuse/goals': (_) => {
+          'goals': [_goal('g1', 'Run 10k')],
+        },
+        'POST /api/plugins/hermuse/goals': (_) =>
+            _goal('g4', 'Buy shoes', parent: 'g1'),
+        'PATCH /api/plugins/hermuse/goals/g1': (_) => _goal('g1', 'Run 21k'),
       },
-      'POST /api/plugins/hermuse/goals': (_) =>
-          _goal('g4', 'Buy shoes', parent: 'g1'),
-      'PATCH /api/plugins/hermuse/goals/g1': (_) => _goal('g1', 'Run 21k'),
-    });
+    );
 
     await tester.tap(find.bySemanticsLabel('More actions for Run 10k'));
     await tester.pumpAndSettle();
@@ -242,6 +258,57 @@ void main() {
     final rename = calls.singleWhere((c) => c.method == 'PATCH');
     expect(jsonDecode(rename.body), {'title': 'Run 21k'});
     expect(find.text('Run 21k'), findsOneWidget);
+  });
+
+  testWidgets('goals: "Let Hermuse create it" hands the described goal to '
+      'the chat', (tester) async {
+    String? seed;
+    await _pump(
+      tester,
+      GoalsScreen(instance: _instance, onAskAgent: (s) => seed = s),
+      {
+        _files: (_) => {'files': []},
+        'GET /api/plugins/hermuse/goals': (_) => {'goals': <Object?>[]},
+      },
+    );
+    await tester.tap(find.text('Let Hermuse create it'));
+    await tester.pumpAndSettle();
+    expect(find.text('Let Hermuse create a goal'), findsOneWidget);
+    final button = find.widgetWithText(YsButton, 'Ask Hermuse');
+    expect(tester.widget<YsButton>(button).onPressed, isNull);
+
+    await tester.enterText(
+      find.byType(EditableText),
+      'Run a half marathon by March',
+    );
+    await tester.pump();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(seed, goalIntentSeed('Run a half marathon by March'));
+    expect(find.text('Let Hermuse create a goal'), findsNothing);
+  });
+
+  testWidgets('goals: the hand-made form needs only a title', (tester) async {
+    final calls = await _pump(
+      tester,
+      GoalsScreen(instance: _instance, onAskAgent: (_) {}),
+      {
+        _files: (_) => {'files': []},
+        'GET /api/plugins/hermuse/goals': (_) => {'goals': <Object?>[]},
+        'POST /api/plugins/hermuse/goals': (_) => _goal('g5', 'Run 5k'),
+      },
+    );
+    await tester.tap(find.text('Health'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add a title to create the goal.'), findsOneWidget);
+    await tester.enterText(find.byType(EditableText).first, 'Run 5k');
+    await tester.pump();
+    expect(find.text('Add a title to create the goal.'), findsNothing);
+    await tester.tap(find.widgetWithText(YsButton, 'Create goal'));
+    await tester.pumpAndSettle();
+    final create = calls.singleWhere((c) => c.method == 'POST');
+    expect(jsonDecode(create.body), containsPair('title', 'Run 5k'));
+    expect(jsonDecode(create.body), containsPair('why', ''));
   });
 
   testWidgets('feed: "Why I created this" shows the reason; absent without '
@@ -315,6 +382,72 @@ void main() {
     expect(find.text('Scheduled feed is off'), findsOneWidget);
   });
 
+  testWidgets('feed: the empty state generates an edition and the list fills '
+      'in as its posts arrive in batches', (tester) async {
+    var posts = <Map<String, Object?>>[];
+    var started = false;
+    var readsAfterGenerate = 0;
+    await _pump(tester, FeedScreen(instance: _instance, onDiscuss: (_) {}), {
+      _files: (_) => {'files': []},
+      'GET /api/plugins/hermuse/files/FEED_PROMPT.md': (_) => {
+        'name': 'FEED_PROMPT.md',
+        'content': 'Travel.',
+      },
+      'GET /api/plugins/hermuse/feed': (_) {
+        if (started) {
+          readsAfterGenerate++;
+          if (readsAfterGenerate == 1) posts = [_post('p1', 'Oslo in May')];
+          if (readsAfterGenerate == 3) {
+            posts = [...posts, _post('p2', 'Bergen')];
+          }
+        }
+        return {'posts': posts};
+      },
+      'POST /api/plugins/hermuse/feed/generate': (_) {
+        started = true;
+        return {'job_id': 'j1', 'started': true};
+      },
+    });
+    expect(find.text('Your feed is empty'), findsOneWidget);
+
+    final entry = find.widgetWithText(YsButton, 'Generate an edition');
+    await tester.ensureVisible(entry);
+    await tester.pumpAndSettle();
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(started, isTrue);
+    expect(
+      find.text('Generating… new posts appear in a few minutes'),
+      findsOneWidget,
+    );
+
+    // The page re-reads the list on its own; the first post shows up there.
+    await tester.pump(feedEditionRefreshEvery);
+    await tester.pumpAndSettle();
+    expect(find.text('Oslo in May'), findsOneWidget);
+
+    // The edition carries several posts: the watch keeps going and picks
+    // up the next one, note still showing while more may arrive.
+    await tester.pump(feedEditionRefreshEvery);
+    await tester.pump(feedEditionRefreshEvery);
+    await tester.pumpAndSettle();
+    expect(find.text('Bergen'), findsOneWidget);
+    expect(
+      find.text('Generating… new posts appear in a few minutes'),
+      findsOneWidget,
+    );
+
+    // Nothing new for a couple of reads: the watch ends and drops the note.
+    for (var tick = 0; tick < 3; tick++) {
+      await tester.pump(feedEditionRefreshEvery);
+      await tester.pumpAndSettle();
+    }
+    expect(
+      find.text('Generating… new posts appear in a few minutes'),
+      findsNothing,
+    );
+  });
+
   testWidgets('ideas: grouped under their headings; Try it sends the first '
       'step; Dismiss removes the row', (tester) async {
     String? seed;
@@ -351,11 +484,17 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Try it: Plan a weekend'));
     await tester.pumpAndSettle();
     expect(seed, 'Go');
-    await tester.tap(find.bySemanticsLabel('Try it: Track spending'));
+    final tryMoney = find.bySemanticsLabel('Try it: Track spending');
+    await tester.ensureVisible(tryMoney);
+    await tester.pumpAndSettle();
+    await tester.tap(tryMoney);
     await tester.pumpAndSettle();
     expect(seed, 'Track spending');
 
-    await tester.tap(find.bySemanticsLabel('More actions for Track spending'));
+    final more = find.bySemanticsLabel('More actions for Track spending');
+    await tester.ensureVisible(more);
+    await tester.pumpAndSettle();
+    await tester.tap(more);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dismiss'));
     await tester.pumpAndSettle();
@@ -364,5 +503,23 @@ void main() {
     ]);
     expect(find.text('Track spending'), findsNothing);
     expect(find.text('Money'), findsNothing);
+  });
+
+  testWidgets('ideas: "Ask Hermuse for ideas" sends the request to the chat', (
+    tester,
+  ) async {
+    String? seed;
+    await _pump(
+      tester,
+      IdeasScreen(instance: _instance, onStartInChat: (s) => seed = s),
+      {
+        _files: (_) => {'files': []},
+        'GET /api/plugins/hermuse/ideas': (_) => {'ideas': <Object?>[]},
+      },
+    );
+    expect(find.text('No ideas yet'), findsOneWidget);
+    await tester.tap(find.text('Ask Hermuse for ideas'));
+    await tester.pumpAndSettle();
+    expect(seed, ideaIntentSeed);
   });
 }

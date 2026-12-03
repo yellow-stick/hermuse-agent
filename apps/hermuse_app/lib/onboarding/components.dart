@@ -8,6 +8,7 @@ import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
 import '../host/setup_view.dart';
+import '../l10n/hermuse_localizations.dart';
 import '../shell/screens.dart';
 
 /// What Hermuse needs on a Hermes it reaches over the network
@@ -58,7 +59,8 @@ final class ComponentsScreen extends ConsumerWidget {
       busy:
           phase == RemoteSetupPhase.checking ||
           phase == RemoteSetupPhase.installing,
-      title: "What's on ${instance.label}",
+      title: context.tr("What's on {label}", {'label': instance.label}),
+
       status: setup.headline,
       items: [
         for (final row in setup.parts)
@@ -79,20 +81,25 @@ final class ComponentsScreen extends ConsumerWidget {
       actions: [
         if (everything)
           YsButton.primary(
-            label: 'Install everything missing',
+            label: context.tr('Install everything missing'),
             onPressed: working
                 ? null
                 : () => unawaited(checklist.installEverything()),
           ),
         if (unreachable)
           YsButton.primary(
-            label: working ? 'Checking…' : 'Check again',
+            label: working
+                ? context.tr('Checking…')
+                : context.tr('Check again'),
             onPressed: working ? null : () => unawaited(checklist.checkAgain()),
           ),
         if (everything || unreachable)
-          YsButton.neutral(label: 'Continue', onPressed: onContinue)
+          YsButton.neutral(label: context.tr('Continue'), onPressed: onContinue)
         else
-          YsButton.primary(label: 'Continue', onPressed: onContinue),
+          YsButton.primary(
+            label: context.tr('Continue'),
+            onPressed: onContinue,
+          ),
       ],
       // The ring plays its ready moment; leaving stays the user's choice.
       onReady: phase == RemoteSetupPhase.ready ? () {} : null,

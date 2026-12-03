@@ -1,6 +1,7 @@
 // Private fields with public constructor params need explicit initializers.
 // ignore_for_file: prefer_initializing_formals
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:hermes_client/hermes_client.dart'
@@ -25,7 +26,7 @@ final class DetectedHermes {
   final String executable;
 
   /// The `--version` first line, e.g.
-  /// `Hermes Agent v0.21.5 (2026.9.24) · upstream 130b8f2c`.
+  /// `Hermes Agent v0.23.6 (2026.9.24) · upstream a6d60eda`.
   final String version;
 
   /// The `HERMES_HOME` the install uses (env or platform default).
@@ -40,11 +41,12 @@ final class DetectedHermes {
   /// Whether this is a Windows install (`install.ps1` layout).
   final bool windows;
 
-  /// Windows: the `bash.exe` of the PortableGit `install.ps1` unpacks to
-  /// `<home>\git` when the machine had no Git, else null.
+  /// Windows: the `bash.exe` of the PortableGit `install.ps1` stages in the
+  /// `pm` store (`<home>\tools\git-<version>-win32-<arch>`, see
+  /// [runtimeEnvironment]), else null.
   final String? gitBash;
 
-  /// The release [version] names (`0.21.5`, `0.22.0rc1`, …), or null when
+  /// The release [version] names (`0.23.6`, `0.24.0rc1`, …), or null when
   /// the line carries none.
   String? get semver => hermesVersionOf(version);
 
@@ -59,18 +61,29 @@ final class DetectedHermes {
   /// [ManagedRuntime.binDirs] ahead of the host `PATH` (the real `HOME` is
   /// kept); an install the user made runs with the host environment as is.
   ///
-  /// Windows: `install.ps1` records its tools in the user's registry
+  /// Windows: `install.ps1` records its launchers in the user's registry
   /// environment, which a process started before the install (this app,
   /// when it ran the install itself) does not see. Children get the
-  /// `<home>\bin` launchers and uv and the portable Node in `<home>\node`
-  /// ahead of the host `Path` (as Hermes Desktop's `backend-env.ts` does),
-  /// the PortableGit `cmd` directory after it, `HERMES_GIT_BASH_PATH` =
+  /// `<home>\bin` launchers ahead of the host `Path`, the PortableGit `cmd`
+  /// directory (derived from [gitBash]) after it, `HERMES_GIT_BASH_PATH` =
   /// [gitBash] and `PYTHONUTF8=1`, each unless the host already sets it.
   Map<String, String> runtimeEnvironment([Map<String, String>? host]) {
     if (windows) return _windowsEnvironment(host ?? hostEnvironment());
     if (!managed) return const {};
     final hostPath = (host ?? hostEnvironment())['PATH'];
     return {'PATH': ManagedRuntime(home).prefixPath(hostPath)};
+  }
+
+  /// The PortableGit `cmd` directory of the tree holding [bash]
+  /// (`<root>\usr\bin\bash.exe` or `<root>\bin\bash.exe`), or null.
+  static String? _gitCmdDir(String bash) {
+    final lower = bash.toLowerCase();
+    for (final suffix in [r'\usr\bin\bash.exe', r'\bin\bash.exe']) {
+      if (lower.endsWith(suffix)) {
+        return '${bash.substring(0, bash.length - suffix.length)}\\cmd';
+      }
+    }
+    return null;
   }
 
   Map<String, String> _windowsEnvironment(Map<String, String> host) {
@@ -91,10 +104,10 @@ final class DetectedHermes {
     }
 
     add('$home\\bin');
-    add('$home\\node');
     (host[pathName] ?? '').split(';').forEach(add);
     final bash = gitBash;
-    if (bash != null) add('$home\\git\\cmd');
+    final gitCmd = bash == null ? null : _gitCmdDir(bash);
+    if (gitCmd != null) add(gitCmd);
     final gitBashName = nameOf('HERMES_GIT_BASH_PATH');
     final utf8Name = nameOf('PYTHONUTF8');
     return {
@@ -112,8 +125,8 @@ final class DetectedHermes {
 /// Hermuse installed (`<HERMES_HOME>/runtime/.local/bin/hermes`, see
 /// [ManagedRuntime]) and `~/.local/bin/hermes` (POSIX),
 /// `%LOCALAPPDATA%\hermes\bin\hermes.exe` with the `.cmd` relocatable-venv
-/// fallback (Windows, matching the `Install-HermesCommandLaunchers` staging
-/// in `install.ps1`), then a `hermes` lookup on PATH. A candidate only
+/// fallback (Windows, matching `hermes_cli/_launchers.py` in the `products`
+/// stage of `install.ps1`), then a `hermes` lookup on PATH. A candidate only
 /// counts when `hermes --version` exits 0, and nothing counts while the
 /// install journal reports an app-owned install of this home that is not
 /// finished: its launcher may already answer, but the install is partial.
@@ -132,6 +145,7 @@ final class HermesDetector {
     )
     runVersion,
     required Future<String?> Function(String name) which,
+    Future<String?> Function(String path)? readText,
     Future<InstallJournal?> Function()? readInstallJournal,
   }) : _isWindows = isWindows,
        _environment = environment,
@@ -139,6 +153,7 @@ final class HermesDetector {
        _fileExists = fileExists,
        _runVersion = runVersion,
        _which = which,
+       _readText = readText,
        _readInstallJournal = readInstallJournal;
 
   /// Production detector on the current platform, in the [hostEnvironment].
@@ -157,6 +172,13 @@ final class HermesDetector {
         environment: environment,
       ),
       which: (name) => _whichOnPath(name, environment),
+      readText: (path) async {
+        try {
+          return await File(path).readAsString();
+        } on FileSystemException {
+          return null;
+        }
+      },
       readInstallJournal: installJournalPath == null
           ? null
           : () => InstallJournal.read(installJournalPath),
@@ -169,6 +191,7 @@ final class HermesDetector {
   final Future<bool> Function(String path) _fileExists;
   final Future<ProcessResult> Function(String, List<String>) _runVersion;
   final Future<String?> Function(String) _which;
+  final Future<String?> Function(String)? _readText;
   final Future<InstallJournal?> Function()? _readInstallJournal;
 
   /// Home directory Hermes uses: `$HERMES_HOME`, else `~/.hermes` (POSIX) or
@@ -231,18 +254,50 @@ final class HermesDetector {
     return null;
   }
 
-  /// Windows: the `bash.exe` of the PortableGit `install.ps1` unpacks under
-  /// [hermesHome] (the two layouts its `Set-GitBashEnvVar` checks first),
-  /// or null.
+  /// Windows: the `bash.exe` of the PortableGit `install.ps1` stages in the
+  /// `pm` store — `<HERMES_RUNTIME_DIR>` or `<hermesHome>\tools`, the
+  /// `git` entry `facts.json` names there (the same lookup `pm` makes in
+  /// `pm/shell.py::_staged_bash`) — or of the `<hermesHome>\git` layout of
+  /// older installers; null when neither exists.
   Future<String?> _portableGitBash() async {
-    final git = _join(hermesHome, 'git');
-    for (final bash in [
-      _join(git, 'bin\\bash.exe'),
-      _join(git, 'usr\\bin\\bash.exe'),
-    ]) {
-      if (await _fileExists(bash)) return bash;
+    final configured = _environment['HERMES_RUNTIME_DIR']?.trim();
+    final store = configured == null || configured.isEmpty
+        ? _join(hermesHome, 'tools')
+        : configured;
+    final entry = await _gitStoreEntry(store);
+    final roots = [
+      if (entry != null) _join(store, entry),
+      _join(hermesHome, 'git'),
+    ];
+    for (final root in roots) {
+      for (final bash in [
+        _join(root, 'usr\\bin\\bash.exe'),
+        _join(root, 'bin\\bash.exe'),
+      ]) {
+        if (await _fileExists(bash)) return bash;
+      }
     }
     return null;
+  }
+
+  /// The `git` entry name `pm` recorded in `<store>\facts.json`, or null.
+  Future<String?> _gitStoreEntry(String store) async {
+    final read = _readText;
+    if (read == null) return null;
+    try {
+      final content = await read(_join(store, 'facts.json'));
+      if (content == null) return null;
+      final facts = jsonDecode(content);
+      if (facts is! Map) return null;
+      final packages = facts['packages'];
+      if (packages is! Map) return null;
+      final git = packages['git'];
+      if (git is! Map) return null;
+      final entry = git['entry'];
+      return entry is String && entry.isNotEmpty ? entry : null;
+    } on FormatException {
+      return null;
+    }
   }
 
   /// Whether the journal records an unfinished install of [hermesHome]. An

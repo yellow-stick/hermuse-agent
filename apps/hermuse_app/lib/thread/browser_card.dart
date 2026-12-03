@@ -9,6 +9,7 @@ import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
 import '../computer/browser_parts.dart';
+import '../l10n/hermuse_localizations.dart';
 
 /// Muse's "Browser" card: the agent's browser in a turn, with the live
 /// screen while it works and the picture saved after its last step once
@@ -131,8 +132,8 @@ final class _BrowserCardState extends ConsumerState<BrowserCard> {
     final block = widget.block;
     final running = block.running;
     final status = running
-        ? (block.step.isEmpty ? 'Working' : block.step)
-        : 'Completed · ${widget.title}';
+        ? (block.step.isEmpty ? context.tr('Working') : block.step)
+        : context.tr('Completed · {title}', {'title': widget.title});
     final picture = _picture;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: BrowserCard.width),
@@ -169,7 +170,7 @@ final class _BrowserCardState extends ConsumerState<BrowserCard> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Browser',
+                      context.tr('Browser'),
                       style: YsType.label.flutter.copyWith(
                         color: palette.contentColor,
                       ),
@@ -193,7 +194,9 @@ final class _BrowserCardState extends ConsumerState<BrowserCard> {
           Semantics(
             container: true,
             button: true,
-            label: running ? 'Open browser session' : 'Open browser preview',
+            label: running
+                ? context.tr('Open browser session')
+                : context.tr('Open browser preview'),
             child: YsPressable(
               onPressed: widget.onOpen,
               excludeSemantics: true,
@@ -221,7 +224,9 @@ final class _BrowserCardState extends ConsumerState<BrowserCard> {
           ),
           const SizedBox(height: 12),
           BrowserPill(
-            label: running ? 'Open browser' : 'Open preview',
+            label: running
+                ? context.tr('Open browser')
+                : context.tr('Open preview'),
             onPressed: widget.onOpen,
             foreground: palette.contentColor,
             background: Color(browserPillGrey.value),

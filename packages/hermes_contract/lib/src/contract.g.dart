@@ -66,6 +66,124 @@ sealed class WaitBarrierTargetUnion implements JsonObject {
       };
 }
 
+final class A2aForwardParams implements JsonObject {
+  const A2aForwardParams({
+    required this.agent,
+    required this.tenant,
+    required this.peer,
+    required this.contextId,
+    required this.inputId,
+    required this.text,
+  });
+
+  factory A2aForwardParams.fromJson(Map<String, Object?> json) =>
+      A2aForwardParams(
+        agent: (_required(json, 'agent', 'A2aForwardParams') as String),
+        tenant: (_required(json, 'tenant', 'A2aForwardParams') as String),
+        peer: (_required(json, 'peer', 'A2aForwardParams') as String),
+        contextId:
+            (_required(json, 'context_id', 'A2aForwardParams') as String),
+        inputId: (_required(json, 'input_id', 'A2aForwardParams') as String),
+        text: (_required(json, 'text', 'A2aForwardParams') as String),
+      );
+
+  final String agent;
+
+  final String tenant;
+
+  final String peer;
+
+  final String contextId;
+
+  final String inputId;
+
+  final String text;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'agent': agent,
+    'tenant': tenant,
+    'peer': peer,
+    'context_id': contextId,
+    'input_id': inputId,
+    'text': text,
+  };
+}
+
+final class A2aForwardResult implements JsonObject {
+  const A2aForwardResult({
+    required this.admissionId,
+    required this.ref,
+    required this.sequence,
+    required this.status,
+    required this.outcome,
+    required this.authorityEpoch,
+    required this.executionGeneration,
+    required this.sessionId,
+    required this.result,
+  });
+
+  factory A2aForwardResult.fromJson(
+    Map<String, Object?> json,
+  ) => A2aForwardResult(
+    admissionId:
+        (_required(json, 'admission_id', 'A2aForwardResult') as String),
+    ref: CanonicalSessionRef.fromJson(
+      _required(json, 'ref', 'A2aForwardResult') as Map<String, Object?>,
+    ),
+    sequence: (_required(json, 'sequence', 'A2aForwardResult') as num).toInt(),
+    status: A2aForwardResultStatus.fromWire(
+      _required(json, 'status', 'A2aForwardResult') as String,
+    ),
+    outcome: switch (json['outcome']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    authorityEpoch:
+        (_required(json, 'authority_epoch', 'A2aForwardResult') as num).toInt(),
+    executionGeneration: switch (json['execution_generation']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    sessionId: (_required(json, 'session_id', 'A2aForwardResult') as String),
+    result: switch (json['result']) {
+      null => null,
+      final Object v => v,
+    },
+  );
+
+  final String admissionId;
+
+  final CanonicalSessionRef ref;
+
+  final int sequence;
+
+  final A2aForwardResultStatus status;
+
+  final String? outcome;
+
+  final int authorityEpoch;
+
+  final int? executionGeneration;
+
+  final String sessionId;
+
+  final Object? result;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'admission_id': admissionId,
+    'ref': ref.toJson(),
+    'sequence': sequence,
+    'status': status.wire,
+    'outcome': outcome,
+    'authority_epoch': authorityEpoch,
+    'execution_generation': executionGeneration,
+    'session_id': sessionId,
+    'result': result,
+  };
+}
+
 final class AccountOwner implements JsonObject, OwnerUnion {
   const AccountOwner();
 
@@ -96,7 +214,7 @@ final class ActiveIdResult implements JsonObject {
   };
 }
 
-/// One live child from ``tools/delegate_tool_registry.py::list_active_subagents`` (the record
+/// One live child from ``agent/subagents/registry.py::list_active_subagents`` (the record
 /// is extended by the child runner — ``missed_steer`` etc. — so it stays open).
 final class ActiveSubagent implements JsonObject {
   const ActiveSubagent({
@@ -188,6 +306,67 @@ final class ActiveSubagent implements JsonObject {
   };
 }
 
+/// ``gateway/session_contract.py::AdmissionReceipt`` as ``dataclasses.asdict`` sends it.
+final class AdmissionStatus implements JsonObject {
+  const AdmissionStatus({
+    required this.admissionId,
+    required this.ref,
+    required this.sequence,
+    required this.status,
+    required this.outcome,
+    required this.authorityEpoch,
+    required this.executionGeneration,
+  });
+
+  factory AdmissionStatus.fromJson(
+    Map<String, Object?> json,
+  ) => AdmissionStatus(
+    admissionId: (_required(json, 'admission_id', 'AdmissionStatus') as String),
+    ref: CanonicalSessionRef.fromJson(
+      _required(json, 'ref', 'AdmissionStatus') as Map<String, Object?>,
+    ),
+    sequence: (_required(json, 'sequence', 'AdmissionStatus') as num).toInt(),
+    status: AdmissionStatusStatus.fromWire(
+      _required(json, 'status', 'AdmissionStatus') as String,
+    ),
+    outcome: switch (json['outcome']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    authorityEpoch:
+        (_required(json, 'authority_epoch', 'AdmissionStatus') as num).toInt(),
+    executionGeneration: switch (json['execution_generation']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+  );
+
+  final String admissionId;
+
+  final CanonicalSessionRef ref;
+
+  final int sequence;
+
+  final AdmissionStatusStatus status;
+
+  final String? outcome;
+
+  final int authorityEpoch;
+
+  final int? executionGeneration;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'admission_id': admissionId,
+    'ref': ref.toJson(),
+    'sequence': sequence,
+    'status': status.wire,
+    'outcome': outcome,
+    'authority_epoch': authorityEpoch,
+    'execution_generation': executionGeneration,
+  };
+}
+
 /// ``methods_tools._plugin_rows`` + ``plugins_cmd_catalog.catalog_row_fields`` provenance.
 final class AgentPluginRow implements JsonObject {
   const AgentPluginRow({
@@ -207,8 +386,10 @@ final class AgentPluginRow implements JsonObject {
     this.catalogSha,
     this.catalogVersion,
     this.updateAvailable,
+    this.updateTarget,
     this.pinnedSha,
     this.settingsSchema,
+    this.tools,
   });
 
   factory AgentPluginRow.fromJson(Map<String, Object?> json) => AgentPluginRow(
@@ -251,6 +432,10 @@ final class AgentPluginRow implements JsonObject {
       null => null,
       final Object v => (v as bool),
     },
+    updateTarget: switch (json['update_target']) {
+      null => null,
+      final Object v => (v as String),
+    },
     pinnedSha: switch (json['pinned_sha']) {
       null => null,
       final Object v => (v as String),
@@ -261,6 +446,10 @@ final class AgentPluginRow implements JsonObject {
         for (final e in v as List<Object?>)
           PluginSettingField.fromJson(e as Map<String, Object?>),
       ],
+    },
+    tools: switch (json['tools']) {
+      null => null,
+      final Object v => (v as List<Object?>).cast<String>(),
     },
   );
 
@@ -296,9 +485,13 @@ final class AgentPluginRow implements JsonObject {
 
   final bool? updateAvailable;
 
+  final String? updateTarget;
+
   final String? pinnedSha;
 
   final List<PluginSettingField>? settingsSchema;
+
+  final List<String>? tools;
 
   @override
   Map<String, Object?> toJson() => {
@@ -318,10 +511,29 @@ final class AgentPluginRow implements JsonObject {
     if (catalogSha != null) 'catalog_sha': catalogSha,
     if (catalogVersion != null) 'catalog_version': catalogVersion,
     if (updateAvailable != null) 'update_available': updateAvailable,
+    if (updateTarget != null) 'update_target': updateTarget,
     if (pinnedSha != null) 'pinned_sha': pinnedSha,
     if (settingsSchema != null)
       'settings_schema': [for (final e in settingsSchema!) e.toJson()],
+    if (tools != null) 'tools': tools,
   };
+}
+
+/// A session-authority local-viewer turn: one line the agent printed through ``_print_fn``
+/// (subagent completion, compaction, errors, budget notices), which main's classic CLI rendered
+/// through ``_agent_status_print``.
+final class AgentPrintPayload implements JsonObject {
+  const AgentPrintPayload({required this.text});
+
+  factory AgentPrintPayload.fromJson(Map<String, Object?> json) =>
+      AgentPrintPayload(
+        text: (_required(json, 'text', 'AgentPrintPayload') as String),
+      );
+
+  final String text;
+
+  @override
+  Map<String, Object?> toJson() => {'text': text};
 }
 
 final class AgentProcessRow implements JsonObject {
@@ -397,6 +609,81 @@ final class AgentsListResult implements JsonObject {
   };
 }
 
+enum ApprovalAccessLevel {
+  read('read'),
+  readWrite('read_write'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const ApprovalAccessLevel(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static ApprovalAccessLevel fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+/// ``session_lifecycle._announce_cancelled_gateway_approvals`` (broadcast).
+///
+/// One frame for every pending approval dropped by an interrupt / reap / teardown (#106678) — the
+/// deny-resolve is silent without it, so a reconnecting client's prompt looks lost rather than cancelled.
+/// ``cancelled_count`` is the number of dropped entries; ``request_ids`` omits empty/missing ids, so the
+/// two can disagree when an entry has no request_id.
+final class ApprovalCancelledPayload implements JsonObject {
+  const ApprovalCancelledPayload({
+    required this.sessionId,
+    required this.storedSessionId,
+    required this.reason,
+    required this.cancelledCount,
+    required this.requestIds,
+  });
+
+  factory ApprovalCancelledPayload.fromJson(
+    Map<String, Object?> json,
+  ) => ApprovalCancelledPayload(
+    sessionId:
+        (_required(json, 'session_id', 'ApprovalCancelledPayload') as String),
+    storedSessionId: (_required(
+      json,
+      'stored_session_id',
+      'ApprovalCancelledPayload',
+    ) as String),
+    reason: (_required(json, 'reason', 'ApprovalCancelledPayload') as String),
+    cancelledCount: (_required(
+      json,
+      'cancelled_count',
+      'ApprovalCancelledPayload',
+    ) as num).toInt(),
+    requestIds: (_required(
+      json,
+      'request_ids',
+      'ApprovalCancelledPayload',
+    ) as List<Object?>).cast<String>(),
+  );
+
+  final String sessionId;
+
+  final String storedSessionId;
+
+  final String reason;
+
+  final int cancelledCount;
+
+  final List<String> requestIds;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'stored_session_id': storedSessionId,
+    'reason': reason,
+    'cancelled_count': cancelledCount,
+    'request_ids': requestIds,
+  };
+}
+
 enum ApprovalChoice {
   once('once'),
   session('session'),
@@ -413,6 +700,24 @@ enum ApprovalChoice {
 
   /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
   static ApprovalChoice fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum ApprovalKind {
+  command('command'),
+  access('access'),
+  network('network'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const ApprovalKind(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static ApprovalKind fromWire(String wire) =>
       values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
 }
 
@@ -512,6 +817,17 @@ final class ApprovalReceivedResult implements JsonObject {
 }
 
 /// ``tui_gateway/server.py::_approval_request_payload`` — the command is redacted server-side.
+///
+/// ``kind`` selects the card; absent means ``command``. A sandbox asks for a folder with
+/// ``access`` (``path``, and ``access`` read or read_write) and for a site with ``network``
+/// (``host``, and an optional display ``label``). ``risk`` is one short line shown under the
+/// folder or site. On those two kinds ``once`` allows until the sandbox is switched off and
+/// ``always`` saves the rule; a ``deny`` answer may carry the user's ``reason``.
+///
+/// An ``access`` request without a ``path`` and a ``network`` request without a ``host`` are
+/// refused: the desktop answers with an error and shows no card. A card that outlives its turn
+/// stays on screen only while its sender lists it in ``approval.pending``: the desktop removes
+/// a card that list does not name.
 final class ApprovalRequestParams implements JsonObject {
   const ApprovalRequestParams({
     required this.sessionId,
@@ -524,6 +840,12 @@ final class ApprovalRequestParams implements JsonObject {
     this.smartDenied,
     this.toolName,
     this.gatewaySessionId,
+    this.kind,
+    this.path,
+    this.access,
+    this.host,
+    this.label,
+    this.risk,
   });
 
   factory ApprovalRequestParams.fromJson(Map<String, Object?> json) =>
@@ -567,6 +889,30 @@ final class ApprovalRequestParams implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        kind: switch (json['kind']) {
+          null => null,
+          final Object v => ApprovalKind.fromWire(v as String),
+        },
+        path: switch (json['path']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        access: switch (json['access']) {
+          null => null,
+          final Object v => ApprovalAccessLevel.fromWire(v as String),
+        },
+        host: switch (json['host']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        label: switch (json['label']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        risk: switch (json['risk']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String sessionId;
@@ -589,6 +935,18 @@ final class ApprovalRequestParams implements JsonObject {
 
   final String? gatewaySessionId;
 
+  final ApprovalKind? kind;
+
+  final String? path;
+
+  final ApprovalAccessLevel? access;
+
+  final String? host;
+
+  final String? label;
+
+  final String? risk;
+
   @override
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
@@ -601,11 +959,18 @@ final class ApprovalRequestParams implements JsonObject {
     if (smartDenied != null) 'smart_denied': smartDenied,
     if (toolName != null) 'tool_name': toolName,
     if (gatewaySessionId != null) 'gateway_session_id': gatewaySessionId,
+    if (kind != null) 'kind': kind!.wire,
+    if (path != null) 'path': path,
+    if (access != null) 'access': access!.wire,
+    if (host != null) 'host': host,
+    if (label != null) 'label': label,
+    if (risk != null) 'risk': risk,
   };
 }
 
 /// ``choice`` is one of the offered ``approval`` choices (once / session / always / deny); ``all``
-/// resolves every pending approval, ``request_id`` a specific one, neither the oldest.
+/// resolves every pending approval, ``request_id`` a specific one, neither the oldest. ``reason`` is
+/// why the user denied an ``access`` or ``network`` card; command approvals ignore it.
 final class ApprovalRespondParams implements JsonObject {
   const ApprovalRespondParams({
     required this.sessionId,
@@ -613,6 +978,7 @@ final class ApprovalRespondParams implements JsonObject {
     this.choice,
     this.all,
     this.requestId,
+    this.reason,
   });
 
   factory ApprovalRespondParams.fromJson(Map<String, Object?> json) =>
@@ -635,6 +1001,10 @@ final class ApprovalRespondParams implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        reason: switch (json['reason']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String sessionId;
@@ -647,6 +1017,8 @@ final class ApprovalRespondParams implements JsonObject {
 
   final String? requestId;
 
+  final String? reason;
+
   @override
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
@@ -654,6 +1026,7 @@ final class ApprovalRespondParams implements JsonObject {
     if (choice != null) 'choice': choice,
     if (all != null) 'all': all,
     if (requestId != null) 'request_id': requestId,
+    if (reason != null) 'reason': reason,
   };
 }
 
@@ -672,8 +1045,9 @@ final class ApprovalRespondResult implements JsonObject {
   Map<String, Object?> toJson() => {'resolved': resolved};
 }
 
+/// ``reason``: why the user denied an ``access`` or ``network`` card; command approvals ignore it.
 final class ApprovalResult implements JsonObject {
-  const ApprovalResult({required this.choice, this.all});
+  const ApprovalResult({required this.choice, this.all, this.reason});
 
   factory ApprovalResult.fromJson(Map<String, Object?> json) => ApprovalResult(
     choice: ApprovalChoice.fromWire(
@@ -683,16 +1057,23 @@ final class ApprovalResult implements JsonObject {
       null => null,
       final Object v => (v as bool),
     },
+    reason: switch (json['reason']) {
+      null => null,
+      final Object v => (v as String),
+    },
   );
 
   final ApprovalChoice choice;
 
   final bool? all;
 
+  final String? reason;
+
   @override
   Map<String, Object?> toJson() => {
     'choice': choice.wire,
     if (all != null) 'all': all,
+    if (reason != null) 'reason': reason,
   };
 }
 
@@ -1396,6 +1777,32 @@ final class BillingChargeStatusResult implements JsonObject {
   };
 }
 
+final class BillingKeepGoingOnCreditsParams implements JsonObject {
+  const BillingKeepGoingOnCreditsParams({this.profile, this.enabled = false});
+
+  factory BillingKeepGoingOnCreditsParams.fromJson(Map<String, Object?> json) =>
+      BillingKeepGoingOnCreditsParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        enabled: switch (json['enabled']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+      );
+
+  final String? profile;
+
+  final bool enabled;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'enabled': enabled,
+  };
+}
+
 final class BillingMonthlyCap implements JsonObject {
   const BillingMonthlyCap({
     this.limitUsd,
@@ -1683,12 +2090,12 @@ final class BillingPendingChangeResult implements JsonObject {
 }
 
 /// ``_serialize_billing_state`` (money as strings); the ``except`` fallback emits only
-/// ``ok / logged_in / free_tier / error``, so everything else is optional.
+/// ``ok / logged_in / free_tier_account / error``, so everything else is optional.
 final class BillingStateResult implements JsonObject {
   const BillingStateResult({
     required this.ok,
     required this.loggedIn,
-    this.freeTier = false,
+    this.freeTierAccount = false,
     this.freeTierModel,
     this.orgName,
     this.orgSlug,
@@ -1707,9 +2114,11 @@ final class BillingStateResult implements JsonObject {
     this.paymentMethod,
     this.monthlyCap,
     this.autoReload,
+    this.keepGoingOnCredits,
     this.portalUrl,
     this.error,
     this.usage,
+    this.planUsage,
   });
 
   factory BillingStateResult.fromJson(
@@ -1717,7 +2126,7 @@ final class BillingStateResult implements JsonObject {
   ) => BillingStateResult(
     ok: (_required(json, 'ok', 'BillingStateResult') as bool),
     loggedIn: (_required(json, 'logged_in', 'BillingStateResult') as bool),
-    freeTier: switch (json['free_tier']) {
+    freeTierAccount: switch (json['free_tier_account']) {
       null => false,
       final Object v => (v as bool),
     },
@@ -1795,6 +2204,10 @@ final class BillingStateResult implements JsonObject {
       null => null,
       final Object v => BillingAutoReload.fromJson(v as Map<String, Object?>),
     },
+    keepGoingOnCredits: switch (json['keep_going_on_credits']) {
+      null => null,
+      final Object v => (v as bool),
+    },
     portalUrl: switch (json['portal_url']) {
       null => null,
       final Object v => (v as String),
@@ -1807,13 +2220,17 @@ final class BillingStateResult implements JsonObject {
       null => null,
       final Object v => UsageModel.fromJson(v as Map<String, Object?>),
     },
+    planUsage: switch (json['plan_usage']) {
+      null => null,
+      final Object v => PlanUsage.fromJson(v as Map<String, Object?>),
+    },
   );
 
   final bool ok;
 
   final bool loggedIn;
 
-  final bool freeTier;
+  final bool freeTierAccount;
 
   final String? freeTierModel;
 
@@ -1851,17 +2268,21 @@ final class BillingStateResult implements JsonObject {
 
   final BillingAutoReload? autoReload;
 
+  final bool? keepGoingOnCredits;
+
   final String? portalUrl;
 
   final String? error;
 
   final UsageModel? usage;
 
+  final PlanUsage? planUsage;
+
   @override
   Map<String, Object?> toJson() => {
     'ok': ok,
     'logged_in': loggedIn,
-    'free_tier': freeTier,
+    'free_tier_account': freeTierAccount,
     if (freeTierModel != null) 'free_tier_model': freeTierModel,
     if (orgName != null) 'org_name': orgName,
     if (orgSlug != null) 'org_slug': orgSlug,
@@ -1881,9 +2302,11 @@ final class BillingStateResult implements JsonObject {
     if (paymentMethod != null) 'payment_method': paymentMethod!.toJson(),
     if (monthlyCap != null) 'monthly_cap': monthlyCap!.toJson(),
     if (autoReload != null) 'auto_reload': autoReload!.toJson(),
+    if (keepGoingOnCredits != null) 'keep_going_on_credits': keepGoingOnCredits,
     if (portalUrl != null) 'portal_url': portalUrl,
     if (error != null) 'error': error,
     if (usage != null) 'usage': usage!.toJson(),
+    if (planUsage != null) 'plan_usage': planUsage!.toJson(),
   };
 }
 
@@ -2037,9 +2460,147 @@ final class BillingStepUpVerificationPayload implements JsonObject {
   };
 }
 
+/// ``profile`` is the SENDER bot; it routes the call to that profile's connection.
+final class BotDeliveryListParams implements JsonObject {
+  const BotDeliveryListParams({this.profile});
+
+  factory BotDeliveryListParams.fromJson(Map<String, Object?> json) =>
+      BotDeliveryListParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? profile;
+
+  @override
+  Map<String, Object?> toJson() => {if (profile != null) 'profile': profile};
+}
+
+final class BotDeliveryListResult implements JsonObject {
+  const BotDeliveryListResult({required this.sender, required this.deliveries});
+
+  factory BotDeliveryListResult.fromJson(Map<String, Object?> json) =>
+      BotDeliveryListResult(
+        sender: (_required(json, 'sender', 'BotDeliveryListResult') as String),
+        deliveries: [
+          for (final e in _required(
+            json,
+            'deliveries',
+            'BotDeliveryListResult',
+          ) as List<Object?>)
+            BotDeliveryRow.fromJson(e as Map<String, Object?>),
+        ],
+      );
+
+  final String sender;
+
+  final List<BotDeliveryRow> deliveries;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'sender': sender,
+    'deliveries': [for (final e in deliveries) e.toJson()],
+  };
+}
+
+/// ``bots/delivery_status.py::list_sender_deliveries``. ``since`` is the receipt's last
+/// write (epoch seconds); ``waiting_on`` is set for ``waiting_on_you``, ``reason`` (+ ``error``)
+/// for ``failed`` — ``unknown_outcome`` means the target may have acted: never resend it.
+final class BotDeliveryRow implements JsonObject {
+  const BotDeliveryRow({
+    required this.deliveryId,
+    required this.target,
+    required this.targetHandle,
+    required this.state,
+    required this.since,
+    required this.preview,
+    this.waitingOn,
+    this.reason,
+    this.error,
+  });
+
+  factory BotDeliveryRow.fromJson(Map<String, Object?> json) => BotDeliveryRow(
+    deliveryId: (_required(json, 'delivery_id', 'BotDeliveryRow') as String),
+    target: (_required(json, 'target', 'BotDeliveryRow') as String),
+    targetHandle:
+        (_required(json, 'target_handle', 'BotDeliveryRow') as String),
+    state: BotDeliveryState.fromWire(
+      _required(json, 'state', 'BotDeliveryRow') as String,
+    ),
+    since: (_required(json, 'since', 'BotDeliveryRow') as num).toDouble(),
+    preview: (_required(json, 'preview', 'BotDeliveryRow') as String),
+    waitingOn: switch (json['waiting_on']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    reason: switch (json['reason']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    error: switch (json['error']) {
+      null => null,
+      final Object v => (v as String),
+    },
+  );
+
+  final String deliveryId;
+
+  final String target;
+
+  final String targetHandle;
+
+  final BotDeliveryState state;
+
+  final double since;
+
+  final String preview;
+
+  final String? waitingOn;
+
+  final String? reason;
+
+  final String? error;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'delivery_id': deliveryId,
+    'target': target,
+    'target_handle': targetHandle,
+    'state': state.wire,
+    'since': since,
+    'preview': preview,
+    if (waitingOn != null) 'waiting_on': waitingOn,
+    if (reason != null) 'reason': reason,
+    if (error != null) 'error': error,
+  };
+}
+
+enum BotDeliveryState {
+  queued('queued'),
+  claimed('claimed'),
+  working('working'),
+  waitingOnYou('waiting_on_you'),
+  failed('failed'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const BotDeliveryState(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static BotDeliveryState fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
 /// ``profile`` here is the TARGET profile on this gateway (also what the desktop route wrapper adds).
 final class BotRelayDeliverParams implements JsonObject {
   const BotRelayDeliverParams({
+    required this.id,
     required this.profile,
     required this.message,
     this.fromProfile,
@@ -2050,6 +2611,7 @@ final class BotRelayDeliverParams implements JsonObject {
   factory BotRelayDeliverParams.fromJson(
     Map<String, Object?> json,
   ) => BotRelayDeliverParams(
+    id: (_required(json, 'id', 'BotRelayDeliverParams') as String),
     profile: (_required(json, 'profile', 'BotRelayDeliverParams') as String),
     message: (_required(json, 'message', 'BotRelayDeliverParams') as String),
     fromProfile: switch (json['from_profile']) {
@@ -2066,6 +2628,8 @@ final class BotRelayDeliverParams implements JsonObject {
     },
   );
 
+  final String id;
+
   final String profile;
 
   final String message;
@@ -2078,6 +2642,7 @@ final class BotRelayDeliverParams implements JsonObject {
 
   @override
   Map<String, Object?> toJson() => {
+    'id': id,
     'profile': profile,
     'message': message,
     if (fromProfile != null) 'from_profile': fromProfile,
@@ -2086,18 +2651,106 @@ final class BotRelayDeliverParams implements JsonObject {
   };
 }
 
+/// A delivery's receipt from the target profile's authority (``gateway/session_bot.py``), the same
+/// on the canonical door and across this relay bridge. It names its admission, unless ``refused``: a
+/// terminal ``failed`` receipt for a delivery that was never admitted (refused by the FIFO, or settled
+/// as not sent), which the relay settles as the sender's answer.
 final class BotRelayDeliverResult implements JsonObject {
-  const BotRelayDeliverResult({required this.reply});
+  const BotRelayDeliverResult({
+    required this.status,
+    required this.deliveryId,
+    required this.profileHome,
+    required this.sessionId,
+    this.admissionId,
+    this.refused,
+    required this.message,
+    this.reply,
+    this.retryAdmissionId,
+    this.error,
+    this.reason,
+    this.targetState,
+  });
 
-  factory BotRelayDeliverResult.fromJson(Map<String, Object?> json) =>
-      BotRelayDeliverResult(
-        reply: (_required(json, 'reply', 'BotRelayDeliverResult') as String),
-      );
+  factory BotRelayDeliverResult.fromJson(
+    Map<String, Object?> json,
+  ) => BotRelayDeliverResult(
+    status: (_required(json, 'status', 'BotRelayDeliverResult') as String),
+    deliveryId:
+        (_required(json, 'delivery_id', 'BotRelayDeliverResult') as String),
+    profileHome:
+        (_required(json, 'profile_home', 'BotRelayDeliverResult') as String),
+    sessionId:
+        (_required(json, 'session_id', 'BotRelayDeliverResult') as String),
+    admissionId: switch (json['admission_id']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    refused: switch (json['refused']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    message: (_required(json, 'message', 'BotRelayDeliverResult') as String),
+    reply: switch (json['reply']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    retryAdmissionId: switch (json['retry_admission_id']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    error: switch (json['error']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    reason: switch (json['reason']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    targetState: switch (json['target_state']) {
+      null => null,
+      final Object v => BotRelayDeliverResultTargetState.fromWire(v as String),
+    },
+  );
 
-  final String reply;
+  final String status;
+
+  final String deliveryId;
+
+  final String profileHome;
+
+  final String sessionId;
+
+  final String? admissionId;
+
+  final String? refused;
+
+  final String message;
+
+  final String? reply;
+
+  final String? retryAdmissionId;
+
+  final String? error;
+
+  final String? reason;
+
+  final BotRelayDeliverResultTargetState? targetState;
 
   @override
-  Map<String, Object?> toJson() => {'reply': reply};
+  Map<String, Object?> toJson() => {
+    'status': status,
+    'delivery_id': deliveryId,
+    'profile_home': profileHome,
+    'session_id': sessionId,
+    if (admissionId != null) 'admission_id': admissionId,
+    if (refused != null) 'refused': refused,
+    'message': message,
+    if (reply != null) 'reply': reply,
+    if (retryAdmissionId != null) 'retry_admission_id': retryAdmissionId,
+    if (error != null) 'error': error,
+    if (reason != null) 'reason': reason,
+    if (targetState != null) 'target_state': targetState!.wire,
+  };
 }
 
 final class BotRelayOutboxDrainParams implements JsonObject {
@@ -2252,292 +2905,6 @@ enum BrowserAction {
       values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
 }
 
-/// ``gateway/browser_control_broker.py::_cancel_frame``.
-final class BrowserControllerCancelPayload implements JsonObject {
-  const BrowserControllerCancelPayload({
-    required this.commandId,
-    this.toolCallId,
-  });
-
-  factory BrowserControllerCancelPayload.fromJson(Map<String, Object?> json) =>
-      BrowserControllerCancelPayload(
-        commandId: (_required(
-          json,
-          'command_id',
-          'BrowserControllerCancelPayload',
-        ) as String),
-        toolCallId: switch (json['tool_call_id']) {
-          null => null,
-          final Object v => (v as String),
-        },
-      );
-
-  final String commandId;
-
-  final String? toolCallId;
-
-  @override
-  Map<String, Object?> toJson() => {
-    'command_id': commandId,
-    if (toolCallId != null) 'tool_call_id': toolCallId,
-  };
-}
-
-/// ``gateway/browser_control_broker.py`` FRAME_COMMAND params.
-final class BrowserControllerCommandPayload implements JsonObject {
-  const BrowserControllerCommandPayload({
-    required this.commandId,
-    required this.action,
-    required this.arguments,
-    this.controllerId,
-    this.browserProfileId,
-    this.toolCallId,
-  });
-
-  factory BrowserControllerCommandPayload.fromJson(Map<String, Object?> json) =>
-      BrowserControllerCommandPayload(
-        commandId: (_required(
-          json,
-          'command_id',
-          'BrowserControllerCommandPayload',
-        ) as String),
-        action: (_required(
-          json,
-          'action',
-          'BrowserControllerCommandPayload',
-        ) as String),
-        arguments: (_required(
-          json,
-          'arguments',
-          'BrowserControllerCommandPayload',
-        ) as Map<String, Object?>),
-        controllerId: switch (json['controller_id']) {
-          null => null,
-          final Object v => (v as String),
-        },
-        browserProfileId: switch (json['browser_profile_id']) {
-          null => null,
-          final Object v => (v as String),
-        },
-        toolCallId: switch (json['tool_call_id']) {
-          null => null,
-          final Object v => (v as String),
-        },
-      );
-
-  final String commandId;
-
-  final String action;
-
-  final Map<String, Object?> arguments;
-
-  final String? controllerId;
-
-  final String? browserProfileId;
-
-  final String? toolCallId;
-
-  @override
-  Map<String, Object?> toJson() => {
-    'command_id': commandId,
-    'action': action,
-    'arguments': arguments,
-    if (controllerId != null) 'controller_id': controllerId,
-    if (browserProfileId != null) 'browser_profile_id': browserProfileId,
-    if (toolCallId != null) 'tool_call_id': toolCallId,
-  };
-}
-
-final class BrowserControllerDetachResult implements JsonObject {
-  const BrowserControllerDetachResult({this.detached = true});
-
-  factory BrowserControllerDetachResult.fromJson(Map<String, Object?> json) =>
-      BrowserControllerDetachResult(
-        detached: switch (json['detached']) {
-          null => true,
-          final Object v => (v as bool),
-        },
-      );
-
-  final bool detached;
-
-  @override
-  Map<String, Object?> toJson() => {'detached': detached};
-}
-
-/// Every controller call names the session the controller is attached to.
-final class BrowserControllerParams implements JsonObject {
-  const BrowserControllerParams({required this.sessionId});
-
-  factory BrowserControllerParams.fromJson(Map<String, Object?> json) =>
-      BrowserControllerParams(
-        sessionId: (_required(
-          json,
-          'session_id',
-          'BrowserControllerParams',
-        ) as String),
-      );
-
-  final String sessionId;
-
-  @override
-  Map<String, Object?> toJson() => {'session_id': sessionId};
-}
-
-final class BrowserControllerRegisterParams implements JsonObject {
-  const BrowserControllerRegisterParams({
-    required this.sessionId,
-    required this.controllerId,
-    required this.browserProfileId,
-    this.capabilities,
-    this.protocolVersion,
-    this.principalId,
-  });
-
-  factory BrowserControllerRegisterParams.fromJson(Map<String, Object?> json) =>
-      BrowserControllerRegisterParams(
-        sessionId: (_required(
-          json,
-          'session_id',
-          'BrowserControllerRegisterParams',
-        ) as String),
-        controllerId: (_required(
-          json,
-          'controller_id',
-          'BrowserControllerRegisterParams',
-        ) as String),
-        browserProfileId: (_required(
-          json,
-          'browser_profile_id',
-          'BrowserControllerRegisterParams',
-        ) as String),
-        capabilities: switch (json['capabilities']) {
-          null => null,
-          final Object v => (v as List<Object?>).cast<String>(),
-        },
-        protocolVersion: switch (json['protocol_version']) {
-          null => null,
-          final Object v => v,
-        },
-        principalId: switch (json['principal_id']) {
-          null => null,
-          final Object v => (v as String),
-        },
-      );
-
-  final String sessionId;
-
-  final String controllerId;
-
-  final String browserProfileId;
-
-  final List<String>? capabilities;
-
-  final Object? protocolVersion;
-
-  final String? principalId;
-
-  @override
-  Map<String, Object?> toJson() => {
-    'session_id': sessionId,
-    'controller_id': controllerId,
-    'browser_profile_id': browserProfileId,
-    if (capabilities != null) 'capabilities': capabilities,
-    if (protocolVersion != null) 'protocol_version': protocolVersion,
-    if (principalId != null) 'principal_id': principalId,
-  };
-}
-
-final class BrowserControllerRegisterResult implements JsonObject {
-  const BrowserControllerRegisterResult({required this.scope});
-
-  factory BrowserControllerRegisterResult.fromJson(Map<String, Object?> json) =>
-      BrowserControllerRegisterResult(
-        scope: ControllerScope.fromJson(
-          _required(json, 'scope', 'BrowserControllerRegisterResult')
-              as Map<String, Object?>,
-        ),
-      );
-
-  final ControllerScope scope;
-
-  @override
-  Map<String, Object?> toJson() => {'scope': scope.toJson()};
-}
-
-final class BrowserControllerResultParams implements JsonObject {
-  const BrowserControllerResultParams({
-    required this.sessionId,
-    required this.commandId,
-    this.ok,
-    this.result,
-    this.error,
-  });
-
-  factory BrowserControllerResultParams.fromJson(Map<String, Object?> json) =>
-      BrowserControllerResultParams(
-        sessionId: (_required(
-          json,
-          'session_id',
-          'BrowserControllerResultParams',
-        ) as String),
-        commandId: (_required(
-          json,
-          'command_id',
-          'BrowserControllerResultParams',
-        ) as String),
-        ok: switch (json['ok']) {
-          null => null,
-          final Object v => v,
-        },
-        result: switch (json['result']) {
-          null => null,
-          final Object v => v,
-        },
-        error: switch (json['error']) {
-          null => null,
-          final Object v => v,
-        },
-      );
-
-  final String sessionId;
-
-  final String commandId;
-
-  final Object? ok;
-
-  final Object? result;
-
-  final Object? error;
-
-  @override
-  Map<String, Object?> toJson() => {
-    'session_id': sessionId,
-    'command_id': commandId,
-    if (ok != null) 'ok': ok,
-    if (result != null) 'result': result,
-    if (error != null) 'error': error,
-  };
-}
-
-final class BrowserControllerResultResult implements JsonObject {
-  const BrowserControllerResultResult({required this.accepted});
-
-  factory BrowserControllerResultResult.fromJson(Map<String, Object?> json) =>
-      BrowserControllerResultResult(
-        accepted: (_required(
-          json,
-          'accepted',
-          'BrowserControllerResultResult',
-        ) as bool),
-      );
-
-  final bool accepted;
-
-  @override
-  Map<String, Object?> toJson() => {'accepted': accepted};
-}
-
 final class BrowserManageParams implements JsonObject {
   const BrowserManageParams({
     this.action = BrowserAction.status,
@@ -2633,6 +3000,3705 @@ final class BrowserProgressPayload implements JsonObject {
   Map<String, Object?> toJson() => {'message': message, 'level': level};
 }
 
+final class CanonicalApprovalParams implements JsonObject {
+  const CanonicalApprovalParams({
+    this.profile,
+    required this.sessionId,
+    required this.executionGeneration,
+    required this.promptId,
+    required this.choice,
+  });
+
+  factory CanonicalApprovalParams.fromJson(
+    Map<String, Object?> json,
+  ) => CanonicalApprovalParams(
+    profile: switch (json['profile']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    sessionId:
+        (_required(json, 'session_id', 'CanonicalApprovalParams') as String),
+    executionGeneration: (_required(
+      json,
+      'execution_generation',
+      'CanonicalApprovalParams',
+    ) as num).toInt(),
+    promptId:
+        (_required(json, 'prompt_id', 'CanonicalApprovalParams') as String),
+    choice: (_required(json, 'choice', 'CanonicalApprovalParams') as String),
+  );
+
+  final String? profile;
+
+  final String sessionId;
+
+  final int executionGeneration;
+
+  final String promptId;
+
+  final String choice;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'session_id': sessionId,
+    'execution_generation': executionGeneration,
+    'prompt_id': promptId,
+    'choice': choice,
+  };
+}
+
+final class CanonicalAttachedImageResult implements JsonObject {
+  const CanonicalAttachedImageResult({
+    this.name,
+    this.width,
+    this.height,
+    this.tokenEstimate,
+    required this.attached,
+    this.path,
+    this.count,
+    this.remainder,
+    this.text,
+    this.bytes,
+    this.message,
+    required this.mime,
+  });
+
+  factory CanonicalAttachedImageResult.fromJson(
+    Map<String, Object?> json,
+  ) => CanonicalAttachedImageResult(
+    name: switch (json['name']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    width: switch (json['width']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    height: switch (json['height']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    tokenEstimate: switch (json['token_estimate']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    attached:
+        (_required(json, 'attached', 'CanonicalAttachedImageResult') as bool),
+    path: switch (json['path']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    count: switch (json['count']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    remainder: switch (json['remainder']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    text: switch (json['text']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    bytes: switch (json['bytes']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    message: switch (json['message']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    mime: (_required(json, 'mime', 'CanonicalAttachedImageResult') as String),
+  );
+
+  final String? name;
+
+  final int? width;
+
+  final int? height;
+
+  final int? tokenEstimate;
+
+  final bool attached;
+
+  final String? path;
+
+  final int? count;
+
+  final String? remainder;
+
+  final String? text;
+
+  final int? bytes;
+
+  final String? message;
+
+  final String mime;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (name != null) 'name': name,
+    if (width != null) 'width': width,
+    if (height != null) 'height': height,
+    if (tokenEstimate != null) 'token_estimate': tokenEstimate,
+    'attached': attached,
+    if (path != null) 'path': path,
+    if (count != null) 'count': count,
+    if (remainder != null) 'remainder': remainder,
+    if (text != null) 'text': text,
+    if (bytes != null) 'bytes': bytes,
+    if (message != null) 'message': message,
+    'mime': mime,
+  };
+}
+
+final class CanonicalAttachment implements JsonObject {
+  const CanonicalAttachment({required this.path, required this.mime});
+
+  factory CanonicalAttachment.fromJson(Map<String, Object?> json) =>
+      CanonicalAttachment(
+        path: (_required(json, 'path', 'CanonicalAttachment') as String),
+        mime: (_required(json, 'mime', 'CanonicalAttachment') as String),
+      );
+
+  final String path;
+
+  final String mime;
+
+  @override
+  Map<String, Object?> toJson() => {'path': path, 'mime': mime};
+}
+
+final class CanonicalBotCancelParams implements JsonObject {
+  const CanonicalBotCancelParams({
+    this.profile,
+    required this.id,
+    this.authorId,
+  });
+
+  factory CanonicalBotCancelParams.fromJson(Map<String, Object?> json) =>
+      CanonicalBotCancelParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        id: (_required(json, 'id', 'CanonicalBotCancelParams') as String),
+        authorId: switch (json['author_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? profile;
+
+  final String id;
+
+  final String? authorId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'id': id,
+    if (authorId != null) 'author_id': authorId,
+  };
+}
+
+/// ``gateway/session_bot_cancel.py``: ``cancelled`` (withdrawn before it ran, or its pending
+/// automatic retry withdrawn), ``stopping`` (its running turn was told to stop), or ``finished``
+/// (nothing left to cancel); ``receipt_status`` is the delivery receipt's status after it.
+final class CanonicalBotCancelResult implements JsonObject {
+  const CanonicalBotCancelResult({
+    required this.deliveryId,
+    required this.status,
+    required this.receiptStatus,
+  });
+
+  factory CanonicalBotCancelResult.fromJson(Map<String, Object?> json) =>
+      CanonicalBotCancelResult(
+        deliveryId: (_required(
+          json,
+          'delivery_id',
+          'CanonicalBotCancelResult',
+        ) as String),
+        status: CanonicalBotCancelResultStatus.fromWire(
+          _required(json, 'status', 'CanonicalBotCancelResult') as String,
+        ),
+        receiptStatus: (_required(
+          json,
+          'receipt_status',
+          'CanonicalBotCancelResult',
+        ) as String),
+      );
+
+  final String deliveryId;
+
+  final CanonicalBotCancelResultStatus status;
+
+  final String receiptStatus;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'delivery_id': deliveryId,
+    'status': status.wire,
+    'receipt_status': receiptStatus,
+  };
+}
+
+final class CanonicalBotDeliverParams implements JsonObject {
+  const CanonicalBotDeliverParams({
+    this.profile,
+    required this.message,
+    required this.id,
+    this.sessionId,
+    this.author,
+    this.notificationCategory,
+  });
+
+  factory CanonicalBotDeliverParams.fromJson(Map<String, Object?> json) =>
+      CanonicalBotDeliverParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        message:
+            (_required(json, 'message', 'CanonicalBotDeliverParams') as String),
+        id: (_required(json, 'id', 'CanonicalBotDeliverParams') as String),
+        sessionId: switch (json['session_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        author: switch (json['author']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+        notificationCategory: switch (json['notification_category']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? profile;
+
+  final String message;
+
+  final String id;
+
+  final String? sessionId;
+
+  final Map<String, Object?>? author;
+
+  final String? notificationCategory;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'message': message,
+    'id': id,
+    if (sessionId != null) 'session_id': sessionId,
+    if (author != null) 'author': author,
+    if (notificationCategory != null)
+      'notification_category': notificationCategory,
+  };
+}
+
+/// A client naming itself: ``name`` matches ``[a-z0-9][a-z0-9._-]{0,63}``, ``version`` is 1-64
+/// printable ASCII without spaces, ``kind`` is 1-32 characters (``desktop``, ``webapp``, ``tui`` and
+/// ``mobile`` are known; another is kept off the label, not refused). Attribution only: on
+/// ``session.create`` (owners advertising ``session-client-v1``) and in the per-connection hello
+/// (``client.capabilities`` ``client``).
+final class CanonicalClientIdentity implements JsonObject {
+  const CanonicalClientIdentity({required this.name, this.version, this.kind});
+
+  factory CanonicalClientIdentity.fromJson(Map<String, Object?> json) =>
+      CanonicalClientIdentity(
+        name: (_required(json, 'name', 'CanonicalClientIdentity') as String),
+        version: switch (json['version']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        kind: switch (json['kind']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String name;
+
+  final String? version;
+
+  final String? kind;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'name': name,
+    if (version != null) 'version': version,
+    if (kind != null) 'kind': kind,
+  };
+}
+
+/// The client a session's creator declared itself as (``session.create`` ``client``); ``kind`` only
+/// when it named one this owner knows.
+final class CanonicalClientLabel implements JsonObject {
+  const CanonicalClientLabel({required this.name, this.version, this.kind});
+
+  factory CanonicalClientLabel.fromJson(Map<String, Object?> json) =>
+      CanonicalClientLabel(
+        name: (_required(json, 'name', 'CanonicalClientLabel') as String),
+        version: switch (json['version']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        kind: switch (json['kind']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String name;
+
+  final String? version;
+
+  final String? kind;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'name': name,
+    if (version != null) 'version': version,
+    if (kind != null) 'kind': kind,
+  };
+}
+
+final class CanonicalConfigGetResult implements JsonObject {
+  const CanonicalConfigGetResult({
+    this.value,
+    this.display,
+    this.toolProgress,
+    this.model,
+    this.provider,
+    this.providers,
+    this.home,
+    this.cwd,
+    this.branch,
+    this.config,
+    this.prompt,
+    this.mtime,
+    this.mcpRev,
+    this.key,
+    this.scope,
+    this.options,
+  });
+
+  factory CanonicalConfigGetResult.fromJson(Map<String, Object?> json) =>
+      CanonicalConfigGetResult(
+        value: switch (json['value']) {
+          null => null,
+          final Object v => v,
+        },
+        display: switch (json['display']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        toolProgress: switch (json['tool_progress']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        model: switch (json['model']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        provider: switch (json['provider']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        providers: switch (json['providers']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              ConfigProviderRef.fromJson(e as Map<String, Object?>),
+          ],
+        },
+        home: switch (json['home']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        cwd: switch (json['cwd']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        branch: switch (json['branch']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        config: switch (json['config']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+        prompt: switch (json['prompt']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        mtime: switch (json['mtime']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        mcpRev: switch (json['mcp_rev']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        key: switch (json['key']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        scope: switch (json['scope']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        options: switch (json['options']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              CanonicalConfigGetResultOptions.fromWire(e as String),
+          ],
+        },
+      );
+
+  final Object? value;
+
+  final String? display;
+
+  final String? toolProgress;
+
+  final String? model;
+
+  final String? provider;
+
+  final List<ConfigProviderRef>? providers;
+
+  final String? home;
+
+  final String? cwd;
+
+  final String? branch;
+
+  final Map<String, Object?>? config;
+
+  final String? prompt;
+
+  final double? mtime;
+
+  final String? mcpRev;
+
+  final String? key;
+
+  final String? scope;
+
+  final List<CanonicalConfigGetResultOptions>? options;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (value != null) 'value': value,
+    if (display != null) 'display': display,
+    if (toolProgress != null) 'tool_progress': toolProgress,
+    if (model != null) 'model': model,
+    if (provider != null) 'provider': provider,
+    if (providers != null)
+      'providers': [for (final e in providers!) e.toJson()],
+    if (home != null) 'home': home,
+    if (cwd != null) 'cwd': cwd,
+    if (branch != null) 'branch': branch,
+    if (config != null) 'config': config,
+    if (prompt != null) 'prompt': prompt,
+    if (mtime != null) 'mtime': mtime,
+    if (mcpRev != null) 'mcp_rev': mcpRev,
+    if (key != null) 'key': key,
+    if (scope != null) 'scope': scope,
+    if (options != null) 'options': [for (final e in options!) e.wire],
+  };
+}
+
+/// Session controls (``busy`` / ``verbose`` / ``yolo`` / ``show_reasoning`` / ``service_tier``, which
+/// need ``session_id``) and the TUI's profile preferences (``gateway/session_tui_config.py``;
+/// ``session_id`` optional). ``model`` is recognised only to be refused with
+/// ``use_session_mutation_model``: a model pick is the revision-fenced ``session.mutate`` operation,
+/// never a config write.
+final class CanonicalConfigSetParams implements JsonObject {
+  const CanonicalConfigSetParams({
+    this.profile,
+    this.sessionId,
+    required this.key,
+    this.value,
+    this.confirmExpensiveModel,
+    this.scope,
+  });
+
+  factory CanonicalConfigSetParams.fromJson(Map<String, Object?> json) =>
+      CanonicalConfigSetParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        sessionId: switch (json['session_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        key: (_required(json, 'key', 'CanonicalConfigSetParams') as String),
+        value: switch (json['value']) {
+          null => null,
+          final Object v => v,
+        },
+        confirmExpensiveModel: switch (json['confirm_expensive_model']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        scope: switch (json['scope']) {
+          null => null,
+          final Object v => CanonicalConfigSetParamsScope.fromWire(v as String),
+        },
+      );
+
+  final String? profile;
+
+  final String? sessionId;
+
+  final String key;
+
+  final Object? value;
+
+  final bool? confirmExpensiveModel;
+
+  final CanonicalConfigSetParamsScope? scope;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    if (sessionId != null) 'session_id': sessionId,
+    'key': key,
+    if (value != null) 'value': value,
+    if (confirmExpensiveModel != null)
+      'confirm_expensive_model': confirmExpensiveModel,
+    if (scope != null) 'scope': scope!.wire,
+  };
+}
+
+final class CanonicalControlParams implements JsonObject {
+  const CanonicalControlParams({
+    this.profile,
+    required this.sessionId,
+    required this.executionGeneration,
+  });
+
+  factory CanonicalControlParams.fromJson(Map<String, Object?> json) =>
+      CanonicalControlParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        sessionId:
+            (_required(json, 'session_id', 'CanonicalControlParams') as String),
+        executionGeneration: (_required(
+          json,
+          'execution_generation',
+          'CanonicalControlParams',
+        ) as num).toInt(),
+      );
+
+  final String? profile;
+
+  final String sessionId;
+
+  final int executionGeneration;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'session_id': sessionId,
+    'execution_generation': executionGeneration,
+  };
+}
+
+final class CanonicalCorrectionAck implements JsonObject {
+  const CanonicalCorrectionAck({
+    required this.status,
+    required this.text,
+    required this.executionGeneration,
+    required this.authorityEpoch,
+    this.delivered,
+  });
+
+  factory CanonicalCorrectionAck.fromJson(Map<String, Object?> json) =>
+      CanonicalCorrectionAck(
+        status: CanonicalCorrectionAckStatus.fromWire(
+          _required(json, 'status', 'CanonicalCorrectionAck') as String,
+        ),
+        text: (_required(json, 'text', 'CanonicalCorrectionAck') as String),
+        executionGeneration: (_required(
+          json,
+          'execution_generation',
+          'CanonicalCorrectionAck',
+        ) as num).toInt(),
+        authorityEpoch: (_required(
+          json,
+          'authority_epoch',
+          'CanonicalCorrectionAck',
+        ) as num).toInt(),
+        delivered: switch (json['delivered']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final CanonicalCorrectionAckStatus status;
+
+  final String text;
+
+  final int executionGeneration;
+
+  final int authorityEpoch;
+
+  final String? delivered;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'status': status.wire,
+    'text': text,
+    'execution_generation': executionGeneration,
+    'authority_epoch': authorityEpoch,
+    if (delivered != null) 'delivered': delivered,
+  };
+}
+
+final class CanonicalCorrectionParams implements JsonObject {
+  const CanonicalCorrectionParams({
+    this.profile,
+    required this.sessionId,
+    required this.executionGeneration,
+    required this.text,
+  });
+
+  factory CanonicalCorrectionParams.fromJson(Map<String, Object?> json) =>
+      CanonicalCorrectionParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        sessionId: (_required(
+          json,
+          'session_id',
+          'CanonicalCorrectionParams',
+        ) as String),
+        executionGeneration: (_required(
+          json,
+          'execution_generation',
+          'CanonicalCorrectionParams',
+        ) as num).toInt(),
+        text: (_required(json, 'text', 'CanonicalCorrectionParams') as String),
+      );
+
+  final String? profile;
+
+  final String sessionId;
+
+  final int executionGeneration;
+
+  final String text;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'session_id': sessionId,
+    'execution_generation': executionGeneration,
+    'text': text,
+  };
+}
+
+/// ``session.steer`` / ``session.redirect``: the correction verdict, or ``{voice_stopped: true}``
+/// when the busy-time text was a bare stop phrase that ended the LOCAL voice chat.
+final class CanonicalCorrectionResult implements JsonObject {
+  const CanonicalCorrectionResult(this.value);
+
+  factory CanonicalCorrectionResult.fromJson(Map<String, Object?> json) =>
+      CanonicalCorrectionResult(json);
+
+  final Map<String, Object?> value;
+
+  @override
+  Map<String, Object?> toJson() => value;
+}
+
+final class CanonicalCreateParams implements JsonObject {
+  const CanonicalCreateParams({
+    this.profile,
+    this.requestId,
+    this.source,
+    this.cwd,
+    this.rowCwd,
+    this.model,
+    this.provider,
+    this.baseUrl,
+    this.apiKey,
+    this.toolsets,
+    this.reasoning,
+    this.maxTurns,
+    this.ignoreRules = false,
+    this.yolo = false,
+    this.safeMode = false,
+    this.ignoreUserConfig = false,
+    this.skills,
+    this.checkpoints = false,
+    this.acceptHooks = false,
+    this.passSessionId = false,
+    this.editor,
+    this.title,
+    this.hidden = false,
+    this.followProfileConfig,
+    this.serviceTier,
+    this.cwdExplicit,
+    this.runBudget,
+    this.verbose = false,
+    this.clientEnv,
+    this.client,
+  });
+
+  factory CanonicalCreateParams.fromJson(Map<String, Object?> json) =>
+      CanonicalCreateParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        requestId: switch (json['request_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        source: switch (json['source']) {
+          null => null,
+          final Object v => CanonicalCreateParamsSource.fromWire(v as String),
+        },
+        cwd: switch (json['cwd']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        rowCwd: switch (json['row_cwd']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        model: switch (json['model']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        provider: switch (json['provider']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        baseUrl: switch (json['base_url']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        apiKey: switch (json['api_key']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        toolsets: switch (json['toolsets']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        reasoning: switch (json['reasoning']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        maxTurns: switch (json['max_turns']) {
+          null => null,
+          final Object v => v,
+        },
+        ignoreRules: switch (json['ignore_rules']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        yolo: switch (json['yolo']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        safeMode: switch (json['safe_mode']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        ignoreUserConfig: switch (json['ignore_user_config']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        skills: switch (json['skills']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        checkpoints: switch (json['checkpoints']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        acceptHooks: switch (json['accept_hooks']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        passSessionId: switch (json['pass_session_id']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        editor: switch (json['editor']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+        title: switch (json['title']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        hidden: switch (json['hidden']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        followProfileConfig: switch (json['follow_profile_config']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        serviceTier: switch (json['service_tier']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        cwdExplicit: switch (json['cwd_explicit']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        runBudget: switch (json['run_budget']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        verbose: switch (json['verbose']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        clientEnv: switch (json['client_env']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>).cast<String, String>(),
+        },
+        client: switch (json['client']) {
+          null => null,
+          final Object v => CanonicalClientIdentity.fromJson(
+            v as Map<String, Object?>,
+          ),
+        },
+      );
+
+  final String? profile;
+
+  final String? requestId;
+
+  final CanonicalCreateParamsSource? source;
+
+  final String? cwd;
+
+  final String? rowCwd;
+
+  final String? model;
+
+  final String? provider;
+
+  final String? baseUrl;
+
+  final String? apiKey;
+
+  final List<String>? toolsets;
+
+  final String? reasoning;
+
+  final Object? maxTurns;
+
+  final bool ignoreRules;
+
+  final bool yolo;
+
+  final bool safeMode;
+
+  final bool ignoreUserConfig;
+
+  final List<String>? skills;
+
+  final bool checkpoints;
+
+  final bool acceptHooks;
+
+  final bool passSessionId;
+
+  final Map<String, Object?>? editor;
+
+  final String? title;
+
+  final bool hidden;
+
+  final bool? followProfileConfig;
+
+  final String? serviceTier;
+
+  final bool? cwdExplicit;
+
+  final double? runBudget;
+
+  final bool verbose;
+
+  final Map<String, String>? clientEnv;
+
+  final CanonicalClientIdentity? client;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    if (requestId != null) 'request_id': requestId,
+    if (source != null) 'source': source!.wire,
+    if (cwd != null) 'cwd': cwd,
+    if (rowCwd != null) 'row_cwd': rowCwd,
+    if (model != null) 'model': model,
+    if (provider != null) 'provider': provider,
+    if (baseUrl != null) 'base_url': baseUrl,
+    if (apiKey != null) 'api_key': apiKey,
+    if (toolsets != null) 'toolsets': toolsets,
+    if (reasoning != null) 'reasoning': reasoning,
+    if (maxTurns != null) 'max_turns': maxTurns,
+    'ignore_rules': ignoreRules,
+    'yolo': yolo,
+    'safe_mode': safeMode,
+    'ignore_user_config': ignoreUserConfig,
+    if (skills != null) 'skills': skills,
+    'checkpoints': checkpoints,
+    'accept_hooks': acceptHooks,
+    'pass_session_id': passSessionId,
+    if (editor != null) 'editor': editor,
+    if (title != null) 'title': title,
+    'hidden': hidden,
+    if (followProfileConfig != null)
+      'follow_profile_config': followProfileConfig,
+    if (serviceTier != null) 'service_tier': serviceTier,
+    if (cwdExplicit != null) 'cwd_explicit': cwdExplicit,
+    if (runBudget != null) 'run_budget': runBudget,
+    'verbose': verbose,
+    if (clientEnv != null) 'client_env': clientEnv,
+    if (client != null) 'client': client!.toJson(),
+  };
+}
+
+final class CanonicalEventsParams implements JsonObject {
+  const CanonicalEventsParams({
+    this.profile,
+    required this.sessionId,
+    this.lastSequence = 0,
+    this.lastSeen = 0,
+    this.replayEpoch,
+  });
+
+  factory CanonicalEventsParams.fromJson(Map<String, Object?> json) =>
+      CanonicalEventsParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        sessionId:
+            (_required(json, 'session_id', 'CanonicalEventsParams') as String),
+        lastSequence: switch (json['last_sequence']) {
+          null => 0,
+          final Object v => (v as num).toInt(),
+        },
+        lastSeen: switch (json['last_seen']) {
+          null => 0,
+          final Object v => (v as num).toInt(),
+        },
+        replayEpoch: switch (json['replay_epoch']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? profile;
+
+  final String sessionId;
+
+  final int lastSequence;
+
+  final int lastSeen;
+
+  final String? replayEpoch;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'session_id': sessionId,
+    'last_sequence': lastSequence,
+    'last_seen': lastSeen,
+    if (replayEpoch != null) 'replay_epoch': replayEpoch,
+  };
+}
+
+final class CanonicalEventsResult implements JsonObject {
+  const CanonicalEventsResult({
+    required this.events,
+    required this.latestSeq,
+    required this.lastSequence,
+    required this.epoch,
+    required this.replayEpoch,
+    required this.truncated,
+    required this.snapshotRequired,
+    required this.count,
+    this.openRequests,
+  });
+
+  factory CanonicalEventsResult.fromJson(
+    Map<String, Object?> json,
+  ) => CanonicalEventsResult(
+    events: [
+      for (final e in _required(
+        json,
+        'events',
+        'CanonicalEventsResult',
+      ) as List<Object?>)
+        CanonicalReplayEvent.fromJson(e as Map<String, Object?>),
+    ],
+    latestSeq: (_required(json, 'latest_seq', 'CanonicalEventsResult') as num)
+        .toInt(),
+    lastSequence: (_required(
+      json,
+      'last_sequence',
+      'CanonicalEventsResult',
+    ) as num).toInt(),
+    epoch: (_required(json, 'epoch', 'CanonicalEventsResult') as String),
+    replayEpoch:
+        (_required(json, 'replay_epoch', 'CanonicalEventsResult') as String),
+    truncated: (_required(json, 'truncated', 'CanonicalEventsResult') as bool),
+    snapshotRequired:
+        (_required(json, 'snapshot_required', 'CanonicalEventsResult') as bool),
+    count: (_required(json, 'count', 'CanonicalEventsResult') as num).toInt(),
+    openRequests: switch (json['open_requests']) {
+      null => null,
+      final Object v => [
+        for (final e in v as List<Object?>)
+          OpenRequestEntry.fromJson(e as Map<String, Object?>),
+      ],
+    },
+  );
+
+  final List<CanonicalReplayEvent> events;
+
+  final int latestSeq;
+
+  final int lastSequence;
+
+  final String epoch;
+
+  final String replayEpoch;
+
+  final bool truncated;
+
+  final bool snapshotRequired;
+
+  final int count;
+
+  final List<OpenRequestEntry>? openRequests;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'events': [for (final e in events) e.toJson()],
+    'latest_seq': latestSeq,
+    'last_sequence': lastSequence,
+    'epoch': epoch,
+    'replay_epoch': replayEpoch,
+    'truncated': truncated,
+    'snapshot_required': snapshotRequired,
+    'count': count,
+    if (openRequests != null)
+      'open_requests': [for (final e in openRequests!) e.toJson()],
+  };
+}
+
+final class CanonicalGroupsPeerInviteParams implements JsonObject {
+  const CanonicalGroupsPeerInviteParams({
+    this.profile,
+    required this.roomId,
+    required this.homeInstallId,
+    required this.authorityGatewayId,
+    required this.authorityEpoch,
+    required this.memberId,
+    this.ttlSeconds = 3600.0,
+    this.statusTtlSeconds,
+  });
+
+  factory CanonicalGroupsPeerInviteParams.fromJson(Map<String, Object?> json) =>
+      CanonicalGroupsPeerInviteParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        roomId: (_required(
+          json,
+          'room_id',
+          'CanonicalGroupsPeerInviteParams',
+        ) as String),
+        homeInstallId: (_required(
+          json,
+          'home_install_id',
+          'CanonicalGroupsPeerInviteParams',
+        ) as String),
+        authorityGatewayId: (_required(
+          json,
+          'authority_gateway_id',
+          'CanonicalGroupsPeerInviteParams',
+        ) as String),
+        authorityEpoch: (_required(
+          json,
+          'authority_epoch',
+          'CanonicalGroupsPeerInviteParams',
+        ) as num).toInt(),
+        memberId: (_required(
+          json,
+          'member_id',
+          'CanonicalGroupsPeerInviteParams',
+        ) as String),
+        ttlSeconds: switch (json['ttl_seconds']) {
+          null => 3600.0,
+          final Object v => (v as num).toDouble(),
+        },
+        statusTtlSeconds: switch (json['status_ttl_seconds']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+      );
+
+  final String? profile;
+
+  final String roomId;
+
+  final String homeInstallId;
+
+  final String authorityGatewayId;
+
+  final int authorityEpoch;
+
+  final String memberId;
+
+  final double ttlSeconds;
+
+  final double? statusTtlSeconds;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'room_id': roomId,
+    'home_install_id': homeInstallId,
+    'authority_gateway_id': authorityGatewayId,
+    'authority_epoch': authorityEpoch,
+    'member_id': memberId,
+    'ttl_seconds': ttlSeconds,
+    if (statusTtlSeconds != null) 'status_ttl_seconds': statusTtlSeconds,
+  };
+}
+
+final class CanonicalGroupsPeerRegisterParams implements JsonObject {
+  const CanonicalGroupsPeerRegisterParams({
+    this.profile,
+    required this.roomId,
+    required this.memberId,
+    required this.targetUrl,
+    required this.targetProfile,
+    required this.grant,
+    required this.catalog,
+  });
+
+  factory CanonicalGroupsPeerRegisterParams.fromJson(
+    Map<String, Object?> json,
+  ) => CanonicalGroupsPeerRegisterParams(
+    profile: switch (json['profile']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    roomId: (_required(
+      json,
+      'room_id',
+      'CanonicalGroupsPeerRegisterParams',
+    ) as String),
+    memberId: (_required(
+      json,
+      'member_id',
+      'CanonicalGroupsPeerRegisterParams',
+    ) as String),
+    targetUrl: (_required(
+      json,
+      'target_url',
+      'CanonicalGroupsPeerRegisterParams',
+    ) as String),
+    targetProfile: (_required(
+      json,
+      'target_profile',
+      'CanonicalGroupsPeerRegisterParams',
+    ) as String),
+    grant: (_required(
+      json,
+      'grant',
+      'CanonicalGroupsPeerRegisterParams',
+    ) as String),
+    catalog: (_required(
+      json,
+      'catalog',
+      'CanonicalGroupsPeerRegisterParams',
+    ) as Map<String, Object?>),
+  );
+
+  final String? profile;
+
+  final String roomId;
+
+  final String memberId;
+
+  final String targetUrl;
+
+  final String targetProfile;
+
+  final String grant;
+
+  final Map<String, Object?> catalog;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'room_id': roomId,
+    'member_id': memberId,
+    'target_url': targetUrl,
+    'target_profile': targetProfile,
+    'grant': grant,
+    'catalog': catalog,
+  };
+}
+
+final class CanonicalGroupsPeerRevokeParams implements JsonObject {
+  const CanonicalGroupsPeerRevokeParams({this.profile, required this.grant});
+
+  factory CanonicalGroupsPeerRevokeParams.fromJson(Map<String, Object?> json) =>
+      CanonicalGroupsPeerRevokeParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        grant: (_required(
+          json,
+          'grant',
+          'CanonicalGroupsPeerRevokeParams',
+        ) as String),
+      );
+
+  final String? profile;
+
+  final String grant;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'grant': grant,
+  };
+}
+
+final class CanonicalListParams implements JsonObject {
+  const CanonicalListParams({
+    this.profile,
+    this.scope,
+    this.limit = 200,
+    this.title,
+    this.includeHidden = false,
+    this.workspace,
+    this.picker = false,
+    this.query,
+    this.cursor,
+  });
+
+  factory CanonicalListParams.fromJson(Map<String, Object?> json) =>
+      CanonicalListParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        scope: switch (json['scope']) {
+          null => null,
+          final Object v => CanonicalListParamsScope.fromWire(v as String),
+        },
+        limit: switch (json['limit']) {
+          null => 200,
+          final Object v => (v as num).toInt(),
+        },
+        title: switch (json['title']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        includeHidden: switch (json['include_hidden']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        workspace: switch (json['workspace']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        picker: switch (json['picker']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        query: switch (json['query']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        cursor: switch (json['cursor']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? profile;
+
+  final CanonicalListParamsScope? scope;
+
+  final int limit;
+
+  final String? title;
+
+  final bool includeHidden;
+
+  final String? workspace;
+
+  final bool picker;
+
+  final String? query;
+
+  final String? cursor;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    if (scope != null) 'scope': scope!.wire,
+    'limit': limit,
+    if (title != null) 'title': title,
+    'include_hidden': includeHidden,
+    if (workspace != null) 'workspace': workspace,
+    'picker': picker,
+    if (query != null) 'query': query,
+    if (cursor != null) 'cursor': cursor,
+  };
+}
+
+final class CanonicalListResult implements JsonObject {
+  const CanonicalListResult({
+    required this.sessions,
+    required this.scope,
+    this.nextCursor,
+  });
+
+  factory CanonicalListResult.fromJson(Map<String, Object?> json) =>
+      CanonicalListResult(
+        sessions: [
+          for (final e in _required(
+            json,
+            'sessions',
+            'CanonicalListResult',
+          ) as List<Object?>)
+            CanonicalSessionListRow.fromJson(e as Map<String, Object?>),
+        ],
+        scope: CanonicalListResultScope.fromWire(
+          _required(json, 'scope', 'CanonicalListResult') as String,
+        ),
+        nextCursor: switch (json['next_cursor']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final List<CanonicalSessionListRow> sessions;
+
+  final CanonicalListResultScope scope;
+
+  final String? nextCursor;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'sessions': [for (final e in sessions) e.toJson()],
+    'scope': scope.wire,
+    if (nextCursor != null) 'next_cursor': nextCursor,
+  };
+}
+
+final class CanonicalModelOverride implements JsonObject {
+  const CanonicalModelOverride({
+    required this.model,
+    this.provider,
+    this.reasoning,
+  });
+
+  factory CanonicalModelOverride.fromJson(Map<String, Object?> json) =>
+      CanonicalModelOverride(
+        model: (_required(json, 'model', 'CanonicalModelOverride') as String),
+        provider: switch (json['provider']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        reasoning: switch (json['reasoning']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String model;
+
+  final String? provider;
+
+  final String? reasoning;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'model': model,
+    if (provider != null) 'provider': provider,
+    if (reasoning != null) 'reasoning': reasoning,
+  };
+}
+
+final class CanonicalPendingAdmission implements JsonObject {
+  const CanonicalPendingAdmission({
+    required this.admissionId,
+    required this.ref,
+    required this.sequence,
+    required this.status,
+    required this.outcome,
+    required this.authorityEpoch,
+    required this.executionGeneration,
+    required this.inputId,
+    required this.text,
+    this.controls,
+    this.steering,
+    this.client,
+    this.automation,
+    this.displayKind,
+  });
+
+  factory CanonicalPendingAdmission.fromJson(
+    Map<String, Object?> json,
+  ) => CanonicalPendingAdmission(
+    admissionId: (_required(
+      json,
+      'admission_id',
+      'CanonicalPendingAdmission',
+    ) as String),
+    ref: CanonicalSessionRef.fromJson(
+      _required(json, 'ref', 'CanonicalPendingAdmission')
+          as Map<String, Object?>,
+    ),
+    sequence: (_required(json, 'sequence', 'CanonicalPendingAdmission') as num)
+        .toInt(),
+    status: CanonicalPendingAdmissionStatus.fromWire(
+      _required(json, 'status', 'CanonicalPendingAdmission') as String,
+    ),
+    outcome: switch (json['outcome']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    authorityEpoch: (_required(
+      json,
+      'authority_epoch',
+      'CanonicalPendingAdmission',
+    ) as num).toInt(),
+    executionGeneration: switch (json['execution_generation']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    inputId:
+        (_required(json, 'input_id', 'CanonicalPendingAdmission') as String),
+    text: (_required(json, 'text', 'CanonicalPendingAdmission') as String),
+    controls: switch (json['controls']) {
+      null => null,
+      final Object v => [
+        for (final e in v as List<Object?>)
+          CanonicalPendingAdmissionControls.fromWire(e as String),
+      ],
+    },
+    steering: switch (json['steering']) {
+      null => null,
+      final Object v => (v as bool),
+    },
+    client: switch (json['client']) {
+      null => null,
+      final Object v => CanonicalClientLabel.fromJson(
+        v as Map<String, Object?>,
+      ),
+    },
+    automation: switch (json['automation']) {
+      null => null,
+      final Object v => (v as bool),
+    },
+    displayKind: switch (json['display_kind']) {
+      null => null,
+      final Object v => (v as String),
+    },
+  );
+
+  final String admissionId;
+
+  final CanonicalSessionRef ref;
+
+  final int sequence;
+
+  final CanonicalPendingAdmissionStatus status;
+
+  final String? outcome;
+
+  final int authorityEpoch;
+
+  final int? executionGeneration;
+
+  final String inputId;
+
+  final String text;
+
+  final List<CanonicalPendingAdmissionControls>? controls;
+
+  final bool? steering;
+
+  final CanonicalClientLabel? client;
+
+  final bool? automation;
+
+  final String? displayKind;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'admission_id': admissionId,
+    'ref': ref.toJson(),
+    'sequence': sequence,
+    'status': status.wire,
+    'outcome': outcome,
+    'authority_epoch': authorityEpoch,
+    'execution_generation': executionGeneration,
+    'input_id': inputId,
+    'text': text,
+    if (controls != null) 'controls': [for (final e in controls!) e.wire],
+    if (steering != null) 'steering': steering,
+    if (client != null) 'client': client!.toJson(),
+    if (automation != null) 'automation': automation,
+    if (displayKind != null) 'display_kind': displayKind,
+  };
+}
+
+final class CanonicalPendingPrompt implements JsonObject {
+  const CanonicalPendingPrompt({
+    required this.kind,
+    required this.promptId,
+    required this.executionGeneration,
+    required this.choices,
+    this.command,
+    this.description,
+    this.edit,
+    this.question,
+    this.multiSelect,
+    this.timeoutS,
+  });
+
+  factory CanonicalPendingPrompt.fromJson(Map<String, Object?> json) =>
+      CanonicalPendingPrompt(
+        kind: CanonicalPendingPromptKind.fromWire(
+          _required(json, 'kind', 'CanonicalPendingPrompt') as String,
+        ),
+        promptId:
+            (_required(json, 'prompt_id', 'CanonicalPendingPrompt') as String),
+        executionGeneration: (_required(
+          json,
+          'execution_generation',
+          'CanonicalPendingPrompt',
+        ) as num).toInt(),
+        choices: (_required(
+          json,
+          'choices',
+          'CanonicalPendingPrompt',
+        ) as List<Object?>).cast<String>(),
+        command: switch (json['command']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        description: switch (json['description']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        edit: switch (json['edit']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+        question: switch (json['question']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        multiSelect: switch (json['multi_select']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        timeoutS: switch (json['timeout_s']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+      );
+
+  final CanonicalPendingPromptKind kind;
+
+  final String promptId;
+
+  final int executionGeneration;
+
+  final List<String> choices;
+
+  final String? command;
+
+  final String? description;
+
+  final Map<String, Object?>? edit;
+
+  final String? question;
+
+  final bool? multiSelect;
+
+  final int? timeoutS;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'kind': kind.wire,
+    'prompt_id': promptId,
+    'execution_generation': executionGeneration,
+    'choices': choices,
+    if (command != null) 'command': command,
+    if (description != null) 'description': description,
+    if (edit != null) 'edit': edit,
+    if (question != null) 'question': question,
+    if (multiSelect != null) 'multi_select': multiSelect,
+    if (timeoutS != null) 'timeout_s': timeoutS,
+  };
+}
+
+final class CanonicalProfileRow implements JsonObject {
+  const CanonicalProfileRow({
+    required this.name,
+    required this.path,
+    this.isDefault = false,
+    this.model,
+    this.provider,
+    this.description = '',
+    this.displayName = '',
+    this.skillCount = 0,
+    this.previousNames,
+    this.lastSession,
+    this.workerSession,
+    this.canonicalSession,
+    this.uiMetaRevisions,
+    this.uiMeta,
+    this.hasAvatar = false,
+  });
+
+  factory CanonicalProfileRow.fromJson(Map<String, Object?> json) =>
+      CanonicalProfileRow(
+        name: (_required(json, 'name', 'CanonicalProfileRow') as String),
+        path: (_required(json, 'path', 'CanonicalProfileRow') as String),
+        isDefault: switch (json['is_default']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        model: switch (json['model']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        provider: switch (json['provider']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        description: switch (json['description']) {
+          null => '',
+          final Object v => (v as String),
+        },
+        displayName: switch (json['display_name']) {
+          null => '',
+          final Object v => (v as String),
+        },
+        skillCount: switch (json['skill_count']) {
+          null => 0,
+          final Object v => (v as num).toInt(),
+        },
+        previousNames: switch (json['previous_names']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        lastSession: switch (json['last_session']) {
+          null => null,
+          final Object v => ProfileCanonicalSession.fromJson(
+            v as Map<String, Object?>,
+          ),
+        },
+        workerSession: switch (json['worker_session']) {
+          null => null,
+          final Object v => ProfileWorkerSession.fromJson(
+            v as Map<String, Object?>,
+          ),
+        },
+        canonicalSession: switch (json['canonical_session']) {
+          null => null,
+          final Object v => ProfileCanonicalSession.fromJson(
+            v as Map<String, Object?>,
+          ),
+        },
+        uiMetaRevisions: switch (json['ui_meta_revisions']) {
+          null => null,
+          final Object v => {
+            for (final e in (v as Map<String, Object?>).entries)
+              e.key: (e.value as num).toInt(),
+          },
+        },
+        uiMeta: switch (json['ui_meta']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+        hasAvatar: switch (json['has_avatar']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+      );
+
+  final String name;
+
+  final String path;
+
+  final bool isDefault;
+
+  final String? model;
+
+  final String? provider;
+
+  final String description;
+
+  final String displayName;
+
+  final int skillCount;
+
+  final List<String>? previousNames;
+
+  final ProfileCanonicalSession? lastSession;
+
+  final ProfileWorkerSession? workerSession;
+
+  final ProfileCanonicalSession? canonicalSession;
+
+  final Map<String, int>? uiMetaRevisions;
+
+  final Map<String, Object?>? uiMeta;
+
+  final bool hasAvatar;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'path': path,
+    'is_default': isDefault,
+    if (model != null) 'model': model,
+    if (provider != null) 'provider': provider,
+    'description': description,
+    'display_name': displayName,
+    'skill_count': skillCount,
+    if (previousNames != null) 'previous_names': previousNames,
+    if (lastSession != null) 'last_session': lastSession!.toJson(),
+    if (workerSession != null) 'worker_session': workerSession!.toJson(),
+    if (canonicalSession != null)
+      'canonical_session': canonicalSession!.toJson(),
+    if (uiMetaRevisions != null)
+      'ui_meta_revisions': {
+        for (final e in uiMetaRevisions!.entries) e.key: e.value,
+      },
+    if (uiMeta != null) 'ui_meta': uiMeta,
+    'has_avatar': hasAvatar,
+  };
+}
+
+final class CanonicalProfilesParams implements JsonObject {
+  const CanonicalProfilesParams({this.profile, this.includeSessions = true});
+
+  factory CanonicalProfilesParams.fromJson(Map<String, Object?> json) =>
+      CanonicalProfilesParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        includeSessions: switch (json['include_sessions']) {
+          null => true,
+          final Object v => (v as bool),
+        },
+      );
+
+  final String? profile;
+
+  final bool includeSessions;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'include_sessions': includeSessions,
+  };
+}
+
+final class CanonicalProfilesResult implements JsonObject {
+  const CanonicalProfilesResult({
+    required this.profiles,
+    this.botModeProtocol = true,
+    this.installId = '',
+  });
+
+  factory CanonicalProfilesResult.fromJson(Map<String, Object?> json) =>
+      CanonicalProfilesResult(
+        profiles: [
+          for (final e in _required(
+            json,
+            'profiles',
+            'CanonicalProfilesResult',
+          ) as List<Object?>)
+            CanonicalProfileRow.fromJson(e as Map<String, Object?>),
+        ],
+        botModeProtocol: switch (json['bot_mode_protocol']) {
+          null => true,
+          final Object v => (v as bool),
+        },
+        installId: switch (json['install_id']) {
+          null => '',
+          final Object v => (v as String),
+        },
+      );
+
+  final List<CanonicalProfileRow> profiles;
+
+  final bool botModeProtocol;
+
+  final String installId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'profiles': [for (final e in profiles) e.toJson()],
+    'bot_mode_protocol': botModeProtocol,
+    'install_id': installId,
+  };
+}
+
+/// The edited prompt: admitted as a NEW admission (``submission_id``) at the FIFO tail.
+final class CanonicalReplaceQueuedParams implements JsonObject {
+  const CanonicalReplaceQueuedParams({
+    this.profile,
+    required this.sessionId,
+    required this.admissionId,
+    required this.submissionId,
+    required this.text,
+    this.attachments,
+    this.displayKind,
+    this.titlePreview,
+  });
+
+  factory CanonicalReplaceQueuedParams.fromJson(Map<String, Object?> json) =>
+      CanonicalReplaceQueuedParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        sessionId: (_required(
+          json,
+          'session_id',
+          'CanonicalReplaceQueuedParams',
+        ) as String),
+        admissionId: (_required(
+          json,
+          'admission_id',
+          'CanonicalReplaceQueuedParams',
+        ) as String),
+        submissionId: (_required(
+          json,
+          'submission_id',
+          'CanonicalReplaceQueuedParams',
+        ) as String),
+        text:
+            (_required(json, 'text', 'CanonicalReplaceQueuedParams') as String),
+        attachments: switch (json['attachments']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              CanonicalAttachment.fromJson(e as Map<String, Object?>),
+          ],
+        },
+        displayKind: switch (json['display_kind']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        titlePreview: switch (json['title_preview']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? profile;
+
+  final String sessionId;
+
+  final String admissionId;
+
+  final String submissionId;
+
+  final String text;
+
+  final List<CanonicalAttachment>? attachments;
+
+  final String? displayKind;
+
+  final String? titlePreview;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'session_id': sessionId,
+    'admission_id': admissionId,
+    'submission_id': submissionId,
+    'text': text,
+    if (attachments != null)
+      'attachments': [for (final e in attachments!) e.toJson()],
+    if (displayKind != null) 'display_kind': displayKind,
+    if (titlePreview != null) 'title_preview': titlePreview,
+  };
+}
+
+final class CanonicalReplayEvent implements JsonObject {
+  const CanonicalReplayEvent({
+    required this.type$,
+    required this.sessionId,
+    required this.payload,
+    required this.replayEpoch,
+    required this.seq,
+    this.authorityEpoch,
+    this.executionGeneration,
+    this.admissionId,
+  });
+
+  factory CanonicalReplayEvent.fromJson(Map<String, Object?> json) =>
+      CanonicalReplayEvent(
+        type$: (_required(json, 'type', 'CanonicalReplayEvent') as String),
+        sessionId:
+            (_required(json, 'session_id', 'CanonicalReplayEvent') as String),
+        payload: (_required(
+          json,
+          'payload',
+          'CanonicalReplayEvent',
+        ) as Map<String, Object?>),
+        replayEpoch:
+            (_required(json, 'replay_epoch', 'CanonicalReplayEvent') as String),
+        seq: (_required(json, 'seq', 'CanonicalReplayEvent') as num).toInt(),
+        authorityEpoch: switch (json['authority_epoch']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        executionGeneration: switch (json['execution_generation']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        admissionId: switch (json['admission_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String type$;
+
+  final String sessionId;
+
+  final Map<String, Object?> payload;
+
+  final String replayEpoch;
+
+  final int seq;
+
+  final int? authorityEpoch;
+
+  final int? executionGeneration;
+
+  final String? admissionId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'type': type$,
+    'session_id': sessionId,
+    'payload': payload,
+    'replay_epoch': replayEpoch,
+    'seq': seq,
+    if (authorityEpoch != null) 'authority_epoch': authorityEpoch,
+    if (executionGeneration != null)
+      'execution_generation': executionGeneration,
+    if (admissionId != null) 'admission_id': admissionId,
+  };
+}
+
+final class CanonicalResumeParams implements JsonObject {
+  const CanonicalResumeParams({
+    this.profile,
+    this.sessionId = '',
+    this.title,
+    this.latest,
+    this.workspace,
+    this.source,
+    this.editor,
+    this.apiKey,
+    this.deferHistory = false,
+    this.omitMessages = false,
+    this.cols,
+    this.displayProjection = false,
+  });
+
+  factory CanonicalResumeParams.fromJson(Map<String, Object?> json) =>
+      CanonicalResumeParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        sessionId: switch (json['session_id']) {
+          null => '',
+          final Object v => (v as String),
+        },
+        title: switch (json['title']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        latest: switch (json['latest']) {
+          null => null,
+          final Object v => CanonicalResumeParamsLatest.fromWire(v as String),
+        },
+        workspace: switch (json['workspace']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        source: switch (json['source']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        editor: switch (json['editor']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+        apiKey: switch (json['api_key']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        deferHistory: switch (json['defer_history']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        omitMessages: switch (json['omit_messages']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        cols: switch (json['cols']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        displayProjection: switch (json['display_projection']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+      );
+
+  final String? profile;
+
+  final String sessionId;
+
+  final String? title;
+
+  final CanonicalResumeParamsLatest? latest;
+
+  final String? workspace;
+
+  final String? source;
+
+  final Map<String, Object?>? editor;
+
+  final String? apiKey;
+
+  final bool deferHistory;
+
+  final bool omitMessages;
+
+  final int? cols;
+
+  final bool displayProjection;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'session_id': sessionId,
+    if (title != null) 'title': title,
+    if (latest != null) 'latest': latest!.wire,
+    if (workspace != null) 'workspace': workspace,
+    if (source != null) 'source': source,
+    if (editor != null) 'editor': editor,
+    if (apiKey != null) 'api_key': apiKey,
+    'defer_history': deferHistory,
+    'omit_messages': omitMessages,
+    if (cols != null) 'cols': cols,
+    'display_projection': displayProjection,
+  };
+}
+
+final class CanonicalRoomApproveParams implements JsonObject {
+  const CanonicalRoomApproveParams({
+    this.profile,
+    required this.roomId,
+    required this.memberId,
+    required this.taskId,
+    required this.executionGeneration,
+    required this.choice,
+    required this.requestId,
+  });
+
+  factory CanonicalRoomApproveParams.fromJson(
+    Map<String, Object?> json,
+  ) => CanonicalRoomApproveParams(
+    profile: switch (json['profile']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    roomId:
+        (_required(json, 'room_id', 'CanonicalRoomApproveParams') as String),
+    memberId:
+        (_required(json, 'member_id', 'CanonicalRoomApproveParams') as String),
+    taskId:
+        (_required(json, 'task_id', 'CanonicalRoomApproveParams') as String),
+    executionGeneration: (_required(
+      json,
+      'execution_generation',
+      'CanonicalRoomApproveParams',
+    ) as num).toInt(),
+    choice: CanonicalRoomApproveParamsChoice.fromWire(
+      _required(json, 'choice', 'CanonicalRoomApproveParams') as String,
+    ),
+    requestId:
+        (_required(json, 'request_id', 'CanonicalRoomApproveParams') as String),
+  );
+
+  final String? profile;
+
+  final String roomId;
+
+  final String memberId;
+
+  final String taskId;
+
+  final int executionGeneration;
+
+  final CanonicalRoomApproveParamsChoice choice;
+
+  final String requestId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'room_id': roomId,
+    'member_id': memberId,
+    'task_id': taskId,
+    'execution_generation': executionGeneration,
+    'choice': choice.wire,
+    'request_id': requestId,
+  };
+}
+
+final class CanonicalRoomAttemptParams implements JsonObject {
+  const CanonicalRoomAttemptParams({
+    this.profile,
+    required this.roomId,
+    required this.memberId,
+    required this.taskId,
+    required this.executionGeneration,
+  });
+
+  factory CanonicalRoomAttemptParams.fromJson(
+    Map<String, Object?> json,
+  ) => CanonicalRoomAttemptParams(
+    profile: switch (json['profile']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    roomId:
+        (_required(json, 'room_id', 'CanonicalRoomAttemptParams') as String),
+    memberId:
+        (_required(json, 'member_id', 'CanonicalRoomAttemptParams') as String),
+    taskId:
+        (_required(json, 'task_id', 'CanonicalRoomAttemptParams') as String),
+    executionGeneration: (_required(
+      json,
+      'execution_generation',
+      'CanonicalRoomAttemptParams',
+    ) as num).toInt(),
+  );
+
+  final String? profile;
+
+  final String roomId;
+
+  final String memberId;
+
+  final String taskId;
+
+  final int executionGeneration;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'room_id': roomId,
+    'member_id': memberId,
+    'task_id': taskId,
+    'execution_generation': executionGeneration,
+  };
+}
+
+final class CanonicalRoomCreateParams implements JsonObject {
+  const CanonicalRoomCreateParams({
+    this.profile,
+    required this.roomId,
+    required this.name,
+    required this.members,
+  });
+
+  factory CanonicalRoomCreateParams.fromJson(Map<String, Object?> json) =>
+      CanonicalRoomCreateParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        roomId:
+            (_required(json, 'room_id', 'CanonicalRoomCreateParams') as String),
+        name: (_required(json, 'name', 'CanonicalRoomCreateParams') as String),
+        members: [
+          for (final e in _required(
+            json,
+            'members',
+            'CanonicalRoomCreateParams',
+          ) as List<Object?>)
+            RoomMemberInput.fromJson(e as Map<String, Object?>),
+        ],
+      );
+
+  final String? profile;
+
+  final String roomId;
+
+  final String name;
+
+  final List<RoomMemberInput> members;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'room_id': roomId,
+    'name': name,
+    'members': [for (final e in members) e.toJson()],
+  };
+}
+
+final class CanonicalSessionHandle implements JsonObject {
+  const CanonicalSessionHandle({
+    required this.ref,
+    required this.instanceId,
+    required this.authorityEpoch,
+    required this.revision,
+    required this.executionGeneration,
+    required this.executionState,
+  });
+
+  factory CanonicalSessionHandle.fromJson(
+    Map<String, Object?> json,
+  ) => CanonicalSessionHandle(
+    ref: CanonicalSessionRef.fromJson(
+      _required(json, 'ref', 'CanonicalSessionHandle') as Map<String, Object?>,
+    ),
+    instanceId:
+        (_required(json, 'instance_id', 'CanonicalSessionHandle') as String),
+    authorityEpoch: (_required(
+      json,
+      'authority_epoch',
+      'CanonicalSessionHandle',
+    ) as num).toInt(),
+    revision: (_required(json, 'revision', 'CanonicalSessionHandle') as num)
+        .toInt(),
+    executionGeneration: (_required(
+      json,
+      'execution_generation',
+      'CanonicalSessionHandle',
+    ) as num).toInt(),
+    executionState: CanonicalSessionHandleExecutionState.fromWire(
+      _required(json, 'execution_state', 'CanonicalSessionHandle') as String,
+    ),
+  );
+
+  final CanonicalSessionRef ref;
+
+  final String instanceId;
+
+  final int authorityEpoch;
+
+  final int revision;
+
+  final int executionGeneration;
+
+  final CanonicalSessionHandleExecutionState executionState;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'ref': ref.toJson(),
+    'instance_id': instanceId,
+    'authority_epoch': authorityEpoch,
+    'revision': revision,
+    'execution_generation': executionGeneration,
+    'execution_state': executionState.wire,
+  };
+}
+
+/// ``gateway/session_local_inventory.py::snapshot_info``: ``local_session_info`` + the inventory.
+final class CanonicalSessionInfo implements JsonObject {
+  const CanonicalSessionInfo({
+    this.provider,
+    this.tools,
+    this.skills,
+    this.mcpServers,
+    this.version,
+    this.releaseDate,
+    this.updateBehind,
+    this.updateCommand,
+    this.branch,
+    this.project,
+    this.systemPrompt,
+    this.contextLength,
+    this.enabledToolsets,
+    this.toolAvailability,
+    this.toolAvailabilityWarnings,
+    this.unknownToolsets,
+    this.usage,
+    required this.source,
+    this.model,
+    required this.lazy,
+    required this.profileId,
+    required this.desktopProtocol,
+    required this.profileName,
+    this.cwd,
+    this.editApprovalPolicy,
+    this.launchRequest,
+    this.client,
+    this.reasoningEffort,
+    this.reasoningEffortWire,
+    this.serviceTier,
+    this.fast,
+    this.title,
+    this.archived,
+    this.startedAt,
+    this.lastActiveAt,
+    this.yolo,
+    this.apiMode,
+    this.toolCount,
+    this.credentialHint,
+    this.configWarning,
+  });
+
+  factory CanonicalSessionInfo.fromJson(Map<String, Object?> json) =>
+      CanonicalSessionInfo(
+        provider: switch (json['provider']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        tools: switch (json['tools']) {
+          null => null,
+          final Object v => {
+            for (final e in (v as Map<String, Object?>).entries)
+              e.key: (e.value as List<Object?>).cast<String>(),
+          },
+        },
+        skills: switch (json['skills']) {
+          null => null,
+          final Object v => {
+            for (final e in (v as Map<String, Object?>).entries)
+              e.key: (e.value as List<Object?>).cast<String>(),
+          },
+        },
+        mcpServers: switch (json['mcp_servers']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              McpServerStatus.fromJson(e as Map<String, Object?>),
+          ],
+        },
+        version: switch (json['version']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        releaseDate: switch (json['release_date']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        updateBehind: switch (json['update_behind']) {
+          null => null,
+          final Object v => v,
+        },
+        updateCommand: switch (json['update_command']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        branch: switch (json['branch']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        project: switch (json['project']) {
+          null => null,
+          final Object v => ProjectRef.fromJson(v as Map<String, Object?>),
+        },
+        systemPrompt: switch (json['system_prompt']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        contextLength: switch (json['context_length']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        enabledToolsets: switch (json['enabled_toolsets']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        toolAvailability: switch (json['tool_availability']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+        toolAvailabilityWarnings: switch (json['tool_availability_warnings']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        unknownToolsets: switch (json['unknown_toolsets']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        usage: switch (json['usage']) {
+          null => null,
+          final Object v => Usage.fromJson(v as Map<String, Object?>),
+        },
+        source: (_required(json, 'source', 'CanonicalSessionInfo') as String),
+        model: switch (json['model']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        lazy: (_required(json, 'lazy', 'CanonicalSessionInfo') as bool),
+        profileId:
+            (_required(json, 'profile_id', 'CanonicalSessionInfo') as String),
+        desktopProtocol: (_required(
+          json,
+          'desktop_protocol',
+          'CanonicalSessionInfo',
+        ) as String),
+        profileName:
+            (_required(json, 'profile_name', 'CanonicalSessionInfo') as String),
+        cwd: switch (json['cwd']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        editApprovalPolicy: switch (json['edit_approval_policy']) {
+          null => null,
+          final Object v => CanonicalSessionInfoEditApprovalPolicy.fromWire(
+            v as String,
+          ),
+        },
+        launchRequest: switch (json['launch_request']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+        client: switch (json['client']) {
+          null => null,
+          final Object v => CanonicalClientLabel.fromJson(
+            v as Map<String, Object?>,
+          ),
+        },
+        reasoningEffort: switch (json['reasoning_effort']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        reasoningEffortWire: switch (json['reasoning_effort_wire']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        serviceTier: switch (json['service_tier']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        fast: switch (json['fast']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        title: switch (json['title']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        archived: switch (json['archived']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        startedAt: switch (json['started_at']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        lastActiveAt: switch (json['last_active_at']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        yolo: switch (json['yolo']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        apiMode: switch (json['api_mode']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        toolCount: switch (json['tool_count']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        credentialHint: switch (json['credential_hint']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        configWarning: switch (json['config_warning']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? provider;
+
+  final Map<String, List<String>>? tools;
+
+  final Map<String, List<String>>? skills;
+
+  final List<McpServerStatus>? mcpServers;
+
+  final String? version;
+
+  final String? releaseDate;
+
+  final Object? updateBehind;
+
+  final String? updateCommand;
+
+  final String? branch;
+
+  final ProjectRef? project;
+
+  final String? systemPrompt;
+
+  final int? contextLength;
+
+  final List<String>? enabledToolsets;
+
+  final Map<String, Object?>? toolAvailability;
+
+  final List<String>? toolAvailabilityWarnings;
+
+  final List<String>? unknownToolsets;
+
+  final Usage? usage;
+
+  final String source;
+
+  final String? model;
+
+  final bool lazy;
+
+  final String profileId;
+
+  final String desktopProtocol;
+
+  final String profileName;
+
+  final String? cwd;
+
+  final CanonicalSessionInfoEditApprovalPolicy? editApprovalPolicy;
+
+  final Map<String, Object?>? launchRequest;
+
+  final CanonicalClientLabel? client;
+
+  final String? reasoningEffort;
+
+  final String? reasoningEffortWire;
+
+  final String? serviceTier;
+
+  final bool? fast;
+
+  final String? title;
+
+  final bool? archived;
+
+  final double? startedAt;
+
+  final double? lastActiveAt;
+
+  final bool? yolo;
+
+  final String? apiMode;
+
+  final int? toolCount;
+
+  final String? credentialHint;
+
+  final String? configWarning;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (provider != null) 'provider': provider,
+    if (tools != null)
+      'tools': {for (final e in tools!.entries) e.key: e.value},
+    if (skills != null)
+      'skills': {for (final e in skills!.entries) e.key: e.value},
+    if (mcpServers != null)
+      'mcp_servers': [for (final e in mcpServers!) e.toJson()],
+    if (version != null) 'version': version,
+    if (releaseDate != null) 'release_date': releaseDate,
+    if (updateBehind != null) 'update_behind': updateBehind,
+    if (updateCommand != null) 'update_command': updateCommand,
+    if (branch != null) 'branch': branch,
+    if (project != null) 'project': project!.toJson(),
+    if (systemPrompt != null) 'system_prompt': systemPrompt,
+    if (contextLength != null) 'context_length': contextLength,
+    if (enabledToolsets != null) 'enabled_toolsets': enabledToolsets,
+    if (toolAvailability != null) 'tool_availability': toolAvailability,
+    if (toolAvailabilityWarnings != null)
+      'tool_availability_warnings': toolAvailabilityWarnings,
+    if (unknownToolsets != null) 'unknown_toolsets': unknownToolsets,
+    if (usage != null) 'usage': usage!.toJson(),
+    'source': source,
+    if (model != null) 'model': model,
+    'lazy': lazy,
+    'profile_id': profileId,
+    'desktop_protocol': desktopProtocol,
+    'profile_name': profileName,
+    if (cwd != null) 'cwd': cwd,
+    if (editApprovalPolicy != null)
+      'edit_approval_policy': editApprovalPolicy!.wire,
+    if (launchRequest != null) 'launch_request': launchRequest,
+    if (client != null) 'client': client!.toJson(),
+    if (reasoningEffort != null) 'reasoning_effort': reasoningEffort,
+    if (reasoningEffortWire != null)
+      'reasoning_effort_wire': reasoningEffortWire,
+    if (serviceTier != null) 'service_tier': serviceTier,
+    if (fast != null) 'fast': fast,
+    if (title != null) 'title': title,
+    if (archived != null) 'archived': archived,
+    if (startedAt != null) 'started_at': startedAt,
+    if (lastActiveAt != null) 'last_active_at': lastActiveAt,
+    if (yolo != null) 'yolo': yolo,
+    if (apiMode != null) 'api_mode': apiMode,
+    if (toolCount != null) 'tool_count': toolCount,
+    if (credentialHint != null) 'credential_hint': credentialHint,
+    if (configWarning != null) 'config_warning': configWarning,
+  };
+}
+
+final class CanonicalSessionInfoParams implements JsonObject {
+  const CanonicalSessionInfoParams({required this.sessionId});
+
+  factory CanonicalSessionInfoParams.fromJson(Map<String, Object?> json) =>
+      CanonicalSessionInfoParams(
+        sessionId: (_required(
+          json,
+          'session_id',
+          'CanonicalSessionInfoParams',
+        ) as String),
+      );
+
+  final String sessionId;
+
+  @override
+  Map<String, Object?> toJson() => {'session_id': sessionId};
+}
+
+final class CanonicalSessionListRow implements JsonObject {
+  const CanonicalSessionListRow({
+    required this.sessionId,
+    required this.id,
+    required this.title,
+    required this.source,
+    required this.startedAt,
+    required this.messageCount,
+    required this.running,
+    this.model,
+    this.resolvedId,
+    this.rootTitle,
+    this.preview,
+    this.lastReply,
+    this.cwd,
+    this.gitBranch,
+    this.workspace,
+    this.lastActiveAt,
+    this.pinned,
+  });
+
+  factory CanonicalSessionListRow.fromJson(
+    Map<String, Object?> json,
+  ) => CanonicalSessionListRow(
+    sessionId:
+        (_required(json, 'session_id', 'CanonicalSessionListRow') as String),
+    id: (_required(json, 'id', 'CanonicalSessionListRow') as String),
+    title: (_required(json, 'title', 'CanonicalSessionListRow') as String),
+    source: switch (json['source']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    startedAt: switch (json['started_at']) {
+      null => null,
+      final Object v => (v as num).toDouble(),
+    },
+    messageCount: (_required(
+      json,
+      'message_count',
+      'CanonicalSessionListRow',
+    ) as num).toInt(),
+    running: (_required(json, 'running', 'CanonicalSessionListRow') as bool),
+    model: switch (json['model']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    resolvedId: switch (json['resolved_id']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    rootTitle: switch (json['root_title']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    preview: switch (json['preview']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    lastReply: switch (json['last_reply']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    cwd: switch (json['cwd']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    gitBranch: switch (json['git_branch']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    workspace: switch (json['workspace']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    lastActiveAt: switch (json['last_active_at']) {
+      null => null,
+      final Object v => (v as num).toDouble(),
+    },
+    pinned: switch (json['pinned']) {
+      null => null,
+      final Object v => (v as bool),
+    },
+  );
+
+  final String sessionId;
+
+  final String id;
+
+  final String title;
+
+  final String? source;
+
+  final double? startedAt;
+
+  final int messageCount;
+
+  final bool running;
+
+  final String? model;
+
+  final String? resolvedId;
+
+  final String? rootTitle;
+
+  final String? preview;
+
+  final String? lastReply;
+
+  final String? cwd;
+
+  final String? gitBranch;
+
+  final String? workspace;
+
+  final double? lastActiveAt;
+
+  final bool? pinned;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'id': id,
+    'title': title,
+    'source': source,
+    'started_at': startedAt,
+    'message_count': messageCount,
+    'running': running,
+    if (model != null) 'model': model,
+    if (resolvedId != null) 'resolved_id': resolvedId,
+    if (rootTitle != null) 'root_title': rootTitle,
+    if (preview != null) 'preview': preview,
+    if (lastReply != null) 'last_reply': lastReply,
+    if (cwd != null) 'cwd': cwd,
+    if (gitBranch != null) 'git_branch': gitBranch,
+    if (workspace != null) 'workspace': workspace,
+    if (lastActiveAt != null) 'last_active_at': lastActiveAt,
+    if (pinned != null) 'pinned': pinned,
+  };
+}
+
+final class CanonicalSessionRef implements JsonObject {
+  const CanonicalSessionRef({required this.profileId, required this.sessionId});
+
+  factory CanonicalSessionRef.fromJson(
+    Map<String, Object?> json,
+  ) => CanonicalSessionRef(
+    profileId: (_required(json, 'profile_id', 'CanonicalSessionRef') as String),
+    sessionId: (_required(json, 'session_id', 'CanonicalSessionRef') as String),
+  );
+
+  final String profileId;
+
+  final String sessionId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'profile_id': profileId,
+    'session_id': sessionId,
+  };
+}
+
+final class CanonicalShellExecParams implements JsonObject {
+  const CanonicalShellExecParams({
+    required this.sessionId,
+    required this.command,
+    this.profile,
+  });
+
+  factory CanonicalShellExecParams.fromJson(
+    Map<String, Object?> json,
+  ) => CanonicalShellExecParams(
+    sessionId:
+        (_required(json, 'session_id', 'CanonicalShellExecParams') as String),
+    command: (_required(json, 'command', 'CanonicalShellExecParams') as String),
+    profile: switch (json['profile']) {
+      null => null,
+      final Object v => (v as String),
+    },
+  );
+
+  final String sessionId;
+
+  final String command;
+
+  final String? profile;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'command': command,
+    if (profile != null) 'profile': profile,
+  };
+}
+
+final class CanonicalSnapshot implements JsonObject {
+  const CanonicalSnapshot({
+    required this.sessionId,
+    required this.storedSessionId,
+    required this.messages,
+    this.messagesOmitted,
+    this.displayMessages,
+    required this.messageCount,
+    required this.running,
+    required this.authorityEpoch,
+    required this.replayEpoch,
+    required this.lastSequence,
+    required this.subscriptionId,
+    required this.revision,
+    required this.executionGeneration,
+    required this.pending,
+    required this.prompts,
+    required this.info,
+    this.pendingConnection,
+    this.todoState,
+    this.openRequests,
+  });
+
+  factory CanonicalSnapshot.fromJson(
+    Map<String, Object?> json,
+  ) => CanonicalSnapshot(
+    sessionId: (_required(json, 'session_id', 'CanonicalSnapshot') as String),
+    storedSessionId:
+        (_required(json, 'stored_session_id', 'CanonicalSnapshot') as String),
+    messages: [
+      for (final e
+          in _required(json, 'messages', 'CanonicalSnapshot') as List<Object?>)
+        TranscriptMessage.fromJson(e as Map<String, Object?>),
+    ],
+    messagesOmitted: switch (json['messages_omitted']) {
+      null => null,
+      final Object v => (v as bool),
+    },
+    displayMessages: switch (json['display_messages']) {
+      null => null,
+      final Object v => [
+        for (final e in v as List<Object?>)
+          TranscriptMessage.fromJson(e as Map<String, Object?>),
+      ],
+    },
+    messageCount: (_required(json, 'message_count', 'CanonicalSnapshot') as num)
+        .toInt(),
+    running: (_required(json, 'running', 'CanonicalSnapshot') as bool),
+    authorityEpoch: (_required(
+      json,
+      'authority_epoch',
+      'CanonicalSnapshot',
+    ) as num).toInt(),
+    replayEpoch:
+        (_required(json, 'replay_epoch', 'CanonicalSnapshot') as String),
+    lastSequence: (_required(json, 'last_sequence', 'CanonicalSnapshot') as num)
+        .toInt(),
+    subscriptionId:
+        (_required(json, 'subscription_id', 'CanonicalSnapshot') as String),
+    revision: (_required(json, 'revision', 'CanonicalSnapshot') as num).toInt(),
+    executionGeneration: (_required(
+      json,
+      'execution_generation',
+      'CanonicalSnapshot',
+    ) as num).toInt(),
+    pending: [
+      for (final e
+          in _required(json, 'pending', 'CanonicalSnapshot') as List<Object?>)
+        CanonicalPendingAdmission.fromJson(e as Map<String, Object?>),
+    ],
+    prompts: [
+      for (final e
+          in _required(json, 'prompts', 'CanonicalSnapshot') as List<Object?>)
+        CanonicalPendingPrompt.fromJson(e as Map<String, Object?>),
+    ],
+    info: CanonicalSnapshotInfo.fromJson(
+      _required(json, 'info', 'CanonicalSnapshot') as Map<String, Object?>,
+    ),
+    pendingConnection: switch (json['pending_connection']) {
+      null => null,
+      final Object v => ConnectionRequestPayload.fromJson(
+        v as Map<String, Object?>,
+      ),
+    },
+    todoState: switch (json['todo_state']) {
+      null => null,
+      final Object v => TodoState.fromJson(v as Map<String, Object?>),
+    },
+    openRequests: switch (json['open_requests']) {
+      null => null,
+      final Object v => [
+        for (final e in v as List<Object?>)
+          OpenRequestEntry.fromJson(e as Map<String, Object?>),
+      ],
+    },
+  );
+
+  final String sessionId;
+
+  final String storedSessionId;
+
+  final List<TranscriptMessage> messages;
+
+  final bool? messagesOmitted;
+
+  final List<TranscriptMessage>? displayMessages;
+
+  final int messageCount;
+
+  final bool running;
+
+  final int authorityEpoch;
+
+  final String replayEpoch;
+
+  final int lastSequence;
+
+  final String subscriptionId;
+
+  final int revision;
+
+  final int executionGeneration;
+
+  final List<CanonicalPendingAdmission> pending;
+
+  final List<CanonicalPendingPrompt> prompts;
+
+  final CanonicalSnapshotInfo info;
+
+  final ConnectionRequestPayload? pendingConnection;
+
+  final TodoState? todoState;
+
+  final List<OpenRequestEntry>? openRequests;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'stored_session_id': storedSessionId,
+    'messages': [for (final e in messages) e.toJson()],
+    if (messagesOmitted != null) 'messages_omitted': messagesOmitted,
+    if (displayMessages != null)
+      'display_messages': [for (final e in displayMessages!) e.toJson()],
+    'message_count': messageCount,
+    'running': running,
+    'authority_epoch': authorityEpoch,
+    'replay_epoch': replayEpoch,
+    'last_sequence': lastSequence,
+    'subscription_id': subscriptionId,
+    'revision': revision,
+    'execution_generation': executionGeneration,
+    'pending': [for (final e in pending) e.toJson()],
+    'prompts': [for (final e in prompts) e.toJson()],
+    'info': info.toJson(),
+    if (pendingConnection != null)
+      'pending_connection': pendingConnection!.toJson(),
+    if (todoState != null) 'todo_state': todoState!.toJson(),
+    if (openRequests != null)
+      'open_requests': [for (final e in openRequests!) e.toJson()],
+  };
+}
+
+final class CanonicalSnapshotInfo implements JsonObject {
+  const CanonicalSnapshotInfo({
+    this.provider,
+    this.tools,
+    this.skills,
+    this.mcpServers,
+    this.version,
+    this.releaseDate,
+    this.updateBehind,
+    this.updateCommand,
+    this.branch,
+    this.project,
+    this.systemPrompt,
+    this.contextLength,
+    this.enabledToolsets,
+    this.toolAvailability,
+    this.toolAvailabilityWarnings,
+    this.unknownToolsets,
+    this.usage,
+    this.source,
+    this.model,
+    this.lazy,
+    this.profileId,
+    this.profileName,
+    this.cwd,
+    this.editApprovalPolicy,
+    this.launchRequest,
+    this.client,
+    this.reasoningEffort,
+    this.reasoningEffortWire,
+    this.serviceTier,
+    this.fast,
+    this.title,
+    this.archived,
+    this.startedAt,
+    this.lastActiveAt,
+    this.yolo,
+    this.apiMode,
+    this.toolCount,
+    this.credentialHint,
+    this.configWarning,
+  });
+
+  factory CanonicalSnapshotInfo.fromJson(Map<String, Object?> json) =>
+      CanonicalSnapshotInfo(
+        provider: switch (json['provider']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        tools: switch (json['tools']) {
+          null => null,
+          final Object v => {
+            for (final e in (v as Map<String, Object?>).entries)
+              e.key: (e.value as List<Object?>).cast<String>(),
+          },
+        },
+        skills: switch (json['skills']) {
+          null => null,
+          final Object v => {
+            for (final e in (v as Map<String, Object?>).entries)
+              e.key: (e.value as List<Object?>).cast<String>(),
+          },
+        },
+        mcpServers: switch (json['mcp_servers']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              McpServerStatus.fromJson(e as Map<String, Object?>),
+          ],
+        },
+        version: switch (json['version']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        releaseDate: switch (json['release_date']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        updateBehind: switch (json['update_behind']) {
+          null => null,
+          final Object v => v,
+        },
+        updateCommand: switch (json['update_command']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        branch: switch (json['branch']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        project: switch (json['project']) {
+          null => null,
+          final Object v => ProjectRef.fromJson(v as Map<String, Object?>),
+        },
+        systemPrompt: switch (json['system_prompt']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        contextLength: switch (json['context_length']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        enabledToolsets: switch (json['enabled_toolsets']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        toolAvailability: switch (json['tool_availability']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+        toolAvailabilityWarnings: switch (json['tool_availability_warnings']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        unknownToolsets: switch (json['unknown_toolsets']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        usage: switch (json['usage']) {
+          null => null,
+          final Object v => Usage.fromJson(v as Map<String, Object?>),
+        },
+        source: switch (json['source']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        model: switch (json['model']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        lazy: switch (json['lazy']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        profileId: switch (json['profile_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        profileName: switch (json['profile_name']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        cwd: switch (json['cwd']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        editApprovalPolicy: switch (json['edit_approval_policy']) {
+          null => null,
+          final Object v => CanonicalSnapshotInfoEditApprovalPolicy.fromWire(
+            v as String,
+          ),
+        },
+        launchRequest: switch (json['launch_request']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+        client: switch (json['client']) {
+          null => null,
+          final Object v => CanonicalClientLabel.fromJson(
+            v as Map<String, Object?>,
+          ),
+        },
+        reasoningEffort: switch (json['reasoning_effort']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        reasoningEffortWire: switch (json['reasoning_effort_wire']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        serviceTier: switch (json['service_tier']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        fast: switch (json['fast']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        title: switch (json['title']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        archived: switch (json['archived']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        startedAt: switch (json['started_at']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        lastActiveAt: switch (json['last_active_at']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        yolo: switch (json['yolo']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        apiMode: switch (json['api_mode']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        toolCount: switch (json['tool_count']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        credentialHint: switch (json['credential_hint']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        configWarning: switch (json['config_warning']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? provider;
+
+  final Map<String, List<String>>? tools;
+
+  final Map<String, List<String>>? skills;
+
+  final List<McpServerStatus>? mcpServers;
+
+  final String? version;
+
+  final String? releaseDate;
+
+  final Object? updateBehind;
+
+  final String? updateCommand;
+
+  final String? branch;
+
+  final ProjectRef? project;
+
+  final String? systemPrompt;
+
+  final int? contextLength;
+
+  final List<String>? enabledToolsets;
+
+  final Map<String, Object?>? toolAvailability;
+
+  final List<String>? toolAvailabilityWarnings;
+
+  final List<String>? unknownToolsets;
+
+  final Usage? usage;
+
+  String get desktopProtocol => 'hermes-gateway-v1';
+
+  final String? source;
+
+  final String? model;
+
+  final bool? lazy;
+
+  final String? profileId;
+
+  final String? profileName;
+
+  final String? cwd;
+
+  final CanonicalSnapshotInfoEditApprovalPolicy? editApprovalPolicy;
+
+  final Map<String, Object?>? launchRequest;
+
+  final CanonicalClientLabel? client;
+
+  final String? reasoningEffort;
+
+  final String? reasoningEffortWire;
+
+  final String? serviceTier;
+
+  final bool? fast;
+
+  final String? title;
+
+  final bool? archived;
+
+  final double? startedAt;
+
+  final double? lastActiveAt;
+
+  final bool? yolo;
+
+  final String? apiMode;
+
+  final int? toolCount;
+
+  final String? credentialHint;
+
+  final String? configWarning;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (provider != null) 'provider': provider,
+    if (tools != null)
+      'tools': {for (final e in tools!.entries) e.key: e.value},
+    if (skills != null)
+      'skills': {for (final e in skills!.entries) e.key: e.value},
+    if (mcpServers != null)
+      'mcp_servers': [for (final e in mcpServers!) e.toJson()],
+    if (version != null) 'version': version,
+    if (releaseDate != null) 'release_date': releaseDate,
+    if (updateBehind != null) 'update_behind': updateBehind,
+    if (updateCommand != null) 'update_command': updateCommand,
+    if (branch != null) 'branch': branch,
+    if (project != null) 'project': project!.toJson(),
+    if (systemPrompt != null) 'system_prompt': systemPrompt,
+    if (contextLength != null) 'context_length': contextLength,
+    if (enabledToolsets != null) 'enabled_toolsets': enabledToolsets,
+    if (toolAvailability != null) 'tool_availability': toolAvailability,
+    if (toolAvailabilityWarnings != null)
+      'tool_availability_warnings': toolAvailabilityWarnings,
+    if (unknownToolsets != null) 'unknown_toolsets': unknownToolsets,
+    if (usage != null) 'usage': usage!.toJson(),
+    'desktop_protocol': 'hermes-gateway-v1',
+    if (source != null) 'source': source,
+    if (model != null) 'model': model,
+    if (lazy != null) 'lazy': lazy,
+    if (profileId != null) 'profile_id': profileId,
+    if (profileName != null) 'profile_name': profileName,
+    if (cwd != null) 'cwd': cwd,
+    if (editApprovalPolicy != null)
+      'edit_approval_policy': editApprovalPolicy!.wire,
+    if (launchRequest != null) 'launch_request': launchRequest,
+    if (client != null) 'client': client!.toJson(),
+    if (reasoningEffort != null) 'reasoning_effort': reasoningEffort,
+    if (reasoningEffortWire != null)
+      'reasoning_effort_wire': reasoningEffortWire,
+    if (serviceTier != null) 'service_tier': serviceTier,
+    if (fast != null) 'fast': fast,
+    if (title != null) 'title': title,
+    if (archived != null) 'archived': archived,
+    if (startedAt != null) 'started_at': startedAt,
+    if (lastActiveAt != null) 'last_active_at': lastActiveAt,
+    if (yolo != null) 'yolo': yolo,
+    if (apiMode != null) 'api_mode': apiMode,
+    if (toolCount != null) 'tool_count': toolCount,
+    if (credentialHint != null) 'credential_hint': credentialHint,
+    if (configWarning != null) 'config_warning': configWarning,
+  };
+}
+
+final class CanonicalSteerQueuedParams implements JsonObject {
+  const CanonicalSteerQueuedParams({
+    this.profile,
+    required this.sessionId,
+    required this.admissionId,
+  });
+
+  factory CanonicalSteerQueuedParams.fromJson(Map<String, Object?> json) =>
+      CanonicalSteerQueuedParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        sessionId: (_required(
+          json,
+          'session_id',
+          'CanonicalSteerQueuedParams',
+        ) as String),
+        admissionId: (_required(
+          json,
+          'admission_id',
+          'CanonicalSteerQueuedParams',
+        ) as String),
+      );
+
+  final String? profile;
+
+  final String sessionId;
+
+  final String admissionId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'session_id': sessionId,
+    'admission_id': admissionId,
+  };
+}
+
+final class CanonicalSubmitParams implements JsonObject {
+  const CanonicalSubmitParams({
+    this.profile,
+    required this.sessionId,
+    required this.text,
+    this.submissionId,
+    this.inputId,
+    this.queued = false,
+    this.attachments,
+    this.finite = false,
+    this.unattended = false,
+    this.surface,
+    this.voiceContext,
+    this.interrupted = false,
+    this.voiceTurn = false,
+    this.displayKind,
+    this.titlePreview,
+    this.turnAuthor,
+    this.apiText,
+    this.modelOverride,
+    this.clarifyBatch = false,
+  });
+
+  factory CanonicalSubmitParams.fromJson(Map<String, Object?> json) =>
+      CanonicalSubmitParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        sessionId:
+            (_required(json, 'session_id', 'CanonicalSubmitParams') as String),
+        text: (_required(json, 'text', 'CanonicalSubmitParams') as String),
+        submissionId: switch (json['submission_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        inputId: switch (json['input_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        queued: switch (json['queued']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        attachments: switch (json['attachments']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              CanonicalAttachment.fromJson(e as Map<String, Object?>),
+          ],
+        },
+        finite: switch (json['finite']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        unattended: switch (json['unattended']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        surface: switch (json['surface']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        voiceContext: switch (json['voice_context']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        interrupted: switch (json['interrupted']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        voiceTurn: switch (json['voice_turn']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        displayKind: switch (json['display_kind']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        titlePreview: switch (json['title_preview']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        turnAuthor: switch (json['turn_author']) {
+          null => null,
+          final Object v => CanonicalTurnAuthor.fromJson(
+            v as Map<String, Object?>,
+          ),
+        },
+        apiText: switch (json['api_text']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        modelOverride: switch (json['model_override']) {
+          null => null,
+          final Object v => CanonicalModelOverride.fromJson(
+            v as Map<String, Object?>,
+          ),
+        },
+        clarifyBatch: switch (json['clarify_batch']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+      );
+
+  final String? profile;
+
+  final String sessionId;
+
+  final String text;
+
+  final String? submissionId;
+
+  final String? inputId;
+
+  final bool queued;
+
+  final List<CanonicalAttachment>? attachments;
+
+  final bool finite;
+
+  final bool unattended;
+
+  final String? surface;
+
+  final String? voiceContext;
+
+  final bool interrupted;
+
+  final bool voiceTurn;
+
+  final String? displayKind;
+
+  final String? titlePreview;
+
+  final CanonicalTurnAuthor? turnAuthor;
+
+  final String? apiText;
+
+  final CanonicalModelOverride? modelOverride;
+
+  final bool clarifyBatch;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'session_id': sessionId,
+    'text': text,
+    if (submissionId != null) 'submission_id': submissionId,
+    if (inputId != null) 'input_id': inputId,
+    'queued': queued,
+    if (attachments != null)
+      'attachments': [for (final e in attachments!) e.toJson()],
+    'finite': finite,
+    'unattended': unattended,
+    if (surface != null) 'surface': surface,
+    if (voiceContext != null) 'voice_context': voiceContext,
+    'interrupted': interrupted,
+    'voice_turn': voiceTurn,
+    if (displayKind != null) 'display_kind': displayKind,
+    if (titlePreview != null) 'title_preview': titlePreview,
+    if (turnAuthor != null) 'turn_author': turnAuthor!.toJson(),
+    if (apiText != null) 'api_text': apiText,
+    if (modelOverride != null) 'model_override': modelOverride!.toJson(),
+    'clarify_batch': clarifyBatch,
+  };
+}
+
+/// ``prompt.submit``: the admission receipt, or ``{voice_stopped: true}``.
+final class CanonicalSubmitResult implements JsonObject {
+  const CanonicalSubmitResult(this.value);
+
+  factory CanonicalSubmitResult.fromJson(Map<String, Object?> json) =>
+      CanonicalSubmitResult(json);
+
+  final Map<String, Object?> value;
+
+  @override
+  Map<String, Object?> toJson() => value;
+}
+
+final class CanonicalTurnAuthor implements JsonObject {
+  const CanonicalTurnAuthor({
+    this.id,
+    this.name,
+    this.isBot = false,
+    this.origin,
+  });
+
+  factory CanonicalTurnAuthor.fromJson(Map<String, Object?> json) =>
+      CanonicalTurnAuthor(
+        id: switch (json['id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        name: switch (json['name']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        isBot: switch (json['is_bot']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        origin: switch (json['origin']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? id;
+
+  final String? name;
+
+  final bool isBot;
+
+  final String? origin;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (id != null) 'id': id,
+    if (name != null) 'name': name,
+    'is_bot': isBot,
+    if (origin != null) 'origin': origin,
+  };
+}
+
+/// A bare stop phrase typed while the session's voice chat is on: the chat ended, nothing was
+/// admitted (TUI-26).
+final class CanonicalVoiceStopped implements JsonObject {
+  const CanonicalVoiceStopped();
+
+  factory CanonicalVoiceStopped.fromJson(Map<String, Object?> json) =>
+      const CanonicalVoiceStopped();
+
+  bool get voiceStopped => true;
+
+  @override
+  Map<String, Object?> toJson() => {'voice_stopped': true};
+}
+
 final class CapabilityEntry implements JsonObject {
   const CapabilityEntry({required this.name, this.enabled = true});
 
@@ -2673,6 +6739,80 @@ enum CatalogAppState {
       values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
 }
 
+/// The non-secret Advanced choices the user approved on a catalog row; a Try again after the
+/// operation settled repeats them.
+final class CatalogApproved implements JsonObject {
+  const CatalogApproved({required this.force, required this.enable, this.ref});
+
+  factory CatalogApproved.fromJson(Map<String, Object?> json) =>
+      CatalogApproved(
+        force: (_required(json, 'force', 'CatalogApproved') as bool),
+        enable: (_required(json, 'enable', 'CatalogApproved') as bool),
+        ref: switch (json['ref']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final bool force;
+
+  final bool enable;
+
+  final String? ref;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'force': force,
+    'enable': enable,
+    if (ref != null) 'ref': ref,
+  };
+}
+
+/// A named catalog plugin this OS runs. ``state`` is the pinned ``plugin.json`` app declaration judged
+/// on this host; ``sentence`` names what is missing (empty when present or unknown); ``disclosure`` is the
+/// catalog description's ``Disclosure:`` sentence (empty when it has none).
+final class CatalogPluginPresence implements JsonObject {
+  const CatalogPluginPresence({
+    required this.name,
+    required this.title,
+    required this.state,
+    required this.sentence,
+    required this.disclosure,
+  });
+
+  factory CatalogPluginPresence.fromJson(Map<String, Object?> json) =>
+      CatalogPluginPresence(
+        name: (_required(json, 'name', 'CatalogPluginPresence') as String),
+        title: (_required(json, 'title', 'CatalogPluginPresence') as String),
+        state: CatalogAppState.fromWire(
+          _required(json, 'state', 'CatalogPluginPresence') as String,
+        ),
+        sentence:
+            (_required(json, 'sentence', 'CatalogPluginPresence') as String),
+        disclosure:
+            (_required(json, 'disclosure', 'CatalogPluginPresence') as String),
+      );
+
+  final String name;
+
+  final String title;
+
+  final CatalogAppState state;
+
+  final String sentence;
+
+  final String disclosure;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'title': title,
+    'state': state.wire,
+    'sentence': sentence,
+    'disclosure': disclosure,
+  };
+}
+
 /// The catalog's security scan of the pinned commit; read-only on the card.
 final class CatalogScan implements JsonObject {
   const CatalogScan({required this.status, required this.summary});
@@ -2710,8 +6850,27 @@ enum CatalogScanStatus {
       values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
 }
 
+/// An MCP server an installed plugin brought that did not connect, with the raw reason.
+final class CatalogServerError implements JsonObject {
+  const CatalogServerError({required this.name, required this.error});
+
+  factory CatalogServerError.fromJson(Map<String, Object?> json) =>
+      CatalogServerError(
+        name: (_required(json, 'name', 'CatalogServerError') as String),
+        error: (_required(json, 'error', 'CatalogServerError') as String),
+      );
+
+  final String name;
+
+  final String error;
+
+  @override
+  Map<String, Object?> toJson() => {'name': name, 'error': error};
+}
+
 enum CatalogTier {
   official('official'),
+  verified('verified'),
   community('community'),
 
   /// A value this client version does not know.
@@ -2861,95 +7020,118 @@ final class ClarifyQuestion implements JsonObject {
   };
 }
 
-/// Single question: ``question`` / ``choices`` (/ ``multi_select``); batch: ``questions``.
-/// ``answers`` rides only on a reconnect replay (locks the server already accepted).
+/// ``answers`` rides only on a reconnect replay (locks the server already accepted; null = skipped).
 final class ClarifyRequestParams implements JsonObject {
   const ClarifyRequestParams({
     required this.sessionId,
-    this.question,
-    this.choices,
-    this.multiSelect,
-    this.questions,
+    required this.questions,
     this.answers,
+    this.owner,
   });
 
   factory ClarifyRequestParams.fromJson(Map<String, Object?> json) =>
       ClarifyRequestParams(
         sessionId:
             (_required(json, 'session_id', 'ClarifyRequestParams') as String),
-        question: switch (json['question']) {
-          null => null,
-          final Object v => (v as String),
-        },
-        choices: switch (json['choices']) {
-          null => null,
-          final Object v => (v as List<Object?>).cast<String>(),
-        },
-        multiSelect: switch (json['multi_select']) {
-          null => null,
-          final Object v => (v as bool),
-        },
-        questions: switch (json['questions']) {
-          null => null,
-          final Object v => [
-            for (final e in v as List<Object?>)
-              ClarifyQuestion.fromJson(e as Map<String, Object?>),
-          ],
-        },
+        questions: [
+          for (final e in _required(
+            json,
+            'questions',
+            'ClarifyRequestParams',
+          ) as List<Object?>)
+            ClarifyQuestion.fromJson(e as Map<String, Object?>),
+        ],
         answers: switch (json['answers']) {
           null => null,
-          final Object v => (v as Map<String, Object?>).cast<String, String>(),
+          final Object v => (v as Map<String, Object?>).cast<String, String?>(),
+        },
+        owner: switch (json['owner']) {
+          null => null,
+          final Object v => (v as String),
         },
       );
 
   final String sessionId;
 
-  final String? question;
+  final List<ClarifyQuestion> questions;
 
-  final List<String>? choices;
+  final Map<String, String?>? answers;
 
-  final bool? multiSelect;
-
-  final List<ClarifyQuestion>? questions;
-
-  final Map<String, String>? answers;
+  final String? owner;
 
   @override
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
-    if (question != null) 'question': question,
-    if (choices != null) 'choices': choices,
-    if (multiSelect != null) 'multi_select': multiSelect,
-    if (questions != null)
-      'questions': [for (final e in questions!) e.toJson()],
+    'questions': [for (final e in questions) e.toJson()],
     if (answers != null) 'answers': answers,
+    if (owner != null) 'owner': owner,
   };
 }
 
-/// Single: ``{answer}`` ('' = skip). Batch: ``{answers}`` for the whole set (early locks go through
-/// the ``clarify.lock`` RPC); a response with neither is cancel-all.
-final class ClarifyResult implements JsonObject {
-  const ClarifyResult({this.answer, this.answers});
+final class ClarifyRespondParams implements JsonObject {
+  const ClarifyRespondParams({
+    required this.sessionId,
+    required this.executionGeneration,
+    required this.promptId,
+    required this.answer,
+  });
 
-  factory ClarifyResult.fromJson(Map<String, Object?> json) => ClarifyResult(
-    answer: switch (json['answer']) {
-      null => null,
-      final Object v => (v as String),
-    },
-    answers: switch (json['answers']) {
-      null => null,
-      final Object v => (v as Map<String, Object?>).cast<String, String>(),
-    },
-  );
+  factory ClarifyRespondParams.fromJson(Map<String, Object?> json) =>
+      ClarifyRespondParams(
+        sessionId:
+            (_required(json, 'session_id', 'ClarifyRespondParams') as String),
+        executionGeneration: (_required(
+          json,
+          'execution_generation',
+          'ClarifyRespondParams',
+        ) as num).toInt(),
+        promptId:
+            (_required(json, 'prompt_id', 'ClarifyRespondParams') as String),
+        answer: (_required(json, 'answer', 'ClarifyRespondParams') as String),
+      );
 
-  final String? answer;
+  final String sessionId;
 
-  final Map<String, String>? answers;
+  final int executionGeneration;
+
+  final String promptId;
+
+  final String answer;
 
   @override
   Map<String, Object?> toJson() => {
-    if (answer != null) 'answer': answer,
+    'session_id': sessionId,
+    'execution_generation': executionGeneration,
+    'prompt_id': promptId,
+    'answer': answer,
+  };
+}
+
+/// ``{answers}`` for the whole set (early locks go through the ``clarify.lock`` RPC); a response
+/// without ``answers`` is cancel-all. ``outcome`` (optional): how the viewer's own panel ended, as
+/// main's classic CLI reports it (``timed_out`` keeps the answers locked before its deadline).
+final class ClarifyResult implements JsonObject {
+  const ClarifyResult({this.answers, this.outcome});
+
+  factory ClarifyResult.fromJson(Map<String, Object?> json) => ClarifyResult(
+    answers: switch (json['answers']) {
+      null => null,
+      final Object v => (v as Map<String, Object?>).cast<String, String?>(),
+    },
+    outcome: switch (json['outcome']) {
+      null => null,
+      final Object v => ClarifyResultOutcome.fromWire(v as String),
+    },
+  );
+
+  final Map<String, String?>? answers;
+
+  final ClarifyResultOutcome? outcome;
+
+  @override
+  Map<String, Object?> toJson() => {
     if (answers != null) 'answers': answers,
+    if (outcome != null) 'outcome': outcome!.wire,
   };
 }
 
@@ -3018,8 +7200,66 @@ final class CliExecResult implements JsonObject {
   };
 }
 
+final class ClientActivityParams implements JsonObject {
+  const ClientActivityParams({
+    required this.sessions,
+    required this.idleSeconds,
+    required this.basis,
+    this.canAlert = true,
+    this.away = false,
+  });
+
+  factory ClientActivityParams.fromJson(Map<String, Object?> json) =>
+      ClientActivityParams(
+        sessions: (_required(
+          json,
+          'sessions',
+          'ClientActivityParams',
+        ) as List<Object?>).cast<String>(),
+        idleSeconds: (_required(
+          json,
+          'idle_seconds',
+          'ClientActivityParams',
+        ) as num).toDouble(),
+        basis: ClientActivityParamsBasis.fromWire(
+          _required(json, 'basis', 'ClientActivityParams') as String,
+        ),
+        canAlert: switch (json['can_alert']) {
+          null => true,
+          final Object v => (v as bool),
+        },
+        away: switch (json['away']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+      );
+
+  final List<String> sessions;
+
+  final double idleSeconds;
+
+  final ClientActivityParamsBasis basis;
+
+  final bool canAlert;
+
+  final bool away;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'sessions': sessions,
+    'idle_seconds': idleSeconds,
+    'basis': basis.wire,
+    'can_alert': canAlert,
+    'away': away,
+  };
+}
+
 final class ClientCapabilitiesParams implements JsonObject {
-  const ClientCapabilitiesParams({this.serverRequests = false});
+  const ClientCapabilitiesParams({
+    this.serverRequests = false,
+    this.desktopLocal = false,
+    this.client,
+  });
 
   factory ClientCapabilitiesParams.fromJson(Map<String, Object?> json) =>
       ClientCapabilitiesParams(
@@ -3027,16 +7267,39 @@ final class ClientCapabilitiesParams implements JsonObject {
           null => false,
           final Object v => (v as bool),
         },
+        desktopLocal: switch (json['desktop_local']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        client: switch (json['client']) {
+          null => null,
+          final Object v => CanonicalClientIdentity.fromJson(
+            v as Map<String, Object?>,
+          ),
+        },
       );
 
   final bool serverRequests;
 
+  final bool desktopLocal;
+
+  final CanonicalClientIdentity? client;
+
   @override
-  Map<String, Object?> toJson() => {'server_requests': serverRequests};
+  Map<String, Object?> toJson() => {
+    'server_requests': serverRequests,
+    'desktop_local': desktopLocal,
+    if (client != null) 'client': client!.toJson(),
+  };
 }
 
 final class ClientCapabilitiesResult implements JsonObject {
-  const ClientCapabilitiesResult({required this.serverRequests});
+  const ClientCapabilitiesResult({
+    required this.serverRequests,
+    this.declinesNotShown = false,
+    this.canonicalClarifyBatch = false,
+    this.clientActivity = false,
+  });
 
   factory ClientCapabilitiesResult.fromJson(Map<String, Object?> json) =>
       ClientCapabilitiesResult(
@@ -3045,12 +7308,35 @@ final class ClientCapabilitiesResult implements JsonObject {
           'server_requests',
           'ClientCapabilitiesResult',
         ) as List<Object?>).cast<String>(),
+        declinesNotShown: switch (json['declines_not_shown']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        canonicalClarifyBatch: switch (json['canonical_clarify_batch']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        clientActivity: switch (json['client_activity']) {
+          null => false,
+          final Object v => (v as bool),
+        },
       );
 
   final List<String> serverRequests;
 
+  final bool declinesNotShown;
+
+  final bool canonicalClarifyBatch;
+
+  final bool clientActivity;
+
   @override
-  Map<String, Object?> toJson() => {'server_requests': serverRequests};
+  Map<String, Object?> toJson() => {
+    'server_requests': serverRequests,
+    'declines_not_shown': declinesNotShown,
+    'canonical_clarify_batch': canonicalClarifyBatch,
+    'client_activity': clientActivity,
+  };
 }
 
 final class ClipboardPasteParams implements JsonObject {
@@ -3078,7 +7364,12 @@ final class ClipboardPasteParams implements JsonObject {
 }
 
 final class CommandCatalogMeta implements JsonObject {
-  const CommandCatalogMeta({this.argumentMode, this.desktop});
+  const CommandCatalogMeta({
+    this.argumentMode,
+    this.desktop,
+    this.desktopSubcommands,
+    this.slashExec,
+  });
 
   factory CommandCatalogMeta.fromJson(Map<String, Object?> json) =>
       CommandCatalogMeta(
@@ -3090,16 +7381,30 @@ final class CommandCatalogMeta implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        desktopSubcommands: switch (json['desktop_subcommands']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        slashExec: switch (json['slash_exec']) {
+          null => null,
+          final Object v => (v as bool),
+        },
       );
 
   final ArgumentMode? argumentMode;
 
   final String? desktop;
 
+  final List<String>? desktopSubcommands;
+
+  final bool? slashExec;
+
   @override
   Map<String, Object?> toJson() => {
     if (argumentMode != null) 'argument_mode': argumentMode!.wire,
     if (desktop != null) 'desktop': desktop,
+    if (desktopSubcommands != null) 'desktop_subcommands': desktopSubcommands,
+    if (slashExec != null) 'slash_exec': slashExec,
   };
 }
 
@@ -3249,6 +7554,60 @@ final class CommandDispatchResult implements JsonObject {
   };
 }
 
+final class CommandObserveParams implements JsonObject {
+  const CommandObserveParams({
+    required this.sessionId,
+    required this.name,
+    this.arg,
+    this.profile,
+  });
+
+  factory CommandObserveParams.fromJson(Map<String, Object?> json) =>
+      CommandObserveParams(
+        sessionId:
+            (_required(json, 'session_id', 'CommandObserveParams') as String),
+        name: (_required(json, 'name', 'CommandObserveParams') as String),
+        arg: switch (json['arg']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String sessionId;
+
+  final String name;
+
+  final String? arg;
+
+  final String? profile;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'name': name,
+    if (arg != null) 'arg': arg,
+    if (profile != null) 'profile': profile,
+  };
+}
+
+final class CommandObserveResult implements JsonObject {
+  const CommandObserveResult({required this.queued});
+
+  factory CommandObserveResult.fromJson(Map<String, Object?> json) =>
+      CommandObserveResult(
+        queued: (_required(json, 'queued', 'CommandObserveResult') as bool),
+      );
+
+  final bool queued;
+
+  @override
+  Map<String, Object?> toJson() => {'queued': queued};
+}
+
 final class CommandResolveParams implements JsonObject {
   const CommandResolveParams({this.name, this.profile});
 
@@ -3341,6 +7700,10 @@ final class CommandsCatalogResult implements JsonObject {
     this.skills,
     this.skillCount = 0,
     this.warning = '',
+    this.pluginDiscoveryError = '',
+    this.pluginCommands,
+    this.pluginBusyCommands,
+    this.retired,
   });
 
   factory CommandsCatalogResult.fromJson(
@@ -3392,6 +7755,22 @@ final class CommandsCatalogResult implements JsonObject {
       null => '',
       final Object v => (v as String),
     },
+    pluginDiscoveryError: switch (json['plugin_discovery_error']) {
+      null => '',
+      final Object v => (v as String),
+    },
+    pluginCommands: switch (json['plugin_commands']) {
+      null => null,
+      final Object v => (v as Map<String, Object?>).cast<String, String>(),
+    },
+    pluginBusyCommands: switch (json['plugin_busy_commands']) {
+      null => null,
+      final Object v => (v as List<Object?>).cast<String>(),
+    },
+    retired: switch (json['retired']) {
+      null => null,
+      final Object v => (v as Map<String, Object?>).cast<String, String>(),
+    },
   );
 
   final List<List<String>>? pairs;
@@ -3410,6 +7789,14 @@ final class CommandsCatalogResult implements JsonObject {
 
   final String warning;
 
+  final String pluginDiscoveryError;
+
+  final Map<String, String>? pluginCommands;
+
+  final List<String>? pluginBusyCommands;
+
+  final Map<String, String>? retired;
+
   @override
   Map<String, Object?> toJson() => {
     if (pairs != null) 'pairs': [for (final e in pairs!) e],
@@ -3423,6 +7810,10 @@ final class CommandsCatalogResult implements JsonObject {
       'skills': {for (final e in skills!.entries) e.key: e.value.toJson()},
     'skill_count': skillCount,
     'warning': warning,
+    'plugin_discovery_error': pluginDiscoveryError,
+    if (pluginCommands != null) 'plugin_commands': pluginCommands,
+    if (pluginBusyCommands != null) 'plugin_busy_commands': pluginBusyCommands,
+    if (retired != null) 'retired': retired,
   };
 }
 
@@ -3468,9 +7859,10 @@ final class CompletePathParams implements JsonObject {
   };
 }
 
-/// ``session_id`` binds skill completions to that session's profile and workspace (project skills).
+/// ``session_id`` binds skill completions to that session's profile and workspace (project skills);
+/// ``profile`` scopes a session-less request (a new-chat draft).
 final class CompleteSlashParams implements JsonObject {
-  const CompleteSlashParams({this.text, this.sessionId});
+  const CompleteSlashParams({this.text, this.sessionId, this.profile});
 
   factory CompleteSlashParams.fromJson(Map<String, Object?> json) =>
       CompleteSlashParams(
@@ -3482,16 +7874,23 @@ final class CompleteSlashParams implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String? text;
 
   final String? sessionId;
 
+  final String? profile;
+
   @override
   Map<String, Object?> toJson() => {
     if (text != null) 'text': text,
     if (sessionId != null) 'session_id': sessionId,
+    if (profile != null) 'profile': profile,
   };
 }
 
@@ -3706,6 +8105,7 @@ final class ConfigGetParams implements JsonObject {
 /// Union of every getter's payload: ``value`` for the simple words, ``config`` for ``full``,
 /// ``mtime`` / ``mcp_rev`` for the poller, ``model`` / ``provider`` / ``providers`` for ``provider``,
 /// ``home`` / ``display`` for ``profile``, ``cwd`` / ``branch`` for ``project``, ``prompt``.
+/// ``value`` is a bool only for ``daybreak`` (the on/off switch Desktop reads as ``value === true``).
 final class ConfigGetResult implements JsonObject {
   const ConfigGetResult({
     this.value,
@@ -3727,7 +8127,7 @@ final class ConfigGetResult implements JsonObject {
       ConfigGetResult(
         value: switch (json['value']) {
           null => null,
-          final Object v => (v as String),
+          final Object v => v,
         },
         display: switch (json['display']) {
           null => null,
@@ -3782,7 +8182,7 @@ final class ConfigGetResult implements JsonObject {
         },
       );
 
-  final String? value;
+  final Object? value;
 
   final String? display;
 
@@ -4123,7 +8523,7 @@ enum ConnectionActor {
 /// The card's answer: per-target outcomes and an optional Continue
 /// (``settled_by: "continue"``). Settlement is derived from target states afterwards.
 final class ConnectionAnswer implements JsonObject {
-  const ConnectionAnswer({this.targets, this.settledBy});
+  const ConnectionAnswer({this.targets, this.settledBy, this.said});
 
   factory ConnectionAnswer.fromJson(Map<String, Object?> json) =>
       ConnectionAnswer(
@@ -4138,16 +8538,23 @@ final class ConnectionAnswer implements JsonObject {
           null => null,
           final Object v => ConnectionSettleReason.fromWire(v as String),
         },
+        said: switch (json['said']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final List<ConnectionAnswerTarget>? targets;
 
   final ConnectionSettleReason? settledBy;
 
+  final String? said;
+
   @override
   Map<String, Object?> toJson() => {
     if (targets != null) 'targets': [for (final e in targets!) e.toJson()],
     if (settledBy != null) 'settled_by': settledBy!.wire,
+    if (said != null) 'said': said,
   };
 }
 
@@ -4210,6 +8617,25 @@ final class ConnectionAnswerTarget implements JsonObject {
     if (detail != null) 'detail': detail,
     if (env != null) 'env': env,
   };
+}
+
+/// ``manage_connections`` action ``display``: the directory card, with these slugs pinned as Suggested.
+final class ConnectionDisplay implements JsonObject {
+  const ConnectionDisplay({required this.suggested});
+
+  factory ConnectionDisplay.fromJson(Map<String, Object?> json) =>
+      ConnectionDisplay(
+        suggested: (_required(
+          json,
+          'suggested',
+          'ConnectionDisplay',
+        ) as List<Object?>).cast<String>(),
+      );
+
+  final List<String> suggested;
+
+  @override
+  Map<String, Object?> toJson() => {'suggested': suggested};
 }
 
 final class ConnectionOperationParams implements JsonObject {
@@ -4321,13 +8747,16 @@ final class ConnectionOperationTarget implements JsonObject {
     required this.kind,
     required this.action,
     required this.state,
+    this.resolved,
     this.detail,
     this.instructions,
     this.discoveryError,
     this.connectUrl,
     this.connectionId,
+    this.alias,
     this.attempt,
     this.requiredEnv,
+    this.launch,
     this.tools,
     this.hint,
     this.display,
@@ -4338,11 +8767,18 @@ final class ConnectionOperationTarget implements JsonObject {
     this.sha,
     this.subdir,
     this.scan,
-    this.requirements,
+    this.requiresHermes,
     this.hasDesktopHalf,
     this.targetProfile,
     this.appState,
     this.skill,
+    this.phase,
+    this.approved,
+    this.enabled,
+    this.missingEnv,
+    this.serverErrors,
+    this.alreadyInstalled,
+    this.upstreamRepo,
   });
 
   factory ConnectionOperationTarget.fromJson(Map<String, Object?> json) =>
@@ -4357,6 +8793,10 @@ final class ConnectionOperationTarget implements JsonObject {
         state: ConnectionTargetState.fromWire(
           _required(json, 'state', 'ConnectionOperationTarget') as String,
         ),
+        resolved: switch (json['resolved']) {
+          null => null,
+          final Object v => (v as bool),
+        },
         detail: switch (json['detail']) {
           null => null,
           final Object v => (v as String),
@@ -4377,6 +8817,10 @@ final class ConnectionOperationTarget implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        alias: switch (json['alias']) {
+          null => null,
+          final Object v => (v as String),
+        },
         attempt: switch (json['attempt']) {
           null => null,
           final Object v => (v as String),
@@ -4387,6 +8831,12 @@ final class ConnectionOperationTarget implements JsonObject {
             for (final e in v as List<Object?>)
               ConnectionTargetEnvField.fromJson(e as Map<String, Object?>),
           ],
+        },
+        launch: switch (json['launch']) {
+          null => null,
+          final Object v => ConnectionTargetLaunch.fromJson(
+            v as Map<String, Object?>,
+          ),
         },
         tools: switch (json['tools']) {
           null => null,
@@ -4428,9 +8878,9 @@ final class ConnectionOperationTarget implements JsonObject {
           null => null,
           final Object v => CatalogScan.fromJson(v as Map<String, Object?>),
         },
-        requirements: switch (json['requirements']) {
+        requiresHermes: switch (json['requires_hermes']) {
           null => null,
-          final Object v => (v as List<Object?>).cast<String>(),
+          final Object v => (v as String),
         },
         hasDesktopHalf: switch (json['has_desktop_half']) {
           null => null,
@@ -4448,6 +8898,37 @@ final class ConnectionOperationTarget implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        phase: switch (json['phase']) {
+          null => null,
+          final Object v => InstallPhase.fromWire(v as String),
+        },
+        approved: switch (json['approved']) {
+          null => null,
+          final Object v => CatalogApproved.fromJson(v as Map<String, Object?>),
+        },
+        enabled: switch (json['enabled']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        missingEnv: switch (json['missing_env']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        serverErrors: switch (json['server_errors']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              CatalogServerError.fromJson(e as Map<String, Object?>),
+          ],
+        },
+        alreadyInstalled: switch (json['already_installed']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        upstreamRepo: switch (json['upstream_repo']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String name;
@@ -4457,6 +8938,8 @@ final class ConnectionOperationTarget implements JsonObject {
   final ConnectionTargetAction action;
 
   final ConnectionTargetState state;
+
+  final bool? resolved;
 
   final String? detail;
 
@@ -4468,9 +8951,13 @@ final class ConnectionOperationTarget implements JsonObject {
 
   final String? connectionId;
 
+  final String? alias;
+
   final String? attempt;
 
   final List<ConnectionTargetEnvField>? requiredEnv;
+
+  final ConnectionTargetLaunch? launch;
 
   final List<String>? tools;
 
@@ -4492,7 +8979,7 @@ final class ConnectionOperationTarget implements JsonObject {
 
   final CatalogScan? scan;
 
-  final List<String>? requirements;
+  final String? requiresHermes;
 
   final bool? hasDesktopHalf;
 
@@ -4502,20 +8989,37 @@ final class ConnectionOperationTarget implements JsonObject {
 
   final String? skill;
 
+  final InstallPhase? phase;
+
+  final CatalogApproved? approved;
+
+  final bool? enabled;
+
+  final List<String>? missingEnv;
+
+  final List<CatalogServerError>? serverErrors;
+
+  final bool? alreadyInstalled;
+
+  final String? upstreamRepo;
+
   @override
   Map<String, Object?> toJson() => {
     'name': name,
     'kind': kind.wire,
     'action': action.wire,
     'state': state.wire,
+    if (resolved != null) 'resolved': resolved,
     if (detail != null) 'detail': detail,
     if (instructions != null) 'instructions': instructions,
     if (discoveryError != null) 'discovery_error': discoveryError,
     if (connectUrl != null) 'connect_url': connectUrl,
     if (connectionId != null) 'connection_id': connectionId,
+    if (alias != null) 'alias': alias,
     if (attempt != null) 'attempt': attempt,
     if (requiredEnv != null)
       'required_env': [for (final e in requiredEnv!) e.toJson()],
+    if (launch != null) 'launch': launch!.toJson(),
     if (tools != null) 'tools': tools,
     if (hint != null) 'hint': hint,
     if (display != null) 'display': display,
@@ -4526,11 +9030,19 @@ final class ConnectionOperationTarget implements JsonObject {
     if (sha != null) 'sha': sha,
     if (subdir != null) 'subdir': subdir,
     if (scan != null) 'scan': scan!.toJson(),
-    if (requirements != null) 'requirements': requirements,
+    if (requiresHermes != null) 'requires_hermes': requiresHermes,
     if (hasDesktopHalf != null) 'has_desktop_half': hasDesktopHalf,
     if (targetProfile != null) 'target_profile': targetProfile,
     if (appState != null) 'app_state': appState!.wire,
     if (skill != null) 'skill': skill,
+    if (phase != null) 'phase': phase!.wire,
+    if (approved != null) 'approved': approved!.toJson(),
+    if (enabled != null) 'enabled': enabled,
+    if (missingEnv != null) 'missing_env': missingEnv,
+    if (serverErrors != null)
+      'server_errors': [for (final e in serverErrors!) e.toJson()],
+    if (alreadyInstalled != null) 'already_installed': alreadyInstalled,
+    if (upstreamRepo != null) 'upstream_repo': upstreamRepo,
   };
 }
 
@@ -4544,36 +9056,41 @@ final class ConnectionRequestPayload implements JsonObject {
     required this.timeoutSeconds,
     required this.targets,
     this.toolCallId,
+    this.display,
   });
 
-  factory ConnectionRequestPayload.fromJson(Map<String, Object?> json) =>
-      ConnectionRequestPayload(
-        opId: (_required(json, 'op_id', 'ConnectionRequestPayload') as String),
-        seq: (_required(json, 'seq', 'ConnectionRequestPayload') as num)
-            .toInt(),
-        deadlineAt: (_required(
-          json,
-          'deadline_at',
-          'ConnectionRequestPayload',
-        ) as num).toDouble(),
-        timeoutSeconds: (_required(
-          json,
-          'timeout_seconds',
-          'ConnectionRequestPayload',
-        ) as num).toDouble(),
-        targets: [
-          for (final e in _required(
-            json,
-            'targets',
-            'ConnectionRequestPayload',
-          ) as List<Object?>)
-            ConnectionOperationTarget.fromJson(e as Map<String, Object?>),
-        ],
-        toolCallId: switch (json['tool_call_id']) {
-          null => null,
-          final Object v => (v as String),
-        },
-      );
+  factory ConnectionRequestPayload.fromJson(
+    Map<String, Object?> json,
+  ) => ConnectionRequestPayload(
+    opId: (_required(json, 'op_id', 'ConnectionRequestPayload') as String),
+    seq: (_required(json, 'seq', 'ConnectionRequestPayload') as num).toInt(),
+    deadlineAt: (_required(
+      json,
+      'deadline_at',
+      'ConnectionRequestPayload',
+    ) as num).toDouble(),
+    timeoutSeconds: (_required(
+      json,
+      'timeout_seconds',
+      'ConnectionRequestPayload',
+    ) as num).toDouble(),
+    targets: [
+      for (final e in _required(
+        json,
+        'targets',
+        'ConnectionRequestPayload',
+      ) as List<Object?>)
+        ConnectionOperationTarget.fromJson(e as Map<String, Object?>),
+    ],
+    toolCallId: switch (json['tool_call_id']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    display: switch (json['display']) {
+      null => null,
+      final Object v => ConnectionDisplay.fromJson(v as Map<String, Object?>),
+    },
+  );
 
   final String opId;
 
@@ -4587,6 +9104,8 @@ final class ConnectionRequestPayload implements JsonObject {
 
   final String? toolCallId;
 
+  final ConnectionDisplay? display;
+
   @override
   Map<String, Object?> toJson() => {
     'op_id': opId,
@@ -4595,6 +9114,7 @@ final class ConnectionRequestPayload implements JsonObject {
     'timeout_seconds': timeoutSeconds,
     'targets': [for (final e in targets) e.toJson()],
     if (toolCallId != null) 'tool_call_id': toolCallId,
+    if (display != null) 'display': display!.toJson(),
   };
 }
 
@@ -4761,6 +9281,66 @@ enum ConnectionTargetKind {
       values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
 }
 
+/// What an MCP row will run (``stdio`` command line) or contact (``remote`` URL); scrubbed
+/// display text, never env values or headers.
+final class ConnectionTargetLaunch implements JsonObject {
+  const ConnectionTargetLaunch({
+    required this.kind,
+    required this.target,
+    this.env,
+    this.cwd,
+  });
+
+  factory ConnectionTargetLaunch.fromJson(Map<String, Object?> json) =>
+      ConnectionTargetLaunch(
+        kind: ConnectionTargetLaunchKind.fromWire(
+          _required(json, 'kind', 'ConnectionTargetLaunch') as String,
+        ),
+        target: (_required(json, 'target', 'ConnectionTargetLaunch') as String),
+        env: switch (json['env']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        cwd: switch (json['cwd']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final ConnectionTargetLaunchKind kind;
+
+  final String target;
+
+  final List<String>? env;
+
+  final String? cwd;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'kind': kind.wire,
+    'target': target,
+    if (env != null) 'env': env,
+    if (cwd != null) 'cwd': cwd,
+  };
+}
+
+enum ConnectionTargetLaunchKind {
+  remote('remote'),
+  stdio('stdio'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const ConnectionTargetLaunchKind(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static ConnectionTargetLaunchKind fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
 /// ``tools/connectors/contract.py::TargetState``.
 enum ConnectionTargetState {
   pending('pending'),
@@ -4921,6 +9501,7 @@ final class ConnectorAccountRow implements JsonObject {
     required this.label,
     this.alias,
     required this.active,
+    this.disabled = false,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -4944,6 +9525,10 @@ final class ConnectorAccountRow implements JsonObject {
       final Object v => (v as String),
     },
     active: (_required(json, 'active', 'ConnectorAccountRow') as bool),
+    disabled: switch (json['disabled']) {
+      null => false,
+      final Object v => (v as bool),
+    },
     createdAt: (_required(json, 'created_at', 'ConnectorAccountRow') as String),
     updatedAt: (_required(json, 'updated_at', 'ConnectorAccountRow') as String),
   );
@@ -4962,6 +9547,8 @@ final class ConnectorAccountRow implements JsonObject {
 
   final bool active;
 
+  final bool disabled;
+
   final String createdAt;
 
   final String updatedAt;
@@ -4975,6 +9562,7 @@ final class ConnectorAccountRow implements JsonObject {
     'label': label,
     if (alias != null) 'alias': alias,
     'active': active,
+    'disabled': disabled,
     'created_at': createdAt,
     'updated_at': updatedAt,
   };
@@ -5088,6 +9676,45 @@ final class ConnectorAccountsRemoveResult implements JsonObject {
     'connection_id': connectionId,
     'connector': connector,
     'status': 'removed',
+  };
+}
+
+final class ConnectorAccountsRenameParams implements JsonObject {
+  const ConnectorAccountsRenameParams({
+    this.profile,
+    required this.connectionId,
+    required this.alias,
+  });
+
+  factory ConnectorAccountsRenameParams.fromJson(Map<String, Object?> json) =>
+      ConnectorAccountsRenameParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        connectionId: (_required(
+          json,
+          'connection_id',
+          'ConnectorAccountsRenameParams',
+        ) as String),
+        alias: (_required(
+          json,
+          'alias',
+          'ConnectorAccountsRenameParams',
+        ) as String),
+      );
+
+  final String? profile;
+
+  final String connectionId;
+
+  final String alias;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'connection_id': connectionId,
+    'alias': alias,
   };
 }
 
@@ -5953,6 +10580,8 @@ final class ConnectorsConnectParams implements JsonObject {
     required this.owner,
     required this.connectors,
     this.reconnect = false,
+    this.alias,
+    this.connectionId,
   });
 
   factory ConnectorsConnectParams.fromJson(Map<String, Object?> json) =>
@@ -5974,6 +10603,14 @@ final class ConnectorsConnectParams implements JsonObject {
           null => false,
           final Object v => (v as bool),
         },
+        alias: switch (json['alias']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        connectionId: switch (json['connection_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String? profile;
@@ -5984,12 +10621,18 @@ final class ConnectorsConnectParams implements JsonObject {
 
   final bool reconnect;
 
+  final String? alias;
+
+  final String? connectionId;
+
   @override
   Map<String, Object?> toJson() => {
     if (profile != null) 'profile': profile,
     'owner': owner.toJson(),
     'connectors': connectors,
     'reconnect': reconnect,
+    if (alias != null) 'alias': alias,
+    if (connectionId != null) 'connection_id': connectionId,
   };
 }
 
@@ -6211,62 +10854,6 @@ final class ContextFileSource implements JsonObject {
   };
 }
 
-final class ControllerScope implements JsonObject {
-  const ControllerScope({
-    required this.principalId,
-    required this.profileId,
-    required this.sessionId,
-    required this.controllerId,
-    required this.browserProfileId,
-    required this.transportFamily,
-    required this.capabilities,
-  });
-
-  factory ControllerScope.fromJson(
-    Map<String, Object?> json,
-  ) => ControllerScope(
-    principalId: (_required(json, 'principal_id', 'ControllerScope') as String),
-    profileId: (_required(json, 'profile_id', 'ControllerScope') as String),
-    sessionId: (_required(json, 'session_id', 'ControllerScope') as String),
-    controllerId:
-        (_required(json, 'controller_id', 'ControllerScope') as String),
-    browserProfileId:
-        (_required(json, 'browser_profile_id', 'ControllerScope') as String),
-    transportFamily:
-        (_required(json, 'transport_family', 'ControllerScope') as String),
-    capabilities: (_required(
-      json,
-      'capabilities',
-      'ControllerScope',
-    ) as List<Object?>).cast<String>(),
-  );
-
-  final String principalId;
-
-  final String profileId;
-
-  final String sessionId;
-
-  final String controllerId;
-
-  final String browserProfileId;
-
-  final String transportFamily;
-
-  final List<String> capabilities;
-
-  @override
-  Map<String, Object?> toJson() => {
-    'principal_id': principalId,
-    'profile_id': profileId,
-    'session_id': sessionId,
-    'controller_id': controllerId,
-    'browser_profile_id': browserProfileId,
-    'transport_family': transportFamily,
-    'capabilities': capabilities,
-  };
-}
-
 enum CorrectionStatus {
   queued('queued'),
   redirected('redirected'),
@@ -6305,7 +10892,44 @@ enum CronAction {
       values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
 }
 
-/// ``tools/cronjob_job_args.py::_format_job``.
+final class CronAdmissionParams implements JsonObject {
+  const CronAdmissionParams({
+    required this.sessionId,
+    required this.admissionId,
+  });
+
+  factory CronAdmissionParams.fromJson(Map<String, Object?> json) =>
+      CronAdmissionParams(
+        sessionId:
+            (_required(json, 'session_id', 'CronAdmissionParams') as String),
+        admissionId:
+            (_required(json, 'admission_id', 'CronAdmissionParams') as String),
+      );
+
+  final String sessionId;
+
+  final String admissionId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'admission_id': admissionId,
+  };
+}
+
+final class CronCancelResult implements JsonObject {
+  const CronCancelResult({required this.ok});
+
+  factory CronCancelResult.fromJson(Map<String, Object?> json) =>
+      CronCancelResult(ok: (_required(json, 'ok', 'CronCancelResult') as bool));
+
+  final bool ok;
+
+  @override
+  Map<String, Object?> toJson() => {'ok': ok};
+}
+
+/// ``cron/job_args.py::_format_job``.
 final class CronJobRow implements JsonObject {
   const CronJobRow({
     required this.jobId,
@@ -6403,7 +11027,7 @@ final class CronJobRow implements JsonObject {
     },
     lastDeliveryUnverified: switch (json['last_delivery_unverified']) {
       null => null,
-      final Object v => (v as bool),
+      final Object v => (v as List<Object?>).cast<String>(),
     },
     lastFireError: switch (json['last_fire_error']) {
       null => null,
@@ -6505,7 +11129,7 @@ final class CronJobRow implements JsonObject {
 
   final String? lastDeliveryError;
 
-  final bool? lastDeliveryUnverified;
+  final List<String>? lastDeliveryUnverified;
 
   final String? lastFireError;
 
@@ -6865,6 +11489,102 @@ final class CronRemovedJob implements JsonObject {
   };
 }
 
+final class CronRunParams implements JsonObject {
+  const CronRunParams({
+    required this.jobId,
+    required this.requestId,
+    required this.extraPrompt,
+  });
+
+  factory CronRunParams.fromJson(Map<String, Object?> json) => CronRunParams(
+    jobId: (_required(json, 'job_id', 'CronRunParams') as String),
+    requestId: (_required(json, 'request_id', 'CronRunParams') as String),
+    extraPrompt: switch (json['extra_prompt']) {
+      null => null,
+      final Object v => (v as String),
+    },
+  );
+
+  final String jobId;
+
+  final String requestId;
+
+  final String? extraPrompt;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'job_id': jobId,
+    'request_id': requestId,
+    'extra_prompt': extraPrompt,
+  };
+}
+
+/// ``result`` is the ``run_job`` tuple once terminal; ``recover`` adds the frozen ``job`` and
+/// answers ``status='missing'`` for a firing that was never admitted.
+final class CronStatusResult implements JsonObject {
+  const CronStatusResult({
+    required this.status,
+    required this.result,
+    this.jobFlags,
+    this.job,
+  });
+
+  factory CronStatusResult.fromJson(Map<String, Object?> json) =>
+      CronStatusResult(
+        status: (_required(json, 'status', 'CronStatusResult') as String),
+        result: switch (json['result']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<Object?>(),
+        },
+        jobFlags: switch (json['job_flags']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+        job: switch (json['job']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+      );
+
+  final String status;
+
+  final List<Object?>? result;
+
+  final Map<String, Object?>? jobFlags;
+
+  final Map<String, Object?>? job;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'status': status,
+    'result': result,
+    if (jobFlags != null) 'job_flags': jobFlags,
+    if (job != null) 'job': job,
+  };
+}
+
+final class CronSubmitResult implements JsonObject {
+  const CronSubmitResult({required this.sessionId, required this.admissionId});
+
+  factory CronSubmitResult.fromJson(Map<String, Object?> json) =>
+      CronSubmitResult(
+        sessionId:
+            (_required(json, 'session_id', 'CronSubmitResult') as String),
+        admissionId:
+            (_required(json, 'admission_id', 'CronSubmitResult') as String),
+      );
+
+  final String sessionId;
+
+  final String admissionId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'admission_id': admissionId,
+  };
+}
+
 final class CurrentSubscription implements JsonObject {
   const CurrentSubscription({
     this.tierId,
@@ -7212,6 +11932,38 @@ enum DispatchType {
       values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
 }
 
+/// A persisted Docker sandbox kept on the previous default image; the user decides the switch.
+final class DisplayImageSwitch implements JsonObject {
+  const DisplayImageSwitch({
+    required this.currentImage,
+    required this.targetImage,
+    required this.containers,
+  });
+
+  factory DisplayImageSwitch.fromJson(Map<String, Object?> json) =>
+      DisplayImageSwitch(
+        currentImage:
+            (_required(json, 'current_image', 'DisplayImageSwitch') as String),
+        targetImage:
+            (_required(json, 'target_image', 'DisplayImageSwitch') as String),
+        containers: (_required(json, 'containers', 'DisplayImageSwitch') as num)
+            .toInt(),
+      );
+
+  final String currentImage;
+
+  final String targetImage;
+
+  final int containers;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'current_image': currentImage,
+    'target_image': targetImage,
+    'containers': containers,
+  };
+}
+
 final class DisplayInstallDonePayload implements JsonObject {
   const DisplayInstallDonePayload({
     required this.profileKey,
@@ -7327,7 +12079,7 @@ final class DisplayInstallSudoParams implements JsonObject {
   };
 }
 
-/// ``tools/bot_desktop/lease.py::Lease`` as clients may see it: the holder's viewer id is a
+/// ``bots/desktop/lease.py::Lease`` as clients may see it: the holder's viewer id is a
 /// capability and never leaves the gateway; ``viewer_hash`` lets the holder recognise itself.
 final class DisplayLease implements JsonObject {
   const DisplayLease({
@@ -7536,6 +12288,8 @@ final class DisplayObserveResult implements JsonObject {
     this.blocker,
     this.memoryAvailableMb,
     this.memoryLimitMb,
+    this.placement = 'gateway',
+    this.imageSwitch,
     required this.lease,
     required this.profileKey,
     required this.ticket,
@@ -7588,6 +12342,14 @@ final class DisplayObserveResult implements JsonObject {
       null => null,
       final Object v => (v as num).toInt(),
     },
+    placement: switch (json['placement']) {
+      null => 'gateway',
+      final Object v => (v as String),
+    },
+    imageSwitch: switch (json['image_switch']) {
+      null => null,
+      final Object v => DisplayImageSwitch.fromJson(v as Map<String, Object?>),
+    },
     lease: DisplayLease.fromJson(
       _required(json, 'lease', 'DisplayObserveResult') as Map<String, Object?>,
     ),
@@ -7626,6 +12388,10 @@ final class DisplayObserveResult implements JsonObject {
 
   final int? memoryLimitMb;
 
+  final String placement;
+
+  final DisplayImageSwitch? imageSwitch;
+
   final DisplayLease lease;
 
   final String profileKey;
@@ -7652,6 +12418,8 @@ final class DisplayObserveResult implements JsonObject {
     if (blocker != null) 'blocker': blocker,
     if (memoryAvailableMb != null) 'memory_available_mb': memoryAvailableMb,
     if (memoryLimitMb != null) 'memory_limit_mb': memoryLimitMb,
+    'placement': placement,
+    if (imageSwitch != null) 'image_switch': imageSwitch!.toJson(),
     'lease': lease.toJson(),
     'profile_key': profileKey,
     'ticket': ticket,
@@ -7660,7 +12428,7 @@ final class DisplayObserveResult implements JsonObject {
   };
 }
 
-/// ``tools/bot_desktop/runtime.py::DesktopStatus`` plus the lease and the profile it speaks for.
+/// ``bots/desktop/runtime.py::DesktopStatus`` plus the lease and the profile it speaks for.
 final class DisplayStatus implements JsonObject {
   const DisplayStatus({
     required this.profile,
@@ -7677,6 +12445,8 @@ final class DisplayStatus implements JsonObject {
     this.blocker,
     this.memoryAvailableMb,
     this.memoryLimitMb,
+    this.placement = 'gateway',
+    this.imageSwitch,
     required this.lease,
     required this.profileKey,
   });
@@ -7721,6 +12491,14 @@ final class DisplayStatus implements JsonObject {
       null => null,
       final Object v => (v as num).toInt(),
     },
+    placement: switch (json['placement']) {
+      null => 'gateway',
+      final Object v => (v as String),
+    },
+    imageSwitch: switch (json['image_switch']) {
+      null => null,
+      final Object v => DisplayImageSwitch.fromJson(v as Map<String, Object?>),
+    },
     lease: DisplayLease.fromJson(
       _required(json, 'lease', 'DisplayStatus') as Map<String, Object?>,
     ),
@@ -7755,6 +12533,10 @@ final class DisplayStatus implements JsonObject {
 
   final int? memoryLimitMb;
 
+  final String placement;
+
+  final DisplayImageSwitch? imageSwitch;
+
   final DisplayLease lease;
 
   final String profileKey;
@@ -7775,6 +12557,8 @@ final class DisplayStatus implements JsonObject {
     if (blocker != null) 'blocker': blocker,
     if (memoryAvailableMb != null) 'memory_available_mb': memoryAvailableMb,
     if (memoryLimitMb != null) 'memory_limit_mb': memoryLimitMb,
+    'placement': placement,
+    if (imageSwitch != null) 'image_switch': imageSwitch!.toJson(),
     'lease': lease.toJson(),
     'profile_key': profileKey,
   };
@@ -7796,6 +12580,8 @@ final class DisplayStatusPayload implements JsonObject {
     this.blocker,
     this.memoryAvailableMb,
     this.memoryLimitMb,
+    this.placement = 'gateway',
+    this.imageSwitch,
     required this.lease,
     required this.profileKey,
   });
@@ -7845,6 +12631,14 @@ final class DisplayStatusPayload implements JsonObject {
       null => null,
       final Object v => (v as num).toInt(),
     },
+    placement: switch (json['placement']) {
+      null => 'gateway',
+      final Object v => (v as String),
+    },
+    imageSwitch: switch (json['image_switch']) {
+      null => null,
+      final Object v => DisplayImageSwitch.fromJson(v as Map<String, Object?>),
+    },
     lease: DisplayLease.fromJson(
       _required(json, 'lease', 'DisplayStatusPayload') as Map<String, Object?>,
     ),
@@ -7880,6 +12674,10 @@ final class DisplayStatusPayload implements JsonObject {
 
   final int? memoryLimitMb;
 
+  final String placement;
+
+  final DisplayImageSwitch? imageSwitch;
+
   final DisplayLease lease;
 
   final String profileKey;
@@ -7900,6 +12698,8 @@ final class DisplayStatusPayload implements JsonObject {
     if (blocker != null) 'blocker': blocker,
     if (memoryAvailableMb != null) 'memory_available_mb': memoryAvailableMb,
     if (memoryLimitMb != null) 'memory_limit_mb': memoryLimitMb,
+    'placement': placement,
+    if (imageSwitch != null) 'image_switch': imageSwitch!.toJson(),
     'lease': lease.toJson(),
     'profile_key': profileKey,
   };
@@ -7947,6 +12747,8 @@ final class DisplayStopResult implements JsonObject {
     this.blocker,
     this.memoryAvailableMb,
     this.memoryLimitMb,
+    this.placement = 'gateway',
+    this.imageSwitch,
     required this.lease,
     required this.profileKey,
     required this.stopped,
@@ -7994,6 +12796,14 @@ final class DisplayStopResult implements JsonObject {
       null => null,
       final Object v => (v as num).toInt(),
     },
+    placement: switch (json['placement']) {
+      null => 'gateway',
+      final Object v => (v as String),
+    },
+    imageSwitch: switch (json['image_switch']) {
+      null => null,
+      final Object v => DisplayImageSwitch.fromJson(v as Map<String, Object?>),
+    },
     lease: DisplayLease.fromJson(
       _required(json, 'lease', 'DisplayStopResult') as Map<String, Object?>,
     ),
@@ -8029,6 +12839,10 @@ final class DisplayStopResult implements JsonObject {
 
   final int? memoryLimitMb;
 
+  final String placement;
+
+  final DisplayImageSwitch? imageSwitch;
+
   final DisplayLease lease;
 
   final String profileKey;
@@ -8051,9 +12865,208 @@ final class DisplayStopResult implements JsonObject {
     if (blocker != null) 'blocker': blocker,
     if (memoryAvailableMb != null) 'memory_available_mb': memoryAvailableMb,
     if (memoryLimitMb != null) 'memory_limit_mb': memoryLimitMb,
+    'placement': placement,
+    if (imageSwitch != null) 'image_switch': imageSwitch!.toJson(),
     'lease': lease.toJson(),
     'profile_key': profileKey,
     'stopped': stopped,
+  };
+}
+
+final class DisplaySwitchSandboxImageParams implements JsonObject {
+  const DisplaySwitchSandboxImageParams({this.profile, this.approve = true});
+
+  factory DisplaySwitchSandboxImageParams.fromJson(Map<String, Object?> json) =>
+      DisplaySwitchSandboxImageParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        approve: switch (json['approve']) {
+          null => true,
+          final Object v => (v as bool),
+        },
+      );
+
+  final String? profile;
+
+  final bool approve;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'approve': approve,
+  };
+}
+
+final class DisplaySwitchSandboxImageResult implements JsonObject {
+  const DisplaySwitchSandboxImageResult({
+    required this.profile,
+    required this.supported,
+    required this.installed,
+    required this.missing,
+    required this.running,
+    this.pid,
+    this.display,
+    this.socket,
+    required this.geometry,
+    this.installCommand,
+    this.browser,
+    this.blocker,
+    this.memoryAvailableMb,
+    this.memoryLimitMb,
+    this.placement = 'gateway',
+    this.imageSwitch,
+    required this.lease,
+    required this.profileKey,
+    required this.dockerImage,
+  });
+
+  factory DisplaySwitchSandboxImageResult.fromJson(
+    Map<String, Object?> json,
+  ) => DisplaySwitchSandboxImageResult(
+    profile: (_required(
+      json,
+      'profile',
+      'DisplaySwitchSandboxImageResult',
+    ) as String),
+    supported: (_required(
+      json,
+      'supported',
+      'DisplaySwitchSandboxImageResult',
+    ) as bool),
+    installed: (_required(
+      json,
+      'installed',
+      'DisplaySwitchSandboxImageResult',
+    ) as bool),
+    missing: (_required(
+      json,
+      'missing',
+      'DisplaySwitchSandboxImageResult',
+    ) as List<Object?>).cast<String>(),
+    running:
+        (_required(json, 'running', 'DisplaySwitchSandboxImageResult') as bool),
+    pid: switch (json['pid']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    display: switch (json['display']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    socket: switch (json['socket']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    geometry: (_required(
+      json,
+      'geometry',
+      'DisplaySwitchSandboxImageResult',
+    ) as String),
+    installCommand: switch (json['install_command']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    browser: switch (json['browser']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    blocker: switch (json['blocker']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    memoryAvailableMb: switch (json['memory_available_mb']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    memoryLimitMb: switch (json['memory_limit_mb']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    placement: switch (json['placement']) {
+      null => 'gateway',
+      final Object v => (v as String),
+    },
+    imageSwitch: switch (json['image_switch']) {
+      null => null,
+      final Object v => DisplayImageSwitch.fromJson(v as Map<String, Object?>),
+    },
+    lease: DisplayLease.fromJson(
+      _required(json, 'lease', 'DisplaySwitchSandboxImageResult')
+          as Map<String, Object?>,
+    ),
+    profileKey: (_required(
+      json,
+      'profile_key',
+      'DisplaySwitchSandboxImageResult',
+    ) as String),
+    dockerImage: (_required(
+      json,
+      'docker_image',
+      'DisplaySwitchSandboxImageResult',
+    ) as String),
+  );
+
+  final String profile;
+
+  final bool supported;
+
+  final bool installed;
+
+  final List<String> missing;
+
+  final bool running;
+
+  final int? pid;
+
+  final String? display;
+
+  final String? socket;
+
+  final String geometry;
+
+  final String? installCommand;
+
+  final String? browser;
+
+  final String? blocker;
+
+  final int? memoryAvailableMb;
+
+  final int? memoryLimitMb;
+
+  final String placement;
+
+  final DisplayImageSwitch? imageSwitch;
+
+  final DisplayLease lease;
+
+  final String profileKey;
+
+  final String dockerImage;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'profile': profile,
+    'supported': supported,
+    'installed': installed,
+    'missing': missing,
+    'running': running,
+    if (pid != null) 'pid': pid,
+    if (display != null) 'display': display,
+    if (socket != null) 'socket': socket,
+    'geometry': geometry,
+    if (installCommand != null) 'install_command': installCommand,
+    if (browser != null) 'browser': browser,
+    if (blocker != null) 'blocker': blocker,
+    if (memoryAvailableMb != null) 'memory_available_mb': memoryAvailableMb,
+    if (memoryLimitMb != null) 'memory_limit_mb': memoryLimitMb,
+    'placement': placement,
+    if (imageSwitch != null) 'image_switch': imageSwitch!.toJson(),
+    'lease': lease.toJson(),
+    'profile_key': profileKey,
+    'docker_image': dockerImage,
   };
 }
 
@@ -8100,6 +13113,16 @@ final class EmptyRequestParams implements JsonObject {
   Map<String, Object?> toJson() => {'session_id': sessionId};
 }
 
+final class EmptyResult implements JsonObject {
+  const EmptyResult();
+
+  factory EmptyResult.fromJson(Map<String, Object?> json) =>
+      const EmptyResult();
+
+  @override
+  Map<String, Object?> toJson() => {};
+}
+
 /// Every ``_emit("error", …)`` site sets exactly ``message``.
 final class ErrorPayload implements JsonObject {
   const ErrorPayload({required this.message});
@@ -8115,7 +13138,8 @@ final class ErrorPayload implements JsonObject {
 }
 
 /// ``agent/error_surface.py::_surface`` — advisory {layer, code, retryable} (+ identity, + auth hint,
-/// + ``resets_at`` epoch seconds when the provider named when its limit lifts).
+/// + ``resets_at`` epoch seconds when the provider named when its limit lifts, + ``usage_limit`` on a
+/// usage-window plan's limit).
 final class ErrorSurface implements JsonObject {
   const ErrorSurface({
     required this.layer,
@@ -8124,6 +13148,7 @@ final class ErrorSurface implements JsonObject {
     this.provider,
     this.model,
     this.resetsAt,
+    this.usageLimit,
   });
 
   factory ErrorSurface.fromJson(Map<String, Object?> json) => ErrorSurface(
@@ -8142,6 +13167,10 @@ final class ErrorSurface implements JsonObject {
       null => null,
       final Object v => (v as num).toDouble(),
     },
+    usageLimit: switch (json['usage_limit']) {
+      null => null,
+      final Object v => UsageLimit.fromJson(v as Map<String, Object?>),
+    },
   );
 
   final String layer;
@@ -8156,6 +13185,8 @@ final class ErrorSurface implements JsonObject {
 
   final double? resetsAt;
 
+  final UsageLimit? usageLimit;
+
   @override
   Map<String, Object?> toJson() => {
     'layer': layer,
@@ -8164,6 +13195,72 @@ final class ErrorSurface implements JsonObject {
     if (provider != null) 'provider': provider,
     if (model != null) 'model': model,
     if (resetsAt != null) 'resets_at': resetsAt,
+    if (usageLimit != null) 'usage_limit': usageLimit!.toJson(),
+  };
+}
+
+/// ``agent.subagents.background.failed_delegations_for_session`` row: one failed task of an async delegation.
+final class FailedDelegation implements JsonObject {
+  const FailedDelegation({
+    required this.delegationId,
+    this.taskIndex = 0,
+    required this.status,
+    this.goal = '',
+    this.error,
+    this.dispatchedAt,
+    this.completedAt,
+  });
+
+  factory FailedDelegation.fromJson(Map<String, Object?> json) =>
+      FailedDelegation(
+        delegationId:
+            (_required(json, 'delegation_id', 'FailedDelegation') as String),
+        taskIndex: switch (json['task_index']) {
+          null => 0,
+          final Object v => (v as num).toInt(),
+        },
+        status: (_required(json, 'status', 'FailedDelegation') as String),
+        goal: switch (json['goal']) {
+          null => '',
+          final Object v => (v as String),
+        },
+        error: switch (json['error']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        dispatchedAt: switch (json['dispatched_at']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        completedAt: switch (json['completed_at']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+      );
+
+  final String delegationId;
+
+  final int taskIndex;
+
+  final String status;
+
+  final String goal;
+
+  final String? error;
+
+  final double? dispatchedAt;
+
+  final double? completedAt;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'delegation_id': delegationId,
+    'task_index': taskIndex,
+    'status': status,
+    'goal': goal,
+    if (error != null) 'error': error,
+    if (dispatchedAt != null) 'dispatched_at': dispatchedAt,
+    if (completedAt != null) 'completed_at': completedAt,
   };
 }
 
@@ -8176,29 +13273,34 @@ final class FileAttachParams implements JsonObject {
     this.path,
     this.dataUrl,
     this.name,
+    this.stagedUpload,
   });
 
-  factory FileAttachParams.fromJson(Map<String, Object?> json) =>
-      FileAttachParams(
-        sessionId:
-            (_required(json, 'session_id', 'FileAttachParams') as String),
-        profile: switch (json['profile']) {
-          null => null,
-          final Object v => (v as String),
-        },
-        path: switch (json['path']) {
-          null => null,
-          final Object v => (v as String),
-        },
-        dataUrl: switch (json['data_url']) {
-          null => null,
-          final Object v => (v as String),
-        },
-        name: switch (json['name']) {
-          null => null,
-          final Object v => (v as String),
-        },
-      );
+  factory FileAttachParams.fromJson(
+    Map<String, Object?> json,
+  ) => FileAttachParams(
+    sessionId: (_required(json, 'session_id', 'FileAttachParams') as String),
+    profile: switch (json['profile']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    path: switch (json['path']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    dataUrl: switch (json['data_url']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    name: switch (json['name']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    stagedUpload: switch (json['staged_upload']) {
+      null => null,
+      final Object v => StagedFileUpload.fromJson(v as Map<String, Object?>),
+    },
+  );
 
   final String sessionId;
 
@@ -8210,6 +13312,8 @@ final class FileAttachParams implements JsonObject {
 
   final String? name;
 
+  final StagedFileUpload? stagedUpload;
+
   @override
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
@@ -8217,6 +13321,7 @@ final class FileAttachParams implements JsonObject {
     if (path != null) 'path': path,
     if (dataUrl != null) 'data_url': dataUrl,
     if (name != null) 'name': name,
+    if (stagedUpload != null) 'staged_upload': stagedUpload!.toJson(),
   };
 }
 
@@ -8380,11 +13485,164 @@ final class FreeTierAckNoticeResult implements JsonObject {
   Map<String, Object?> toJson() => {'acked': acked};
 }
 
+/// ``hermes_cli/anon_challenge.py::BrowserChallenge.as_payload``: the ``free_tier.challenge``
+/// event, and ``free_tier.status``'s ``challenge`` field for a client that connected after it.
+final class FreeTierChallengePayload implements JsonObject {
+  const FreeTierChallengePayload({
+    required this.url,
+    required this.required$,
+    required this.expiresIn,
+    required this.message,
+    this.attempt = 0,
+  });
+
+  factory FreeTierChallengePayload.fromJson(Map<String, Object?> json) =>
+      FreeTierChallengePayload(
+        url: (_required(json, 'url', 'FreeTierChallengePayload') as String),
+        required$:
+            (_required(json, 'required', 'FreeTierChallengePayload') as bool),
+        expiresIn: (_required(
+          json,
+          'expires_in',
+          'FreeTierChallengePayload',
+        ) as num).toInt(),
+        message:
+            (_required(json, 'message', 'FreeTierChallengePayload') as String),
+        attempt: switch (json['attempt']) {
+          null => 0,
+          final Object v => (v as num).toInt(),
+        },
+      );
+
+  String get type$ => 'browser';
+
+  final String url;
+
+  final bool required$;
+
+  final int expiresIn;
+
+  final String message;
+
+  final int attempt;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'type': 'browser',
+    'url': url,
+    'required': required$,
+    'expires_in': expiresIn,
+    'message': message,
+    'attempt': attempt,
+  };
+}
+
+final class FreeTierChallengeResult implements JsonObject {
+  const FreeTierChallengeResult({required this.accepted});
+
+  factory FreeTierChallengeResult.fromJson(Map<String, Object?> json) =>
+      FreeTierChallengeResult(
+        accepted:
+            (_required(json, 'accepted', 'FreeTierChallengeResult') as bool),
+      );
+
+  final bool accepted;
+
+  @override
+  Map<String, Object?> toJson() => {'accepted': accepted};
+}
+
+final class FreeTierChallengeResultParams implements JsonObject {
+  const FreeTierChallengeResultParams({
+    this.profile,
+    required this.url,
+    this.attempt = 0,
+    required this.outcome,
+  });
+
+  factory FreeTierChallengeResultParams.fromJson(Map<String, Object?> json) =>
+      FreeTierChallengeResultParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        url:
+            (_required(json, 'url', 'FreeTierChallengeResultParams') as String),
+        attempt: switch (json['attempt']) {
+          null => 0,
+          final Object v => (v as num).toInt(),
+        },
+        outcome: FreeTierChallengeResultParamsOutcome.fromWire(
+          _required(json, 'outcome', 'FreeTierChallengeResultParams') as String,
+        ),
+      );
+
+  final String? profile;
+
+  final String url;
+
+  final int attempt;
+
+  final FreeTierChallengeResultParamsOutcome outcome;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'url': url,
+    'attempt': attempt,
+    'outcome': outcome.wire,
+  };
+}
+
+final class FreeTierClaimNudgeParams implements JsonObject {
+  const FreeTierClaimNudgeParams({this.profile, this.kind});
+
+  factory FreeTierClaimNudgeParams.fromJson(Map<String, Object?> json) =>
+      FreeTierClaimNudgeParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        kind: switch (json['kind']) {
+          null => null,
+          final Object v => FreeTierClaimNudgeParamsKind.fromWire(v as String),
+        },
+      );
+
+  final String? profile;
+
+  final FreeTierClaimNudgeParamsKind? kind;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    if (kind != null) 'kind': kind!.wire,
+  };
+}
+
+final class FreeTierClaimNudgeResult implements JsonObject {
+  const FreeTierClaimNudgeResult({required this.claimed});
+
+  factory FreeTierClaimNudgeResult.fromJson(Map<String, Object?> json) =>
+      FreeTierClaimNudgeResult(
+        claimed:
+            (_required(json, 'claimed', 'FreeTierClaimNudgeResult') as bool),
+      );
+
+  final bool claimed;
+
+  @override
+  Map<String, Object?> toJson() => {'claimed': claimed};
+}
+
 final class FreeTierProvisionResult implements JsonObject {
   const FreeTierProvisionResult({
     required this.hasGuest,
     required this.enabled,
     this.error,
+    this.errorCode,
+    this.retryable,
+    this.retryAfter,
   });
 
   factory FreeTierProvisionResult.fromJson(
@@ -8396,6 +13654,18 @@ final class FreeTierProvisionResult implements JsonObject {
       null => null,
       final Object v => (v as String),
     },
+    errorCode: switch (json['error_code']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    retryable: switch (json['retryable']) {
+      null => null,
+      final Object v => (v as bool),
+    },
+    retryAfter: switch (json['retry_after']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
   );
 
   final bool hasGuest;
@@ -8404,16 +13674,25 @@ final class FreeTierProvisionResult implements JsonObject {
 
   final String? error;
 
+  final String? errorCode;
+
+  final bool? retryable;
+
+  final int? retryAfter;
+
   @override
   Map<String, Object?> toJson() => {
     'has_guest': hasGuest,
     'enabled': enabled,
     if (error != null) 'error': error,
+    if (errorCode != null) 'error_code': errorCode,
+    if (retryable != null) 'retryable': retryable,
+    if (retryAfter != null) 'retry_after': retryAfter,
   };
 }
 
 /// ``available`` = an identity exists AND the tier is on; whether inference runs on it is
-/// ``setup.runtime_check.free_tier``'s question.
+/// ``setup.runtime_check.free_tier_route``'s question.
 final class FreeTierStatusResult implements JsonObject {
   const FreeTierStatusResult({
     required this.hasGuest,
@@ -8422,6 +13701,13 @@ final class FreeTierStatusResult implements JsonObject {
     required this.noticePending,
     required this.model,
     required this.label,
+    this.error,
+    this.errorCode,
+    this.retryable,
+    this.retryAfter,
+    this.challenge,
+    this.nudgeDueIn,
+    this.connectorNudgeDueIn,
   });
 
   factory FreeTierStatusResult.fromJson(
@@ -8434,6 +13720,36 @@ final class FreeTierStatusResult implements JsonObject {
         (_required(json, 'notice_pending', 'FreeTierStatusResult') as bool),
     model: (_required(json, 'model', 'FreeTierStatusResult') as String),
     label: (_required(json, 'label', 'FreeTierStatusResult') as String),
+    error: switch (json['error']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    errorCode: switch (json['error_code']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    retryable: switch (json['retryable']) {
+      null => null,
+      final Object v => (v as bool),
+    },
+    retryAfter: switch (json['retry_after']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    challenge: switch (json['challenge']) {
+      null => null,
+      final Object v => FreeTierChallengePayload.fromJson(
+        v as Map<String, Object?>,
+      ),
+    },
+    nudgeDueIn: switch (json['nudge_due_in']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    connectorNudgeDueIn: switch (json['connector_nudge_due_in']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
   );
 
   final bool hasGuest;
@@ -8448,6 +13764,20 @@ final class FreeTierStatusResult implements JsonObject {
 
   final String label;
 
+  final String? error;
+
+  final String? errorCode;
+
+  final bool? retryable;
+
+  final int? retryAfter;
+
+  final FreeTierChallengePayload? challenge;
+
+  final int? nudgeDueIn;
+
+  final int? connectorNudgeDueIn;
+
   @override
   Map<String, Object?> toJson() => {
     'has_guest': hasGuest,
@@ -8456,6 +13786,14 @@ final class FreeTierStatusResult implements JsonObject {
     'notice_pending': noticePending,
     'model': model,
     'label': label,
+    if (error != null) 'error': error,
+    if (errorCode != null) 'error_code': errorCode,
+    if (retryable != null) 'retryable': retryable,
+    if (retryAfter != null) 'retry_after': retryAfter,
+    if (challenge != null) 'challenge': challenge!.toJson(),
+    if (nudgeDueIn != null) 'nudge_due_in': nudgeDueIn,
+    if (connectorNudgeDueIn != null)
+      'connector_nudge_due_in': connectorNudgeDueIn,
   };
 }
 
@@ -8486,6 +13824,7 @@ final class GatewayReadyPayload implements JsonObject {
     required this.changeEvents,
     required this.replayEpoch,
     this.heartbeat,
+    this.sessionAuthority,
   });
 
   factory GatewayReadyPayload.fromJson(Map<String, Object?> json) =>
@@ -8502,6 +13841,10 @@ final class GatewayReadyPayload implements JsonObject {
           null => null,
           final Object v => (v as bool),
         },
+        sessionAuthority: switch (json['session_authority']) {
+          null => null,
+          final Object v => (v as bool),
+        },
       );
 
   final SkinPayload skin;
@@ -8512,12 +13855,15 @@ final class GatewayReadyPayload implements JsonObject {
 
   final bool? heartbeat;
 
+  final bool? sessionAuthority;
+
   @override
   Map<String, Object?> toJson() => {
     'skin': skin.toJson(),
     'change_events': changeEvents,
     'replay_epoch': replayEpoch,
     if (heartbeat != null) 'heartbeat': heartbeat,
+    if (sessionAuthority != null) 'session_authority': sessionAuthority,
   };
 }
 
@@ -8806,6 +14152,115 @@ final class GroupsApproveResult implements JsonObject {
   Map<String, Object?> toJson() => {'approved': approved, 'result': result};
 }
 
+final class GroupsAttachmentDownloadParams implements JsonObject {
+  const GroupsAttachmentDownloadParams({
+    this.profile,
+    required this.roomId,
+    required this.eventId,
+    required this.attachmentId,
+  });
+
+  factory GroupsAttachmentDownloadParams.fromJson(Map<String, Object?> json) =>
+      GroupsAttachmentDownloadParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        roomId: (_required(
+          json,
+          'room_id',
+          'GroupsAttachmentDownloadParams',
+        ) as String),
+        eventId: (_required(
+          json,
+          'event_id',
+          'GroupsAttachmentDownloadParams',
+        ) as String),
+        attachmentId: (_required(
+          json,
+          'attachment_id',
+          'GroupsAttachmentDownloadParams',
+        ) as String),
+      );
+
+  final String? profile;
+
+  final String roomId;
+
+  final String eventId;
+
+  final String attachmentId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'room_id': roomId,
+    'event_id': eventId,
+    'attachment_id': attachmentId,
+  };
+}
+
+final class GroupsAttachmentUploadParams implements JsonObject {
+  const GroupsAttachmentUploadParams({
+    this.profile,
+    required this.roomId,
+    required this.uploadId,
+    required this.kind,
+    required this.name,
+    required this.mime,
+    required this.dataBase64,
+  });
+
+  factory GroupsAttachmentUploadParams.fromJson(
+    Map<String, Object?> json,
+  ) => GroupsAttachmentUploadParams(
+    profile: switch (json['profile']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    roomId:
+        (_required(json, 'room_id', 'GroupsAttachmentUploadParams') as String),
+    uploadId: (_required(
+      json,
+      'upload_id',
+      'GroupsAttachmentUploadParams',
+    ) as String),
+    kind: (_required(json, 'kind', 'GroupsAttachmentUploadParams') as String),
+    name: (_required(json, 'name', 'GroupsAttachmentUploadParams') as String),
+    mime: (_required(json, 'mime', 'GroupsAttachmentUploadParams') as String),
+    dataBase64: (_required(
+      json,
+      'data_base64',
+      'GroupsAttachmentUploadParams',
+    ) as String),
+  );
+
+  final String? profile;
+
+  final String roomId;
+
+  final String uploadId;
+
+  final String kind;
+
+  final String name;
+
+  final String mime;
+
+  final String dataBase64;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'room_id': roomId,
+    'upload_id': uploadId,
+    'kind': kind,
+    'name': name,
+    'mime': mime,
+    'data_base64': dataBase64,
+  };
+}
+
 final class GroupsCapabilitiesParams implements JsonObject {
   const GroupsCapabilitiesParams({this.profile});
 
@@ -8833,6 +14288,7 @@ final class GroupsCapabilitiesResult implements JsonObject {
     required this.features,
     required this.methods,
     required this.maxLogLimit,
+    this.seatableProfiles,
   });
 
   factory GroupsCapabilitiesResult.fromJson(Map<String, Object?> json) =>
@@ -8872,6 +14328,10 @@ final class GroupsCapabilitiesResult implements JsonObject {
           'max_log_limit',
           'GroupsCapabilitiesResult',
         ) as num).toInt(),
+        seatableProfiles: switch (json['seatable_profiles']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
       );
 
   final int protocolVersion;
@@ -8890,6 +14350,8 @@ final class GroupsCapabilitiesResult implements JsonObject {
 
   final int maxLogLimit;
 
+  final List<String>? seatableProfiles;
+
   @override
   Map<String, Object?> toJson() => {
     'protocol_version': protocolVersion,
@@ -8900,6 +14362,179 @@ final class GroupsCapabilitiesResult implements JsonObject {
     'features': features,
     'methods': methods,
     'max_log_limit': maxLogLimit,
+    if (seatableProfiles != null) 'seatable_profiles': seatableProfiles,
+  };
+}
+
+/// ``change_watcher._groups_changed_payload``: the rooms whose log, tasks or live status moved; absent
+/// when something process-wide moved (every open room re-reads). ``broadcast_id`` names one broadcast: the
+/// same frame reaches a window once per open socket, and a copy needs no second read.
+final class GroupsChangedPayload implements JsonObject {
+  const GroupsChangedPayload({this.roomIds, this.broadcastId});
+
+  factory GroupsChangedPayload.fromJson(Map<String, Object?> json) =>
+      GroupsChangedPayload(
+        roomIds: switch (json['room_ids']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        broadcastId: switch (json['broadcast_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final List<String>? roomIds;
+
+  final String? broadcastId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (roomIds != null) 'room_ids': roomIds,
+    if (broadcastId != null) 'broadcast_id': broadcastId,
+  };
+}
+
+final class GroupsContextParams implements JsonObject {
+  const GroupsContextParams({
+    this.profile,
+    required this.roomId,
+    required this.eventId,
+    required this.purpose,
+    required this.notes,
+    this.routing,
+    this.leadMemberId,
+  });
+
+  factory GroupsContextParams.fromJson(Map<String, Object?> json) =>
+      GroupsContextParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        roomId: (_required(json, 'room_id', 'GroupsContextParams') as String),
+        eventId: (_required(json, 'event_id', 'GroupsContextParams') as String),
+        purpose: (_required(json, 'purpose', 'GroupsContextParams') as String),
+        notes: (_required(json, 'notes', 'GroupsContextParams') as String),
+        routing: switch (json['routing']) {
+          null => null,
+          final Object v => GroupsContextParamsRouting.fromWire(v as String),
+        },
+        leadMemberId: switch (json['lead_member_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? profile;
+
+  final String roomId;
+
+  final String eventId;
+
+  final String purpose;
+
+  final String notes;
+
+  final GroupsContextParamsRouting? routing;
+
+  final String? leadMemberId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'room_id': roomId,
+    'event_id': eventId,
+    'purpose': purpose,
+    'notes': notes,
+    if (routing != null) 'routing': routing!.wire,
+    if (leadMemberId != null) 'lead_member_id': leadMemberId,
+  };
+}
+
+final class GroupsContextResult implements JsonObject {
+  const GroupsContextResult({required this.context, required this.event});
+
+  factory GroupsContextResult.fromJson(
+    Map<String, Object?> json,
+  ) => GroupsContextResult(
+    context: RoomContext.fromJson(
+      _required(json, 'context', 'GroupsContextResult') as Map<String, Object?>,
+    ),
+    event: RoomEvent.fromJson(
+      _required(json, 'event', 'GroupsContextResult') as Map<String, Object?>,
+    ),
+  );
+
+  final RoomContext context;
+
+  final RoomEvent event;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'context': context.toJson(),
+    'event': event.toJson(),
+  };
+}
+
+final class GroupsContinueParams implements JsonObject {
+  const GroupsContinueParams({
+    this.profile,
+    required this.roomId,
+    required this.discussionEventId,
+  });
+
+  factory GroupsContinueParams.fromJson(Map<String, Object?> json) =>
+      GroupsContinueParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        roomId: (_required(json, 'room_id', 'GroupsContinueParams') as String),
+        discussionEventId: (_required(
+          json,
+          'discussion_event_id',
+          'GroupsContinueParams',
+        ) as String),
+      );
+
+  final String? profile;
+
+  final String roomId;
+
+  final String discussionEventId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'room_id': roomId,
+    'discussion_event_id': discussionEventId,
+  };
+}
+
+final class GroupsContinueResult implements JsonObject {
+  const GroupsContinueResult({this.continued = true, required this.event});
+
+  factory GroupsContinueResult.fromJson(Map<String, Object?> json) =>
+      GroupsContinueResult(
+        continued: switch (json['continued']) {
+          null => true,
+          final Object v => (v as bool),
+        },
+        event: RoomEvent.fromJson(
+          _required(json, 'event', 'GroupsContinueResult')
+              as Map<String, Object?>,
+        ),
+      );
+
+  final bool continued;
+
+  final RoomEvent event;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'continued': continued,
+    'event': event.toJson(),
   };
 }
 
@@ -9107,6 +14742,78 @@ final class GroupsDisbandResult implements JsonObject {
   Map<String, Object?> toJson() => {'tombstone': tombstone.toJson()};
 }
 
+final class GroupsDiscardParams implements JsonObject {
+  const GroupsDiscardParams({
+    this.profile,
+    required this.roomId,
+    required this.memberId,
+    required this.taskId,
+    required this.executionGeneration,
+  });
+
+  factory GroupsDiscardParams.fromJson(Map<String, Object?> json) =>
+      GroupsDiscardParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        roomId: (_required(json, 'room_id', 'GroupsDiscardParams') as String),
+        memberId:
+            (_required(json, 'member_id', 'GroupsDiscardParams') as String),
+        taskId: (_required(json, 'task_id', 'GroupsDiscardParams') as String),
+        executionGeneration: (_required(
+          json,
+          'execution_generation',
+          'GroupsDiscardParams',
+        ) as num).toInt(),
+      );
+
+  final String? profile;
+
+  final String roomId;
+
+  final String memberId;
+
+  final String taskId;
+
+  final int executionGeneration;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'room_id': roomId,
+    'member_id': memberId,
+    'task_id': taskId,
+    'execution_generation': executionGeneration,
+  };
+}
+
+final class GroupsDiscardResult implements JsonObject {
+  const GroupsDiscardResult({this.discarded = true, required this.task});
+
+  factory GroupsDiscardResult.fromJson(Map<String, Object?> json) =>
+      GroupsDiscardResult(
+        discarded: switch (json['discarded']) {
+          null => true,
+          final Object v => (v as bool),
+        },
+        task: RoomTaskReceipt.fromJson(
+          _required(json, 'task', 'GroupsDiscardResult')
+              as Map<String, Object?>,
+        ),
+      );
+
+  final bool discarded;
+
+  final RoomTaskReceipt task;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'discarded': discarded,
+    'task': task.toJson(),
+  };
+}
+
 final class GroupsListParams implements JsonObject {
   const GroupsListParams({
     this.profile,
@@ -9286,6 +14993,7 @@ final class GroupsPeerInviteParams implements JsonObject {
     this.memberId,
     this.grantId,
     this.ttlSeconds,
+    this.statusTtlSeconds,
   });
 
   factory GroupsPeerInviteParams.fromJson(Map<String, Object?> json) =>
@@ -9322,6 +15030,10 @@ final class GroupsPeerInviteParams implements JsonObject {
           null => null,
           final Object v => (v as num).toDouble(),
         },
+        statusTtlSeconds: switch (json['status_ttl_seconds']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
       );
 
   final String? profile;
@@ -9340,6 +15052,8 @@ final class GroupsPeerInviteParams implements JsonObject {
 
   final double? ttlSeconds;
 
+  final double? statusTtlSeconds;
+
   @override
   Map<String, Object?> toJson() => {
     if (profile != null) 'profile': profile,
@@ -9350,6 +15064,7 @@ final class GroupsPeerInviteParams implements JsonObject {
     if (memberId != null) 'member_id': memberId,
     if (grantId != null) 'grant_id': grantId,
     if (ttlSeconds != null) 'ttl_seconds': ttlSeconds,
+    if (statusTtlSeconds != null) 'status_ttl_seconds': statusTtlSeconds,
   };
 }
 
@@ -9940,6 +15655,8 @@ final class GroupsRetryParams implements JsonObject {
     this.profile,
     required this.roomId,
     required this.taskId,
+    this.memberId,
+    this.executionGeneration,
   });
 
   factory GroupsRetryParams.fromJson(Map<String, Object?> json) =>
@@ -9950,6 +15667,14 @@ final class GroupsRetryParams implements JsonObject {
         },
         roomId: (_required(json, 'room_id', 'GroupsRetryParams') as String),
         taskId: (_required(json, 'task_id', 'GroupsRetryParams') as String),
+        memberId: switch (json['member_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        executionGeneration: switch (json['execution_generation']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
       );
 
   final String? profile;
@@ -9958,11 +15683,18 @@ final class GroupsRetryParams implements JsonObject {
 
   final String taskId;
 
+  final String? memberId;
+
+  final int? executionGeneration;
+
   @override
   Map<String, Object?> toJson() => {
     if (profile != null) 'profile': profile,
     'room_id': roomId,
     'task_id': taskId,
+    if (memberId != null) 'member_id': memberId,
+    if (executionGeneration != null)
+      'execution_generation': executionGeneration,
   };
 }
 
@@ -10109,8 +15841,15 @@ final class GroupsStateParams implements JsonObject {
   };
 }
 
+/// ``change_events``: this backend broadcasts ``groups.changed`` when the room moves, so a client's poll is
+/// only a backstop (absent on older backends: keep polling at the old rate).
 final class GroupsStateResult implements JsonObject {
-  const GroupsStateResult({required this.room, this.driverStatus});
+  const GroupsStateResult({
+    required this.room,
+    this.driverStatus,
+    this.context,
+    this.changeEvents,
+  });
 
   factory GroupsStateResult.fromJson(Map<String, Object?> json) =>
       GroupsStateResult(
@@ -10123,16 +15862,30 @@ final class GroupsStateResult implements JsonObject {
             v as Map<String, Object?>,
           ),
         },
+        context: switch (json['context']) {
+          null => null,
+          final Object v => RoomContext.fromJson(v as Map<String, Object?>),
+        },
+        changeEvents: switch (json['change_events']) {
+          null => null,
+          final Object v => (v as bool),
+        },
       );
 
   final Room room;
 
   final RoomDriverStatus? driverStatus;
 
+  final RoomContext? context;
+
+  final bool? changeEvents;
+
   @override
   Map<String, Object?> toJson() => {
     'room': room.toJson(),
     if (driverStatus != null) 'driver_status': driverStatus!.toJson(),
+    if (context != null) 'context': context!.toJson(),
+    if (changeEvents != null) 'change_events': changeEvents,
   };
 }
 
@@ -10380,6 +16133,100 @@ final class HeartbeatSnapshot implements JsonObject {
   };
 }
 
+final class I18nCatalogParams implements JsonObject {
+  const I18nCatalogParams({
+    this.profile,
+    required this.lang,
+    this.surface = LocaleSurface.core,
+  });
+
+  factory I18nCatalogParams.fromJson(Map<String, Object?> json) =>
+      I18nCatalogParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        lang: (_required(json, 'lang', 'I18nCatalogParams') as String),
+        surface: switch (json['surface']) {
+          null => LocaleSurface.core,
+          final Object v => LocaleSurface.fromWire(v as String),
+        },
+      );
+
+  final String? profile;
+
+  final String lang;
+
+  final LocaleSurface surface;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'lang': lang,
+    'surface': surface.wire,
+  };
+}
+
+/// ``messages`` is ONLY the pack + user-overlay layer for that surface (flat dotted keys); the
+/// client merges it over its bundled ``en``/``<lang>``. ``lang`` is the canonical id the request
+/// resolved to (``pt-BR`` → ``pt-br``; an unknown id resolves to ``en`` with an empty layer).
+final class I18nCatalogResult implements JsonObject {
+  const I18nCatalogResult({
+    required this.lang,
+    required this.surface,
+    required this.messages,
+  });
+
+  factory I18nCatalogResult.fromJson(Map<String, Object?> json) =>
+      I18nCatalogResult(
+        lang: (_required(json, 'lang', 'I18nCatalogResult') as String),
+        surface: LocaleSurface.fromWire(
+          _required(json, 'surface', 'I18nCatalogResult') as String,
+        ),
+        messages: (_required(
+          json,
+          'messages',
+          'I18nCatalogResult',
+        ) as Map<String, Object?>).cast<String, String>(),
+      );
+
+  final String lang;
+
+  final LocaleSurface surface;
+
+  final Map<String, String> messages;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'lang': lang,
+    'surface': surface.wire,
+    'messages': messages,
+  };
+}
+
+final class I18nLanguagesResult implements JsonObject {
+  const I18nLanguagesResult({required this.languages});
+
+  factory I18nLanguagesResult.fromJson(Map<String, Object?> json) =>
+      I18nLanguagesResult(
+        languages: [
+          for (final e in _required(
+            json,
+            'languages',
+            'I18nLanguagesResult',
+          ) as List<Object?>)
+            LanguageOption.fromJson(e as Map<String, Object?>),
+        ],
+      );
+
+  final List<LanguageOption> languages;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'languages': [for (final e in languages) e.toJson()],
+  };
+}
+
 /// ``content_base64`` (or the ``data`` alias) carries the bytes; ``filename`` / ``ext`` only hint
 /// the extension — magic bytes decide.
 final class ImageAttachBytesParams implements JsonObject {
@@ -10618,6 +16465,284 @@ final class ImageGenerateResult implements JsonObject {
     if (imageData != null) 'image_data': imageData,
     if (error != null) 'error': error,
   };
+}
+
+final class ImageRenderParams implements JsonObject {
+  const ImageRenderParams({
+    required this.path,
+    required this.cols,
+    required this.rows,
+    this.graphics = false,
+    this.terminal,
+  });
+
+  factory ImageRenderParams.fromJson(Map<String, Object?> json) =>
+      ImageRenderParams(
+        path: (_required(json, 'path', 'ImageRenderParams') as String),
+        cols: (_required(json, 'cols', 'ImageRenderParams') as num).toInt(),
+        rows: (_required(json, 'rows', 'ImageRenderParams') as num).toInt(),
+        graphics: switch (json['graphics']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        terminal: switch (json['terminal']) {
+          null => null,
+          final Object v => ImageRenderParamsTerminal.fromWire(v as String),
+        },
+      );
+
+  final String path;
+
+  final int cols;
+
+  final int rows;
+
+  final bool graphics;
+
+  final ImageRenderParamsTerminal? terminal;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'path': path,
+    'cols': cols,
+    'rows': rows,
+    'graphics': graphics,
+    if (terminal != null) 'terminal': terminal!.wire,
+  };
+}
+
+/// ``mode`` follows ``display.inline_images``. ``kitty``: write ``transmit`` once, then paint
+/// ``placeholder`` rows in ``color``. ``unicode``: paint ``cells`` (``[tr,tg,tb,ta, br,bg,bb,ba]``)
+/// as half-blocks. ``off``: inline images are disabled or the file is not a readable image.
+final class ImageRenderResult implements JsonObject {
+  const ImageRenderResult({
+    required this.mode,
+    this.cols,
+    this.rows,
+    this.color,
+    this.transmit,
+    this.placeholder,
+    this.cells,
+  });
+
+  factory ImageRenderResult.fromJson(Map<String, Object?> json) =>
+      ImageRenderResult(
+        mode: ImageRenderResultMode.fromWire(
+          _required(json, 'mode', 'ImageRenderResult') as String,
+        ),
+        cols: switch (json['cols']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        rows: switch (json['rows']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        color: switch (json['color']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        transmit: switch (json['transmit']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        placeholder: switch (json['placeholder']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        cells: switch (json['cells']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              [
+                for (final e in e as List<Object?>)
+                  [for (final e in e as List<Object?>) (e as num).toInt()],
+              ],
+          ],
+        },
+      );
+
+  final ImageRenderResultMode mode;
+
+  final int? cols;
+
+  final int? rows;
+
+  final String? color;
+
+  final String? transmit;
+
+  final List<String>? placeholder;
+
+  final List<List<List<int>>>? cells;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'mode': mode.wire,
+    if (cols != null) 'cols': cols,
+    if (rows != null) 'rows': rows,
+    if (color != null) 'color': color,
+    if (transmit != null) 'transmit': transmit,
+    if (placeholder != null) 'placeholder': placeholder,
+    if (cells != null)
+      'cells': [
+        for (final e in cells!)
+          [
+            for (final e in e) [for (final e in e) e],
+          ],
+      ],
+  };
+}
+
+/// A scheduled job's finished (or still running) run session filed into the profile's Inbox.
+final class InboxItem implements JsonObject {
+  const InboxItem({
+    required this.sessionId,
+    required this.jobId,
+    required this.jobName,
+    required this.deliveredAt,
+    required this.preview,
+    required this.unread,
+    required this.running,
+  });
+
+  factory InboxItem.fromJson(Map<String, Object?> json) => InboxItem(
+    sessionId: (_required(json, 'session_id', 'InboxItem') as String),
+    jobId: (_required(json, 'job_id', 'InboxItem') as String),
+    jobName: (_required(json, 'job_name', 'InboxItem') as String),
+    deliveredAt: (_required(json, 'delivered_at', 'InboxItem') as num)
+        .toDouble(),
+    preview: (_required(json, 'preview', 'InboxItem') as String),
+    unread: (_required(json, 'unread', 'InboxItem') as bool),
+    running: (_required(json, 'running', 'InboxItem') as bool),
+  );
+
+  final String sessionId;
+
+  final String jobId;
+
+  final String jobName;
+
+  final double deliveredAt;
+
+  final String preview;
+
+  final bool unread;
+
+  final bool running;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'job_id': jobId,
+    'job_name': jobName,
+    'delivered_at': deliveredAt,
+    'preview': preview,
+    'unread': unread,
+    'running': running,
+  };
+}
+
+final class InboxListParams implements JsonObject {
+  const InboxListParams({this.profile, this.limit = 50});
+
+  factory InboxListParams.fromJson(Map<String, Object?> json) =>
+      InboxListParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        limit: switch (json['limit']) {
+          null => 50,
+          final Object v => (v as num).toInt(),
+        },
+      );
+
+  final String? profile;
+
+  final int limit;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'limit': limit,
+  };
+}
+
+final class InboxListResult implements JsonObject {
+  const InboxListResult({required this.items, required this.unreadCount});
+
+  factory InboxListResult.fromJson(Map<String, Object?> json) =>
+      InboxListResult(
+        items: [
+          for (final e
+              in _required(json, 'items', 'InboxListResult') as List<Object?>)
+            InboxItem.fromJson(e as Map<String, Object?>),
+        ],
+        unreadCount: (_required(json, 'unread_count', 'InboxListResult') as num)
+            .toInt(),
+      );
+
+  final List<InboxItem> items;
+
+  final int unreadCount;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'items': [for (final e in items) e.toJson()],
+    'unread_count': unreadCount,
+  };
+}
+
+final class InboxReadParams implements JsonObject {
+  const InboxReadParams({
+    this.profile,
+    required this.sessionId,
+    this.read = true,
+  });
+
+  factory InboxReadParams.fromJson(Map<String, Object?> json) =>
+      InboxReadParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        sessionId: (_required(json, 'session_id', 'InboxReadParams') as String),
+        read: switch (json['read']) {
+          null => true,
+          final Object v => (v as bool),
+        },
+      );
+
+  final String? profile;
+
+  final String sessionId;
+
+  final bool read;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'session_id': sessionId,
+    'read': read,
+  };
+}
+
+final class InboxReadResult implements JsonObject {
+  const InboxReadResult({required this.sessionId, required this.unread});
+
+  factory InboxReadResult.fromJson(Map<String, Object?> json) =>
+      InboxReadResult(
+        sessionId: (_required(json, 'session_id', 'InboxReadResult') as String),
+        unread: (_required(json, 'unread', 'InboxReadResult') as bool),
+      );
+
+  final String sessionId;
+
+  final bool unread;
+
+  @override
+  Map<String, Object?> toJson() => {'session_id': sessionId, 'unread': unread};
 }
 
 /// ``session_auto_continue._inflight_snapshot``: the live (or retained failed) turn a reconnecting
@@ -10899,6 +17024,25 @@ final class InsightsGetResult implements JsonObject {
   };
 }
 
+/// The slow steps of an install, as ids; the desktop catalog card words them in its own language.
+enum InstallPhase {
+  downloading('downloading'),
+  pythonPackages('python_packages'),
+  loadingTools('loading_tools'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const InstallPhase(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static InstallPhase fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
 enum InterruptStatus {
   interrupted('interrupted'),
   notInterrupted('not_interrupted'),
@@ -10916,19 +17060,112 @@ enum InterruptStatus {
       values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
 }
 
-/// ``tools/apply_layout_tool.py``.
-final class LayoutApplyPayload implements JsonObject {
-  const LayoutApplyPayload({required this.preset});
+final class KanbanRunParams implements JsonObject {
+  const KanbanRunParams({
+    required this.board,
+    required this.taskId,
+    required this.runId,
+    required this.claimLock,
+    this.db,
+  });
 
-  factory LayoutApplyPayload.fromJson(Map<String, Object?> json) =>
-      LayoutApplyPayload(
-        preset: (_required(json, 'preset', 'LayoutApplyPayload') as String),
+  factory KanbanRunParams.fromJson(Map<String, Object?> json) =>
+      KanbanRunParams(
+        board: (_required(json, 'board', 'KanbanRunParams') as String),
+        taskId: (_required(json, 'task_id', 'KanbanRunParams') as String),
+        runId: (_required(json, 'run_id', 'KanbanRunParams') as num).toInt(),
+        claimLock: (_required(json, 'claim_lock', 'KanbanRunParams') as String),
+        db: switch (json['db']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
-  final String preset;
+  final String board;
+
+  final String taskId;
+
+  final int runId;
+
+  final String claimLock;
+
+  final String? db;
 
   @override
-  Map<String, Object?> toJson() => {'preset': preset};
+  Map<String, Object?> toJson() => {
+    'board': board,
+    'task_id': taskId,
+    'run_id': runId,
+    'claim_lock': claimLock,
+    if (db != null) 'db': db,
+  };
+}
+
+final class KanbanRunResult implements JsonObject {
+  const KanbanRunResult({required this.sessionId, required this.receipt});
+
+  factory KanbanRunResult.fromJson(Map<String, Object?> json) =>
+      KanbanRunResult(
+        sessionId: (_required(json, 'session_id', 'KanbanRunResult') as String),
+        receipt: AdmissionStatus.fromJson(
+          _required(json, 'receipt', 'KanbanRunResult') as Map<String, Object?>,
+        ),
+      );
+
+  final String sessionId;
+
+  final AdmissionStatus receipt;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'receipt': receipt.toJson(),
+  };
+}
+
+/// ``agent.i18n_languages.language_options`` row. ``source`` is ``bundled``, ``overlay`` or
+/// ``plugin:<name>`` — the highest layer that supplies the language. ``surfaces`` are the surfaces some
+/// layer has strings for; a renderer leaves out a language it does not bundle and that lacks its surface,
+/// since picking it would only show English.
+final class LanguageOption implements JsonObject {
+  const LanguageOption({
+    required this.id,
+    required this.endonym,
+    required this.rtl,
+    required this.source,
+    required this.surfaces,
+  });
+
+  factory LanguageOption.fromJson(Map<String, Object?> json) => LanguageOption(
+    id: (_required(json, 'id', 'LanguageOption') as String),
+    endonym: (_required(json, 'endonym', 'LanguageOption') as String),
+    rtl: (_required(json, 'rtl', 'LanguageOption') as bool),
+    source: (_required(json, 'source', 'LanguageOption') as String),
+    surfaces: [
+      for (final e
+          in _required(json, 'surfaces', 'LanguageOption') as List<Object?>)
+        LocaleSurface.fromWire(e as String),
+    ],
+  );
+
+  final String id;
+
+  final String endonym;
+
+  final bool rtl;
+
+  final String source;
+
+  final List<LocaleSurface> surfaces;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'endonym': endonym,
+    'rtl': rtl,
+    'source': source,
+    'surfaces': [for (final e in surfaces) e.wire],
+  };
 }
 
 final class LearningAxis implements JsonObject {
@@ -11415,6 +17652,11 @@ final class LegacyPluginRow implements JsonObject {
     required this.name,
     required this.version,
     required this.enabled,
+    this.key,
+    this.tools,
+    this.hooks,
+    this.commands,
+    this.error,
   });
 
   factory LegacyPluginRow.fromJson(Map<String, Object?> json) =>
@@ -11422,6 +17664,26 @@ final class LegacyPluginRow implements JsonObject {
         name: (_required(json, 'name', 'LegacyPluginRow') as String),
         version: (_required(json, 'version', 'LegacyPluginRow') as String),
         enabled: (_required(json, 'enabled', 'LegacyPluginRow') as bool),
+        key: switch (json['key']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        tools: switch (json['tools']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        hooks: switch (json['hooks']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        commands: switch (json['commands']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        error: switch (json['error']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String name;
@@ -11430,11 +17692,26 @@ final class LegacyPluginRow implements JsonObject {
 
   final bool enabled;
 
+  final String? key;
+
+  final int? tools;
+
+  final int? hooks;
+
+  final int? commands;
+
+  final String? error;
+
   @override
   Map<String, Object?> toJson() => {
     'name': name,
     'version': version,
     'enabled': enabled,
+    if (key != null) 'key': key,
+    if (tools != null) 'tools': tools,
+    if (hooks != null) 'hooks': hooks,
+    if (commands != null) 'commands': commands,
+    if (error != null) 'error': error,
   };
 }
 
@@ -11559,6 +17836,24 @@ final class LlmOneshotResult implements JsonObject {
   Map<String, Object?> toJson() => {'text': text};
 }
 
+enum LocaleSurface {
+  core('core'),
+  tui('tui'),
+  desktop('desktop'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const LocaleSurface(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static LocaleSurface fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
 /// ``_safe_loop_snapshot`` — persisted LoopState fields, never its route.
 final class LoopSnapshot implements JsonObject {
   const LoopSnapshot({
@@ -11662,6 +17957,143 @@ final class LoopSnapshot implements JsonObject {
     'deferred_by_goal': deferredByGoal,
     if (pausedReason != null) 'paused_reason': pausedReason,
     if (lastStopReason != null) 'last_stop_reason': lastStopReason,
+  };
+}
+
+/// ``machine_kind`` is ``Spark``, ``Mac``, ``PC`` or ``computer``. ``nvidia_platform`` is
+/// ``products.nvidia_platform()``: ``rtx_spark``, ``dgx_spark``, ``discrete`` or null. ``locale`` is the OS
+/// account's first UI language, null when the OS has none.
+final class MachineFactsResult implements JsonObject {
+  const MachineFactsResult({
+    required this.machine,
+    required this.machineKind,
+    required this.hasNvidiaGpu,
+    this.nvidiaPlatform,
+    this.locale,
+  });
+
+  factory MachineFactsResult.fromJson(
+    Map<String, Object?> json,
+  ) => MachineFactsResult(
+    machine: MachineInfo.fromJson(
+      _required(json, 'machine', 'MachineFactsResult') as Map<String, Object?>,
+    ),
+    machineKind:
+        (_required(json, 'machine_kind', 'MachineFactsResult') as String),
+    hasNvidiaGpu:
+        (_required(json, 'has_nvidia_gpu', 'MachineFactsResult') as bool),
+    nvidiaPlatform: switch (json['nvidia_platform']) {
+      null => null,
+      final Object v => MachineFactsResultNvidiaPlatform.fromWire(v as String),
+    },
+    locale: switch (json['locale']) {
+      null => null,
+      final Object v => (v as String),
+    },
+  );
+
+  final MachineInfo machine;
+
+  final String machineKind;
+
+  final bool hasNvidiaGpu;
+
+  final MachineFactsResultNvidiaPlatform? nvidiaPlatform;
+
+  final String? locale;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'machine': machine.toJson(),
+    'machine_kind': machineKind,
+    'has_nvidia_gpu': hasNvidiaGpu,
+    if (nvidiaPlatform != null) 'nvidia_platform': nvidiaPlatform!.wire,
+    if (locale != null) 'locale': locale,
+  };
+}
+
+/// Measured hardware; a key that was not measured is absent.
+final class MachineInfo implements JsonObject {
+  const MachineInfo({
+    this.osFamily,
+    this.osRelease,
+    this.nativeArch,
+    this.cpuModel,
+    this.ramGb,
+    this.gpuClass,
+    this.vendor,
+    this.wsl,
+    this.container,
+  });
+
+  factory MachineInfo.fromJson(Map<String, Object?> json) => MachineInfo(
+    osFamily: switch (json['os_family']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    osRelease: switch (json['os_release']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    nativeArch: switch (json['native_arch']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    cpuModel: switch (json['cpu_model']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    ramGb: switch (json['ram_gb']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    gpuClass: switch (json['gpu_class']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    vendor: switch (json['vendor']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    wsl: switch (json['wsl']) {
+      null => null,
+      final Object v => (v as bool),
+    },
+    container: switch (json['container']) {
+      null => null,
+      final Object v => (v as bool),
+    },
+  );
+
+  final String? osFamily;
+
+  final String? osRelease;
+
+  final String? nativeArch;
+
+  final String? cpuModel;
+
+  final int? ramGb;
+
+  final String? gpuClass;
+
+  final String? vendor;
+
+  final bool? wsl;
+
+  final bool? container;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (osFamily != null) 'os_family': osFamily,
+    if (osRelease != null) 'os_release': osRelease,
+    if (nativeArch != null) 'native_arch': nativeArch,
+    if (cpuModel != null) 'cpu_model': cpuModel,
+    if (ramGb != null) 'ram_gb': ramGb,
+    if (gpuClass != null) 'gpu_class': gpuClass,
+    if (vendor != null) 'vendor': vendor,
+    if (wsl != null) 'wsl': wsl,
+    if (container != null) 'container': container,
   };
 }
 
@@ -12147,7 +18579,7 @@ final class McpServerNameParams implements JsonObject {
   };
 }
 
-/// Safe projection of ``tools.mcp_tool_discovery.get_mcp_status`` rows.
+/// Safe projection of ``tools.mcp.discovery.get_mcp_status`` rows.
 final class McpServerRuntimeRow implements JsonObject {
   const McpServerRuntimeRow({
     required this.name,
@@ -12158,6 +18590,7 @@ final class McpServerRuntimeRow implements JsonObject {
     required this.status,
     required this.source,
     this.plugin,
+    this.needsAuth = false,
   });
 
   factory McpServerRuntimeRow.fromJson(
@@ -12178,6 +18611,10 @@ final class McpServerRuntimeRow implements JsonObject {
       null => null,
       final Object v => (v as String),
     },
+    needsAuth: switch (json['needs_auth']) {
+      null => false,
+      final Object v => (v as bool),
+    },
   );
 
   final String name;
@@ -12196,6 +18633,8 @@ final class McpServerRuntimeRow implements JsonObject {
 
   final String? plugin;
 
+  final bool needsAuth;
+
   @override
   Map<String, Object?> toJson() => {
     'name': name,
@@ -12206,6 +18645,7 @@ final class McpServerRuntimeRow implements JsonObject {
     'status': status.wire,
     'source': source.wire,
     if (plugin != null) 'plugin': plugin,
+    'needs_auth': needsAuth,
   };
 }
 
@@ -12671,7 +19111,7 @@ final class McpServersTestResult implements JsonObject {
 }
 
 /// ``prompt_turn._complete_turn_payload`` / ``session_auto_continue._emit_terminal_turn_error`` /
-/// ``agent_callbacks._mirror_subagent_to_child`` (child watch mirror: ``text`` only) /
+/// ``agent_callbacks._mirror_subagent_to_child`` (child watch mirror: ``text``, plus ``status`` for a completed child) /
 /// ``compute_host_bridge`` (``text`` + ``status``).
 final class MessageCompletePayload implements JsonObject {
   const MessageCompletePayload({
@@ -12681,6 +19121,7 @@ final class MessageCompletePayload implements JsonObject {
     this.reasoning,
     this.warning,
     this.responsePreviewed,
+    this.responseReused,
     this.responseTransformed,
     this.billing,
     this.failureReason,
@@ -12690,6 +19131,7 @@ final class MessageCompletePayload implements JsonObject {
     this.errorSurface,
     this.partial,
     this.persistedTurn,
+    this.paused,
   });
 
   factory MessageCompletePayload.fromJson(Map<String, Object?> json) =>
@@ -12715,6 +19157,10 @@ final class MessageCompletePayload implements JsonObject {
           final Object v => (v as String),
         },
         responsePreviewed: switch (json['response_previewed']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        responseReused: switch (json['response_reused']) {
           null => null,
           final Object v => (v as bool),
         },
@@ -12754,6 +19200,10 @@ final class MessageCompletePayload implements JsonObject {
           null => null,
           final Object v => PersistedTurn.fromJson(v as Map<String, Object?>),
         },
+        paused: switch (json['paused']) {
+          null => null,
+          final Object v => (v as bool),
+        },
       );
 
   final Object? text;
@@ -12767,6 +19217,8 @@ final class MessageCompletePayload implements JsonObject {
   final String? warning;
 
   final bool? responsePreviewed;
+
+  final bool? responseReused;
 
   final bool? responseTransformed;
 
@@ -12786,6 +19238,8 @@ final class MessageCompletePayload implements JsonObject {
 
   final PersistedTurn? persistedTurn;
 
+  final bool? paused;
+
   @override
   Map<String, Object?> toJson() => {
     if (text != null) 'text': text,
@@ -12794,6 +19248,7 @@ final class MessageCompletePayload implements JsonObject {
     if (reasoning != null) 'reasoning': reasoning,
     if (warning != null) 'warning': warning,
     if (responsePreviewed != null) 'response_previewed': responsePreviewed,
+    if (responseReused != null) 'response_reused': responseReused,
     if (responseTransformed != null)
       'response_transformed': responseTransformed,
     if (billing != null) 'billing': billing!.toJson(),
@@ -12804,6 +19259,74 @@ final class MessageCompletePayload implements JsonObject {
     if (errorSurface != null) 'error_surface': errorSurface!.toJson(),
     if (partial != null) 'partial': partial,
     if (persistedTurn != null) 'persisted_turn': persistedTurn!.toJson(),
+    if (paused != null) 'paused': paused,
+  };
+}
+
+/// ``message.delta``. A session-authority local-viewer turn also publishes ``text: null``: the
+/// reply segment boundary (the agent's ``stream_delta_callback(None)``, before tool lines) that
+/// closes the classic CLI's reply box. Every other viewer ignores an empty chunk.
+///
+/// A prompt turn stamps ``turn_id`` + ``segment`` (interim seals before it) + ``offset`` (UTF-16 code
+/// units of that segment already sent): a client drops a re-sent chunk it already applied.
+final class MessageDeltaPayload implements JsonObject {
+  const MessageDeltaPayload({
+    required this.text,
+    this.rendered,
+    this.verbose,
+    this.turnId,
+    this.segment,
+    this.offset,
+  });
+
+  factory MessageDeltaPayload.fromJson(Map<String, Object?> json) =>
+      MessageDeltaPayload(
+        text: switch (json['text']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        rendered: switch (json['rendered']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        verbose: switch (json['verbose']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        turnId: switch (json['turn_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        segment: switch (json['segment']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        offset: switch (json['offset']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+      );
+
+  final String? text;
+
+  final String? rendered;
+
+  final bool? verbose;
+
+  final String? turnId;
+
+  final int? segment;
+
+  final int? offset;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'text': text,
+    if (rendered != null) 'rendered': rendered,
+    if (verbose != null) 'verbose': verbose,
+    if (turnId != null) 'turn_id': turnId,
+    if (segment != null) 'segment': segment,
+    if (offset != null) 'offset': offset,
   };
 }
 
@@ -12812,6 +19335,8 @@ final class MessageInterimPayload implements JsonObject {
   const MessageInterimPayload({
     required this.text,
     required this.alreadyStreamed,
+    this.turnId,
+    this.segment,
   });
 
   factory MessageInterimPayload.fromJson(Map<String, Object?> json) =>
@@ -12822,16 +19347,30 @@ final class MessageInterimPayload implements JsonObject {
           'already_streamed',
           'MessageInterimPayload',
         ) as bool),
+        turnId: switch (json['turn_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        segment: switch (json['segment']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
       );
 
   final String text;
 
   final bool alreadyStreamed;
 
+  final String? turnId;
+
+  final int? segment;
+
   @override
   Map<String, Object?> toJson() => {
     'text': text,
     'already_streamed': alreadyStreamed,
+    if (turnId != null) 'turn_id': turnId,
+    if (segment != null) 'segment': segment,
   };
 }
 
@@ -12923,7 +19462,7 @@ final class MessageReactResult implements JsonObject {
   };
 }
 
-/// One persisted reaction row (``hermes_state_messages.set_message_reaction``); ``seen`` is
+/// One persisted reaction row (``MessageRepository.set_reaction``); ``seen`` is
 /// stamped once announced.
 final class MessageReaction implements JsonObject {
   const MessageReaction({
@@ -12998,6 +19537,64 @@ final class MessageReactionPayload implements JsonObject {
     'row_id': rowId,
     'reactions': [for (final e in reactions) e.toJson()],
     'role': role,
+  };
+}
+
+/// ``message.start``. Empty from the TUI gateway's emitters and for an ordinary admission;
+/// ``gateway/session_authority._stamp_claim`` adds an automation admission's async-result card
+/// (``session_automation.admission_display``: a background-process completion) and its model
+/// text, so a viewer that did not submit the turn paints the same header the submitter would.
+final class MessageStartPayload implements JsonObject {
+  const MessageStartPayload({
+    this.displayKind,
+    this.displayText,
+    this.notificationCategory,
+    this.text,
+    this.turnId,
+  });
+
+  factory MessageStartPayload.fromJson(Map<String, Object?> json) =>
+      MessageStartPayload(
+        displayKind: switch (json['display_kind']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        displayText: switch (json['display_text']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        notificationCategory: switch (json['notification_category']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        text: switch (json['text']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        turnId: switch (json['turn_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? displayKind;
+
+  final String? displayText;
+
+  final String? notificationCategory;
+
+  final String? text;
+
+  final String? turnId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (displayKind != null) 'display_kind': displayKind,
+    if (displayText != null) 'display_text': displayText,
+    if (notificationCategory != null)
+      'notification_category': notificationCategory,
+    if (text != null) 'text': text,
+    if (turnId != null) 'turn_id': turnId,
   };
 }
 
@@ -13132,6 +19729,8 @@ final class MoaReferencePayload implements JsonObject {
 final class ModelCapabilities implements JsonObject {
   const ModelCapabilities({
     required this.fast,
+    this.ultrafast = false,
+    this.daybreak = false,
     required this.reasoning,
     this.canDisableReasoning,
   });
@@ -13139,6 +19738,14 @@ final class ModelCapabilities implements JsonObject {
   factory ModelCapabilities.fromJson(Map<String, Object?> json) =>
       ModelCapabilities(
         fast: (_required(json, 'fast', 'ModelCapabilities') as bool),
+        ultrafast: switch (json['ultrafast']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        daybreak: switch (json['daybreak']) {
+          null => false,
+          final Object v => (v as bool),
+        },
         reasoning: (_required(json, 'reasoning', 'ModelCapabilities') as bool),
         canDisableReasoning: switch (json['can_disable_reasoning']) {
           null => null,
@@ -13148,6 +19755,10 @@ final class ModelCapabilities implements JsonObject {
 
   final bool fast;
 
+  final bool ultrafast;
+
+  final bool daybreak;
+
   final bool reasoning;
 
   final bool? canDisableReasoning;
@@ -13155,6 +19766,8 @@ final class ModelCapabilities implements JsonObject {
   @override
   Map<String, Object?> toJson() => {
     'fast': fast,
+    'ultrafast': ultrafast,
+    'daybreak': daybreak,
     'reasoning': reasoning,
     if (canDisableReasoning != null)
       'can_disable_reasoning': canDisableReasoning,
@@ -13238,6 +19851,13 @@ final class ModelOptionProvider implements JsonObject {
     this.freeTierPending,
     this.freeTierRow,
     this.unavailableModels,
+    this.planUsage,
+    this.usageMultipliers,
+    this.usageBasis,
+    this.usageBasisName,
+    this.usageFreeModels,
+    this.limit,
+    this.usage,
   });
 
   factory ModelOptionProvider.fromJson(Map<String, Object?> json) =>
@@ -13328,6 +19948,37 @@ final class ModelOptionProvider implements JsonObject {
           null => null,
           final Object v => (v as List<Object?>).cast<String>(),
         },
+        planUsage: switch (json['plan_usage']) {
+          null => null,
+          final Object v => PlanUsage.fromJson(v as Map<String, Object?>),
+        },
+        usageMultipliers: switch (json['usage_multipliers']) {
+          null => null,
+          final Object v => {
+            for (final e in (v as Map<String, Object?>).entries)
+              e.key: (e.value as num).toDouble(),
+          },
+        },
+        usageBasis: switch (json['usage_basis']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        usageBasisName: switch (json['usage_basis_name']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        usageFreeModels: switch (json['usage_free_models']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        limit: switch (json['limit']) {
+          null => null,
+          final Object v => ProviderLimit.fromJson(v as Map<String, Object?>),
+        },
+        usage: switch (json['usage']) {
+          null => null,
+          final Object v => ProviderUsage.fromJson(v as Map<String, Object?>),
+        },
       );
 
   final String slug;
@@ -13372,6 +20023,20 @@ final class ModelOptionProvider implements JsonObject {
 
   final List<String>? unavailableModels;
 
+  final PlanUsage? planUsage;
+
+  final Map<String, double>? usageMultipliers;
+
+  final String? usageBasis;
+
+  final String? usageBasisName;
+
+  final List<String>? usageFreeModels;
+
+  final ProviderLimit? limit;
+
+  final ProviderUsage? usage;
+
   @override
   Map<String, Object?> toJson() => {
     'slug': slug,
@@ -13399,6 +20064,16 @@ final class ModelOptionProvider implements JsonObject {
     if (freeTierPending != null) 'free_tier_pending': freeTierPending,
     if (freeTierRow != null) 'free_tier_row': freeTierRow,
     if (unavailableModels != null) 'unavailable_models': unavailableModels,
+    if (planUsage != null) 'plan_usage': planUsage!.toJson(),
+    if (usageMultipliers != null)
+      'usage_multipliers': {
+        for (final e in usageMultipliers!.entries) e.key: e.value,
+      },
+    if (usageBasis != null) 'usage_basis': usageBasis,
+    if (usageBasisName != null) 'usage_basis_name': usageBasisName,
+    if (usageFreeModels != null) 'usage_free_models': usageFreeModels,
+    if (limit != null) 'limit': limit!.toJson(),
+    if (usage != null) 'usage': usage!.toJson(),
   };
 }
 
@@ -13619,22 +20294,37 @@ final class NoticePayload implements JsonObject {
   Map<String, Object?> toJson() => {'message': message};
 }
 
+/// ``scope`` names what ended. ``session``: the emitting session no longer needs the notice (it left the
+/// Nous route, or its free model suppresses the line). ``account``: the account recovered, for every session
+/// of this backend/profile. A client showing one notice per key for many sessions withdraws only those claims
+/// and dismisses once no owner remains. Absent (older gateways): the notice is withdrawn outright.
 final class NotificationClearPayload implements JsonObject {
-  const NotificationClearPayload({required this.key});
+  const NotificationClearPayload({required this.key, this.scope});
 
   factory NotificationClearPayload.fromJson(Map<String, Object?> json) =>
       NotificationClearPayload(
         key: (_required(json, 'key', 'NotificationClearPayload') as String),
+        scope: switch (json['scope']) {
+          null => null,
+          final Object v => NotificationClearPayloadScope.fromWire(v as String),
+        },
       );
 
   final String key;
 
+  final NotificationClearPayloadScope? scope;
+
   @override
-  Map<String, Object?> toJson() => {'key': key};
+  Map<String, Object?> toJson() => {
+    'key': key,
+    if (scope != null) 'scope': scope!.wire,
+  };
 }
 
 /// ``agent/credits_tracker.py::AgentNotice`` via notice_callback, and ``server._await_agent_ready``'s
 /// slow-build notice. ``level``: info | warn | error | success; ``kind``: sticky | ttl | agent.
+/// ``detail``: the full text behind a short ``text`` (the low-disk auto-prune question): Desktop shows
+/// it in the toast's expandable body, the Ink TUI prints it into the transcript.
 final class NotificationShowPayload implements JsonObject {
   const NotificationShowPayload({
     required this.text,
@@ -13643,6 +20333,7 @@ final class NotificationShowPayload implements JsonObject {
     this.ttlMs,
     this.key,
     this.id,
+    this.detail,
   });
 
   factory NotificationShowPayload.fromJson(Map<String, Object?> json) =>
@@ -13662,6 +20353,10 @@ final class NotificationShowPayload implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        detail: switch (json['detail']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String text;
@@ -13676,6 +20371,8 @@ final class NotificationShowPayload implements JsonObject {
 
   final String? id;
 
+  final String? detail;
+
   @override
   Map<String, Object?> toJson() => {
     'text': text,
@@ -13684,6 +20381,138 @@ final class NotificationShowPayload implements JsonObject {
     if (ttlMs != null) 'ttl_ms': ttlMs,
     if (key != null) 'key': key,
     if (id != null) 'id': id,
+    if (detail != null) 'detail': detail,
+  };
+}
+
+/// ``agent.billing_usage.UsageBar``: one dollar bar (``topup`` has no cap, so total == remaining).
+final class NousUsageBar implements JsonObject {
+  const NousUsageBar({
+    required this.kind,
+    required this.remainingUsd,
+    required this.totalUsd,
+    this.spentUsd = 0.0,
+  });
+
+  factory NousUsageBar.fromJson(Map<String, Object?> json) => NousUsageBar(
+    kind: NousUsageBarKind.fromWire(
+      _required(json, 'kind', 'NousUsageBar') as String,
+    ),
+    remainingUsd: (_required(json, 'remaining_usd', 'NousUsageBar') as num)
+        .toDouble(),
+    totalUsd: (_required(json, 'total_usd', 'NousUsageBar') as num).toDouble(),
+    spentUsd: switch (json['spent_usd']) {
+      null => 0.0,
+      final Object v => (v as num).toDouble(),
+    },
+  );
+
+  final NousUsageBarKind kind;
+
+  final double remainingUsd;
+
+  final double totalUsd;
+
+  final double spentUsd;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'kind': kind.wire,
+    'remaining_usd': remainingUsd,
+    'total_usd': totalUsd,
+    'spent_usd': spentUsd,
+  };
+}
+
+/// ``agent.billing_usage.UsageModel`` in numbers: the classic CLI's two-bar Nous balance block.
+final class NousUsageDollars implements JsonObject {
+  const NousUsageDollars({
+    required this.available,
+    this.status = 'free',
+    this.planName,
+    this.renewsAt,
+    this.renewsDisplay,
+    this.subscriptionRemainingUsd,
+    this.topupRemainingUsd,
+    this.totalSpendableUsd,
+    this.planBar,
+    this.topupBar,
+  });
+
+  factory NousUsageDollars.fromJson(Map<String, Object?> json) =>
+      NousUsageDollars(
+        available: (_required(json, 'available', 'NousUsageDollars') as bool),
+        status: switch (json['status']) {
+          null => 'free',
+          final Object v => (v as String),
+        },
+        planName: switch (json['plan_name']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        renewsAt: switch (json['renews_at']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        renewsDisplay: switch (json['renews_display']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        subscriptionRemainingUsd: switch (json['subscription_remaining_usd']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        topupRemainingUsd: switch (json['topup_remaining_usd']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        totalSpendableUsd: switch (json['total_spendable_usd']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        planBar: switch (json['plan_bar']) {
+          null => null,
+          final Object v => NousUsageBar.fromJson(v as Map<String, Object?>),
+        },
+        topupBar: switch (json['topup_bar']) {
+          null => null,
+          final Object v => NousUsageBar.fromJson(v as Map<String, Object?>),
+        },
+      );
+
+  final bool available;
+
+  final String status;
+
+  final String? planName;
+
+  final String? renewsAt;
+
+  final String? renewsDisplay;
+
+  final double? subscriptionRemainingUsd;
+
+  final double? topupRemainingUsd;
+
+  final double? totalSpendableUsd;
+
+  final NousUsageBar? planBar;
+
+  final NousUsageBar? topupBar;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'available': available,
+    'status': status,
+    if (planName != null) 'plan_name': planName,
+    if (renewsAt != null) 'renews_at': renewsAt,
+    if (renewsDisplay != null) 'renews_display': renewsDisplay,
+    if (subscriptionRemainingUsd != null)
+      'subscription_remaining_usd': subscriptionRemainingUsd,
+    if (topupRemainingUsd != null) 'topup_remaining_usd': topupRemainingUsd,
+    if (totalSpendableUsd != null) 'total_spendable_usd': totalSpendableUsd,
+    if (planBar != null) 'plan_bar': planBar!.toJson(),
+    if (topupBar != null) 'topup_bar': topupBar!.toJson(),
   };
 }
 
@@ -13701,84 +20530,6 @@ final class OkResult implements JsonObject {
 
   @override
   Map<String, Object?> toJson() => {'ok': ok};
-}
-
-/// ``tui_gateway/onboarding_personalization.py`` — the facts agreed during onboarding.
-final class OnboardingAnswers implements JsonObject {
-  const OnboardingAnswers({
-    this.name,
-    this.context,
-    this.theme,
-    this.accent,
-    this.layout,
-    this.focus,
-    this.connectors,
-    this.plugins,
-  });
-
-  factory OnboardingAnswers.fromJson(Map<String, Object?> json) =>
-      OnboardingAnswers(
-        name: switch (json['name']) {
-          null => null,
-          final Object v => (v as String),
-        },
-        context: switch (json['context']) {
-          null => null,
-          final Object v => (v as String),
-        },
-        theme: switch (json['theme']) {
-          null => null,
-          final Object v => (v as String),
-        },
-        accent: switch (json['accent']) {
-          null => null,
-          final Object v => (v as String),
-        },
-        layout: switch (json['layout']) {
-          null => null,
-          final Object v => (v as String),
-        },
-        focus: switch (json['focus']) {
-          null => null,
-          final Object v => (v as List<Object?>).cast<String>(),
-        },
-        connectors: switch (json['connectors']) {
-          null => null,
-          final Object v => (v as List<Object?>).cast<String>(),
-        },
-        plugins: switch (json['plugins']) {
-          null => null,
-          final Object v => (v as List<Object?>).cast<String>(),
-        },
-      );
-
-  final String? name;
-
-  final String? context;
-
-  final String? theme;
-
-  final String? accent;
-
-  final String? layout;
-
-  final List<String>? focus;
-
-  final List<String>? connectors;
-
-  final List<String>? plugins;
-
-  @override
-  Map<String, Object?> toJson() => {
-    if (name != null) 'name': name,
-    if (context != null) 'context': context,
-    if (theme != null) 'theme': theme,
-    if (accent != null) 'accent': accent,
-    if (layout != null) 'layout': layout,
-    if (focus != null) 'focus': focus,
-    if (connectors != null) 'connectors': connectors,
-    if (plugins != null) 'plugins': plugins,
-  };
 }
 
 /// A catalog plugin curated for the onboarding card (``onboarding: true``) that this OS runs.
@@ -13845,85 +20596,309 @@ final class OnboardingCatalogPlugin implements JsonObject {
   };
 }
 
-/// ``created`` is false when an existing setup profile was found (and returned untouched).
-final class OnboardingEnsureSetupProfileResult implements JsonObject {
-  const OnboardingEnsureSetupProfileResult({
-    required this.name,
-    required this.path,
-    required this.created,
+/// ``agent/onboarding_record.py::_transition``: the run ``run_id`` stopped being in progress.
+/// ``stored_session_id`` is its chat at the compression tip. ``done``: the first-task card was answered;
+/// ``skipped``: Skip setup; ``replaced``: a rerun opened a new run; ``deleted``: its chat was deleted.
+final class OnboardingEndedPayload implements JsonObject {
+  const OnboardingEndedPayload({
+    required this.runId,
+    required this.storedSessionId,
+    required this.outcome,
   });
 
-  factory OnboardingEnsureSetupProfileResult.fromJson(
-    Map<String, Object?> json,
-  ) => OnboardingEnsureSetupProfileResult(
-    name: (_required(
-      json,
-      'name',
-      'OnboardingEnsureSetupProfileResult',
-    ) as String),
-    path: (_required(
-      json,
-      'path',
-      'OnboardingEnsureSetupProfileResult',
-    ) as String),
-    created: (_required(
-      json,
-      'created',
-      'OnboardingEnsureSetupProfileResult',
-    ) as bool),
-  );
+  factory OnboardingEndedPayload.fromJson(Map<String, Object?> json) =>
+      OnboardingEndedPayload(
+        runId: (_required(json, 'run_id', 'OnboardingEndedPayload') as String),
+        storedSessionId: (_required(
+          json,
+          'stored_session_id',
+          'OnboardingEndedPayload',
+        ) as String),
+        outcome: OnboardingOutcome.fromWire(
+          _required(json, 'outcome', 'OnboardingEndedPayload') as String,
+        ),
+      );
 
-  final String name;
+  final String runId;
 
-  final String path;
+  final String storedSessionId;
 
-  final bool created;
-
-  String get role => 'setup';
+  final OnboardingOutcome outcome;
 
   @override
   Map<String, Object?> toJson() => {
-    'name': name,
-    'path': path,
-    'created': created,
-    'role': 'setup',
+    'run_id': runId,
+    'stored_session_id': storedSessionId,
+    'outcome': outcome.wire,
   };
 }
 
-final class OnboardingResetSetupProfileResult implements JsonObject {
-  const OnboardingResetSetupProfileResult({
-    required this.name,
-    required this.path,
-    this.reset = true,
+enum OnboardingFactsSource {
+  local('local'),
+  remote('remote'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const OnboardingFactsSource(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static OnboardingFactsSource fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum OnboardingOutcome {
+  done('done'),
+  skipped('skipped'),
+  replaced('replaced'),
+  deleted('deleted'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const OnboardingOutcome(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static OnboardingOutcome fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+/// ``run``: onboarding opens on this launch (root config ``onboarding.run``, else a machine that
+/// never used Hermes). ``eligible``: this is the desktop's local backend and the welcome trial or a
+/// configured provider can carry the first chat.
+/// ``session_id``: the stored id of the onboarding chat still in progress, so a relaunch reopens it;
+/// ``run_id``: that run's id, which ``onboarding.ended`` names.
+final class OnboardingRunStateResult implements JsonObject {
+  const OnboardingRunStateResult({
+    required this.run,
+    required this.eligible,
+    this.sessionId,
+    this.runId,
   });
 
-  factory OnboardingResetSetupProfileResult.fromJson(
-    Map<String, Object?> json,
-  ) => OnboardingResetSetupProfileResult(
-    name: (_required(
-      json,
-      'name',
-      'OnboardingResetSetupProfileResult',
-    ) as String),
-    path: (_required(
-      json,
-      'path',
-      'OnboardingResetSetupProfileResult',
-    ) as String),
-    reset: switch (json['reset']) {
-      null => true,
-      final Object v => (v as bool),
-    },
-  );
+  factory OnboardingRunStateResult.fromJson(Map<String, Object?> json) =>
+      OnboardingRunStateResult(
+        run: (_required(json, 'run', 'OnboardingRunStateResult') as bool),
+        eligible:
+            (_required(json, 'eligible', 'OnboardingRunStateResult') as bool),
+        sessionId: switch (json['session_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        runId: switch (json['run_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
 
-  final String name;
+  final bool run;
 
-  final String path;
+  final bool eligible;
 
-  final bool reset;
+  final String? sessionId;
+
+  final String? runId;
 
   @override
-  Map<String, Object?> toJson() => {'name': name, 'path': path, 'reset': reset};
+  Map<String, Object?> toJson() => {
+    'run': run,
+    'eligible': eligible,
+    if (sessionId != null) 'session_id': sessionId,
+    if (runId != null) 'run_id': runId,
+  };
+}
+
+/// ``mark_profile_offered`` also latches ``onboarding.seen.profile_build_offered`` in the root config,
+/// so the first chat after onboarding gets the plain intro instead of the profile offer.
+final class OnboardingSetRunParams implements JsonObject {
+  const OnboardingSetRunParams({
+    required this.run,
+    this.markProfileOffered = false,
+  });
+
+  factory OnboardingSetRunParams.fromJson(Map<String, Object?> json) =>
+      OnboardingSetRunParams(
+        run: (_required(json, 'run', 'OnboardingSetRunParams') as bool),
+        markProfileOffered: switch (json['mark_profile_offered']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+      );
+
+  final bool run;
+
+  final bool markProfileOffered;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'run': run,
+    'mark_profile_offered': markProfileOffered,
+  };
+}
+
+final class OnboardingSkipParams implements JsonObject {
+  const OnboardingSkipParams({required this.sessionId, this.profile});
+
+  factory OnboardingSkipParams.fromJson(Map<String, Object?> json) =>
+      OnboardingSkipParams(
+        sessionId:
+            (_required(json, 'session_id', 'OnboardingSkipParams') as String),
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String sessionId;
+
+  final String? profile;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    if (profile != null) 'profile': profile,
+  };
+}
+
+final class OnboardingSkipResult implements JsonObject {
+  const OnboardingSkipResult({required this.skipped});
+
+  factory OnboardingSkipResult.fromJson(Map<String, Object?> json) =>
+      OnboardingSkipResult(
+        skipped: (_required(json, 'skipped', 'OnboardingSkipResult') as bool),
+      );
+
+  final bool skipped;
+
+  @override
+  Map<String, Object?> toJson() => {'skipped': skipped};
+}
+
+/// ``rerun``: start a new onboarding chat even when one is in progress (Settings, Run onboarding
+/// again; it never claims the welcome trial). ``fresh_launch``: the app's once-per-launch start; a run
+/// the app was closed on does not count, so its chat is deleted and the run starts over.
+/// ``facts_source``: whether the backend runs on the user's own computer. ``locale``: the desktop's UI
+/// language, preferred over the backend OS locale. ``assume_fresh``: as on ``onboarding.state``. A new
+/// run on a first install claims the welcome trial before its chat exists; a failed claim is error
+/// 5079 and leaves no guest and no chat. A claim that is blocked (another install took the trial) with
+/// no trial or provider to run on is error 5080 and opens no chat.
+final class OnboardingStartParams implements JsonObject {
+  const OnboardingStartParams({
+    this.rerun = false,
+    this.freshLaunch = false,
+    this.assumeFresh = false,
+    this.factsSource = OnboardingFactsSource.local,
+    this.locale,
+  });
+
+  factory OnboardingStartParams.fromJson(Map<String, Object?> json) =>
+      OnboardingStartParams(
+        rerun: switch (json['rerun']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        freshLaunch: switch (json['fresh_launch']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        assumeFresh: switch (json['assume_fresh']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        factsSource: switch (json['facts_source']) {
+          null => OnboardingFactsSource.local,
+          final Object v => OnboardingFactsSource.fromWire(v as String),
+        },
+        locale: switch (json['locale']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final bool rerun;
+
+  final bool freshLaunch;
+
+  final bool assumeFresh;
+
+  final OnboardingFactsSource factsSource;
+
+  final String? locale;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'rerun': rerun,
+    'fresh_launch': freshLaunch,
+    'assume_fresh': assumeFresh,
+    'facts_source': factsSource.wire,
+    if (locale != null) 'locale': locale,
+  };
+}
+
+/// ``session_id`` is the runtime id the client attaches to; ``resumed`` is true when an onboarding
+/// chat already in progress was reopened instead of a new one started. ``run_id`` names the run in
+/// ``onboarding.ended``.
+final class OnboardingStartResult implements JsonObject {
+  const OnboardingStartResult({
+    required this.sessionId,
+    required this.storedSessionId,
+    required this.resumed,
+    required this.runId,
+  });
+
+  factory OnboardingStartResult.fromJson(Map<String, Object?> json) =>
+      OnboardingStartResult(
+        sessionId:
+            (_required(json, 'session_id', 'OnboardingStartResult') as String),
+        storedSessionId: (_required(
+          json,
+          'stored_session_id',
+          'OnboardingStartResult',
+        ) as String),
+        resumed: (_required(json, 'resumed', 'OnboardingStartResult') as bool),
+        runId: (_required(json, 'run_id', 'OnboardingStartResult') as String),
+      );
+
+  final String sessionId;
+
+  final String storedSessionId;
+
+  final bool resumed;
+
+  final String runId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'stored_session_id': storedSessionId,
+    'resumed': resumed,
+    'run_id': runId,
+  };
+}
+
+/// ``assume_fresh``: the unpackaged desktop's ``--fresh-install`` launch; the backend treats this
+/// machine as one that never used Hermes. Packaged builds never send it.
+final class OnboardingStateParams implements JsonObject {
+  const OnboardingStateParams({this.assumeFresh = false});
+
+  factory OnboardingStateParams.fromJson(Map<String, Object?> json) =>
+      OnboardingStateParams(
+        assumeFresh: switch (json['assume_fresh']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+      );
+
+  final bool assumeFresh;
+
+  @override
+  Map<String, Object?> toJson() => {'assume_fresh': assumeFresh};
 }
 
 /// One unanswered server→client request (``server_requests.Request.snapshot``); the reconnecting
@@ -14277,7 +21252,7 @@ final class PeerRouteStatus implements JsonObject {
   };
 }
 
-/// One unresolved ``tools/approval.py`` gateway queue entry as ``server._approval_request_payload``
+/// One unresolved ``approval/gate.py`` gateway queue entry as ``server._approval_request_payload``
 /// renders it (command redacted; ``choices`` precomputed). The key set is owned by the approval tool.
 final class PendingApproval implements JsonObject {
   const PendingApproval({
@@ -14383,6 +21358,8 @@ final class PersistedTurn implements JsonObject {
     required this.complete,
     this.userRowId,
     this.finalAssistantRowId,
+    this.userRowIds,
+    this.submissionId,
   });
 
   factory PersistedTurn.fromJson(Map<String, Object?> json) => PersistedTurn(
@@ -14400,6 +21377,16 @@ final class PersistedTurn implements JsonObject {
       null => null,
       final Object v => (v as num).toInt(),
     },
+    userRowIds: switch (json['user_row_ids']) {
+      null => null,
+      final Object v => [
+        for (final e in v as List<Object?>) (e as num).toInt(),
+      ],
+    },
+    submissionId: switch (json['submission_id']) {
+      null => null,
+      final Object v => (v as String),
+    },
   );
 
   final List<int> rowIds;
@@ -14410,6 +21397,10 @@ final class PersistedTurn implements JsonObject {
 
   final int? finalAssistantRowId;
 
+  final List<int>? userRowIds;
+
+  final String? submissionId;
+
   @override
   Map<String, Object?> toJson() => {
     'row_ids': [for (final e in rowIds) e],
@@ -14417,6 +21408,8 @@ final class PersistedTurn implements JsonObject {
     if (userRowId != null) 'user_row_id': userRowId,
     if (finalAssistantRowId != null)
       'final_assistant_row_id': finalAssistantRowId,
+    if (userRowIds != null) 'user_row_ids': [for (final e in userRowIds!) e],
+    if (submissionId != null) 'submission_id': submissionId,
   };
 }
 
@@ -14465,6 +21458,7 @@ final class PetCellsParams implements JsonObject {
     this.state,
     this.cols,
     this.graphics = false,
+    this.terminal,
   });
 
   factory PetCellsParams.fromJson(Map<String, Object?> json) => PetCellsParams(
@@ -14484,6 +21478,10 @@ final class PetCellsParams implements JsonObject {
       null => false,
       final Object v => (v as bool),
     },
+    terminal: switch (json['terminal']) {
+      null => null,
+      final Object v => PetCellsParamsTerminal.fromWire(v as String),
+    },
   );
 
   final String? profile;
@@ -14494,12 +21492,15 @@ final class PetCellsParams implements JsonObject {
 
   final bool graphics;
 
+  final PetCellsParamsTerminal? terminal;
+
   @override
   Map<String, Object?> toJson() => {
     if (profile != null) 'profile': profile,
     if (state != null) 'state': state,
     if (cols != null) 'cols': cols,
     'graphics': graphics,
+    if (terminal != null) 'terminal': terminal!.wire,
   };
 }
 
@@ -15729,13 +22730,179 @@ final class PingResult implements JsonObject {
   Map<String, Object?> toJson() => {'pong': pong};
 }
 
+/// ``gateway/session_usage.py::plan_gauge``: a window plan's allowance for the status bar.
+final class PlanGauge implements JsonObject {
+  const PlanGauge({
+    required this.id,
+    required this.label,
+    required this.usedBp,
+    this.resetsAtMs,
+  });
+
+  factory PlanGauge.fromJson(Map<String, Object?> json) => PlanGauge(
+    id: (_required(json, 'id', 'PlanGauge') as String),
+    label: (_required(json, 'label', 'PlanGauge') as String),
+    usedBp: (_required(json, 'used_bp', 'PlanGauge') as num).toInt(),
+    resetsAtMs: switch (json['resets_at_ms']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+  );
+
+  final String id;
+
+  final String label;
+
+  final int usedBp;
+
+  final int? resetsAtMs;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'label': label,
+    'used_bp': usedBp,
+    if (resetsAtMs != null) 'resets_at_ms': resetsAtMs,
+  };
+}
+
+/// ``hermes_cli/model_picker_usage.py::PickerUsage.to_payload`` — usage-window plan chrome.
+final class PlanUsage implements JsonObject {
+  const PlanUsage({
+    required this.kind,
+    this.plan,
+    this.gauges,
+    this.subscriptionModelIds,
+    this.featuredModelIds,
+    this.pausedReason,
+    this.creditsPay,
+  });
+
+  factory PlanUsage.fromJson(Map<String, Object?> json) => PlanUsage(
+    kind: (_required(json, 'kind', 'PlanUsage') as String),
+    plan: switch (json['plan']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    gauges: switch (json['gauges']) {
+      null => null,
+      final Object v => [
+        for (final e in v as List<Object?>)
+          PlanUsageGauge.fromJson(e as Map<String, Object?>),
+      ],
+    },
+    subscriptionModelIds: switch (json['subscription_model_ids']) {
+      null => null,
+      final Object v => (v as List<Object?>).cast<String>(),
+    },
+    featuredModelIds: switch (json['featured_model_ids']) {
+      null => null,
+      final Object v => (v as List<Object?>).cast<String>(),
+    },
+    pausedReason: switch (json['paused_reason']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    creditsPay: switch (json['credits_pay']) {
+      null => null,
+      final Object v => (v as bool),
+    },
+  );
+
+  final String kind;
+
+  final String? plan;
+
+  final List<PlanUsageGauge>? gauges;
+
+  final List<String>? subscriptionModelIds;
+
+  final List<String>? featuredModelIds;
+
+  final String? pausedReason;
+
+  final bool? creditsPay;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'kind': kind,
+    if (plan != null) 'plan': plan,
+    if (gauges != null) 'gauges': [for (final e in gauges!) e.toJson()],
+    if (subscriptionModelIds != null)
+      'subscription_model_ids': subscriptionModelIds,
+    if (featuredModelIds != null) 'featured_model_ids': featuredModelIds,
+    if (pausedReason != null) 'paused_reason': pausedReason,
+    if (creditsPay != null) 'credits_pay': creditsPay,
+  };
+}
+
+/// One server allowance on ``ModelOptionProvider.plan_usage``, in the server's order. ``label`` is the
+/// server's id (``day`` / ``week`` / ``month`` / ``top_tier`` have client words; any other id shows
+/// ``title``). ``scope``: which models a full one stops (``all`` / ``top_tier``).
+final class PlanUsageGauge implements JsonObject {
+  const PlanUsageGauge({
+    required this.label,
+    required this.leftFraction,
+    required this.style,
+    this.resetsAtMs,
+    this.scope = 'all',
+    this.title = '',
+  });
+
+  factory PlanUsageGauge.fromJson(Map<String, Object?> json) => PlanUsageGauge(
+    label: (_required(json, 'label', 'PlanUsageGauge') as String),
+    leftFraction: (_required(json, 'left_fraction', 'PlanUsageGauge') as num)
+        .toDouble(),
+    style: (_required(json, 'style', 'PlanUsageGauge') as String),
+    resetsAtMs: switch (json['resets_at_ms']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    scope: switch (json['scope']) {
+      null => 'all',
+      final Object v => (v as String),
+    },
+    title: switch (json['title']) {
+      null => '',
+      final Object v => (v as String),
+    },
+  );
+
+  final String label;
+
+  final double leftFraction;
+
+  final String style;
+
+  final int? resetsAtMs;
+
+  final String scope;
+
+  final String title;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'label': label,
+    'left_fraction': leftFraction,
+    'style': style,
+    if (resetsAtMs != null) 'resets_at_ms': resetsAtMs,
+    'scope': scope,
+    'title': title,
+  };
+}
+
 /// What a plugin loaded mid-run does NOW vs later (``hermes_cli.plugins_activation``). ``activated_now``
-/// kinds (``{kind: [names]}``): ``gateway_commands`` (slash names), ``gateway_transforms`` / ``hooks`` (hook
+/// kinds (``{kind: [names]}``): ``gateway_commands`` (slash names), ``locales`` (``<lang>.<surface>``
+/// language-pack layers), ``gateway_transforms`` / ``hooks`` (hook
 /// names), ``callbacks`` (platforms / ``slack:<action_id>``) — live in the running gateway once it reloaded
 /// (``gateway_reloaded``). ``live_now``: the plugin's MCP servers (connected, with their tools, or the
 /// error) and skills, usable in every open chat of the profile from its next turn — the chats also get a
 /// note listing them. ``deferred`` kinds: ``tools`` (Python tool names) and ``prompt`` (section ids)
-/// apply from the next session.
+/// apply from the next session. ``missing_dependencies``: the plugin's declared Python requirements a
+/// running process cannot import (installed after it booted, or never); ``missing_in`` names which
+/// processes (``gateway``, ``backend`` = the Desktop / dashboard process) — only restarting them loads them.
+/// ``activated_now.provider``: a model-provider plugin whose current tree serves new sessions. ``load_error``: a
+/// model-provider plugin's updated tree failed to import (the previous version keeps serving).
 final class PluginActivation implements JsonObject {
   const PluginActivation({
     required this.name,
@@ -15743,6 +22910,9 @@ final class PluginActivation implements JsonObject {
     this.activatedNow,
     this.liveNow,
     this.deferred$,
+    this.missingDependencies,
+    this.missingIn,
+    this.loadError,
   });
 
   factory PluginActivation.fromJson(Map<String, Object?> json) =>
@@ -15767,6 +22937,21 @@ final class PluginActivation implements JsonObject {
               e.key: (e.value as List<Object?>).cast<String>(),
           },
         },
+        missingDependencies: switch (json['missing_dependencies']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        missingIn: switch (json['missing_in']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              PluginRestartTarget.fromWire(e as String),
+          ],
+        },
+        loadError: switch (json['load_error']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String name;
@@ -15779,6 +22964,12 @@ final class PluginActivation implements JsonObject {
 
   final Map<String, List<String>>? deferred$;
 
+  final List<String>? missingDependencies;
+
+  final List<PluginRestartTarget>? missingIn;
+
+  final String? loadError;
+
   @override
   Map<String, Object?> toJson() => {
     'name': name,
@@ -15788,7 +22979,187 @@ final class PluginActivation implements JsonObject {
     if (liveNow != null) 'live_now': liveNow!.toJson(),
     if (deferred$ != null)
       'deferred': {for (final e in deferred$!.entries) e.key: e.value},
+    if (missingDependencies != null)
+      'missing_dependencies': missingDependencies,
+    if (missingIn != null) 'missing_in': [for (final e in missingIn!) e.wire],
+    if (loadError != null) 'load_error': loadError,
   };
+}
+
+final class PluginCardDirectivePayload implements JsonObject {
+  const PluginCardDirectivePayload({required this.name, this.attrs});
+
+  factory PluginCardDirectivePayload.fromJson(Map<String, Object?> json) =>
+      PluginCardDirectivePayload(
+        name: (_required(json, 'name', 'PluginCardDirectivePayload') as String),
+        attrs: switch (json['attrs']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>).cast<String, String>(),
+        },
+      );
+
+  final String name;
+
+  final Map<String, String>? attrs;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'name': name,
+    if (attrs != null) 'attrs': attrs,
+  };
+}
+
+/// ``gateway.session_completion_notes`` after a plugin card's note row committed.
+final class PluginCardPayload implements JsonObject {
+  const PluginCardPayload({
+    required this.pluginId,
+    required this.cardId,
+    required this.text,
+    this.directive,
+  });
+
+  factory PluginCardPayload.fromJson(Map<String, Object?> json) =>
+      PluginCardPayload(
+        pluginId: (_required(json, 'plugin_id', 'PluginCardPayload') as String),
+        cardId: (_required(json, 'card_id', 'PluginCardPayload') as String),
+        text: (_required(json, 'text', 'PluginCardPayload') as String),
+        directive: switch (json['directive']) {
+          null => null,
+          final Object v => PluginCardDirectivePayload.fromJson(
+            v as Map<String, Object?>,
+          ),
+        },
+      );
+
+  final String pluginId;
+
+  final String cardId;
+
+  final String text;
+
+  final PluginCardDirectivePayload? directive;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'plugin_id': pluginId,
+    'card_id': cardId,
+    'text': text,
+    if (directive != null) 'directive': directive!.toJson(),
+  };
+}
+
+/// The fields an install needs: the same ones the embedded catalog picker posts on a pick.
+final class PluginCatalogLookupEntry implements JsonObject {
+  const PluginCatalogLookupEntry({
+    required this.name,
+    required this.repo,
+    required this.sha,
+    required this.subdir,
+    this.tier = 'community',
+  });
+
+  factory PluginCatalogLookupEntry.fromJson(Map<String, Object?> json) =>
+      PluginCatalogLookupEntry(
+        name: (_required(json, 'name', 'PluginCatalogLookupEntry') as String),
+        repo: (_required(json, 'repo', 'PluginCatalogLookupEntry') as String),
+        sha: (_required(json, 'sha', 'PluginCatalogLookupEntry') as String),
+        subdir:
+            (_required(json, 'subdir', 'PluginCatalogLookupEntry') as String),
+        tier: switch (json['tier']) {
+          null => 'community',
+          final Object v => (v as String),
+        },
+      );
+
+  final String name;
+
+  final String repo;
+
+  final String sha;
+
+  final String subdir;
+
+  final String tier;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'repo': repo,
+    'sha': sha,
+    'subdir': subdir,
+    'tier': tier,
+  };
+}
+
+final class PluginCatalogLookupParams implements JsonObject {
+  const PluginCatalogLookupParams({this.profile, required this.name});
+
+  factory PluginCatalogLookupParams.fromJson(Map<String, Object?> json) =>
+      PluginCatalogLookupParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        name: (_required(json, 'name', 'PluginCatalogLookupParams') as String),
+      );
+
+  final String? profile;
+
+  final String name;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'name': name,
+  };
+}
+
+/// ``found`` carries ``entry``. ``unknown`` covers a name the catalog doesn't list and one it removed;
+/// ``unavailable`` means neither the live catalog nor the in-tree fallback could be read.
+final class PluginCatalogLookupResult implements JsonObject {
+  const PluginCatalogLookupResult({required this.status, this.entry});
+
+  factory PluginCatalogLookupResult.fromJson(Map<String, Object?> json) =>
+      PluginCatalogLookupResult(
+        status: PluginCatalogLookupStatus.fromWire(
+          _required(json, 'status', 'PluginCatalogLookupResult') as String,
+        ),
+        entry: switch (json['entry']) {
+          null => null,
+          final Object v => PluginCatalogLookupEntry.fromJson(
+            v as Map<String, Object?>,
+          ),
+        },
+      );
+
+  final PluginCatalogLookupStatus status;
+
+  final PluginCatalogLookupEntry? entry;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'status': status.wire,
+    if (entry != null) 'entry': entry!.toJson(),
+  };
+}
+
+enum PluginCatalogLookupStatus {
+  found('found'),
+  invalidName('invalid_name'),
+  unknown('unknown'),
+  unavailable('unavailable'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const PluginCatalogLookupStatus(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static PluginCatalogLookupStatus fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
 }
 
 final class PluginLiveNow implements JsonObject {
@@ -15884,6 +23255,90 @@ final class PluginLiveSkill implements JsonObject {
   Map<String, Object?> toJson() => {'name': name, 'description': description};
 }
 
+enum PluginRestartTarget {
+  gateway('gateway'),
+  backend('backend'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const PluginRestartTarget(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static PluginRestartTarget fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+/// Open: the plugin's handler owns every other key. ``session_id`` names the session the call
+/// acts in and passes that session's authorization first.
+final class PluginRpcParams implements JsonObject {
+  const PluginRpcParams({this.sessionId});
+
+  factory PluginRpcParams.fromJson(Map<String, Object?> json) =>
+      PluginRpcParams(
+        sessionId: switch (json['session_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? sessionId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (sessionId != null) 'session_id': sessionId,
+  };
+}
+
+/// One security-scan finding (``hermes_cli.plugins_install_scan``) on a plugin tree the scan blocked.
+final class PluginScanFinding implements JsonObject {
+  const PluginScanFinding({
+    required this.patternId,
+    required this.severity,
+    required this.category,
+    required this.file,
+    required this.line,
+    required this.description,
+  });
+
+  factory PluginScanFinding.fromJson(Map<String, Object?> json) =>
+      PluginScanFinding(
+        patternId:
+            (_required(json, 'pattern_id', 'PluginScanFinding') as String),
+        severity: (_required(json, 'severity', 'PluginScanFinding') as String),
+        category: (_required(json, 'category', 'PluginScanFinding') as String),
+        file: (_required(json, 'file', 'PluginScanFinding') as String),
+        line: (_required(json, 'line', 'PluginScanFinding') as num).toInt(),
+        description:
+            (_required(json, 'description', 'PluginScanFinding') as String),
+      );
+
+  final String patternId;
+
+  final String severity;
+
+  final String category;
+
+  final String file;
+
+  final int line;
+
+  final String description;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'pattern_id': patternId,
+    'severity': severity,
+    'category': category,
+    'file': file,
+    'line': line,
+    'description': description,
+  };
+}
+
 final class PluginServerRow implements JsonObject {
   const PluginServerRow({
     required this.name,
@@ -15917,10 +23372,12 @@ final class PluginServerRow implements JsonObject {
 enum PluginServerState {
   connected('connected'),
   appNotRunning('app_not_running'),
+  hermesNotConnected('hermes_not_connected'),
   endpointUnavailable('endpoint_unavailable'),
   noInteractiveSession('no_interactive_session'),
   versionTooOld('version_too_old'),
   missingApp('missing_app'),
+  unsupportedGpu('unsupported_gpu'),
   unknown('unknown'),
 
   /// A value this client version does not know.
@@ -16041,14 +23498,128 @@ enum PluginSettingFieldType {
       values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
 }
 
+final class PluginToolsetRow implements JsonObject {
+  const PluginToolsetRow({
+    required this.key,
+    required this.label,
+    required this.description,
+    this.defaultPlatforms,
+  });
+
+  factory PluginToolsetRow.fromJson(Map<String, Object?> json) =>
+      PluginToolsetRow(
+        key: (_required(json, 'key', 'PluginToolsetRow') as String),
+        label: (_required(json, 'label', 'PluginToolsetRow') as String),
+        description:
+            (_required(json, 'description', 'PluginToolsetRow') as String),
+        defaultPlatforms: switch (json['default_platforms']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+      );
+
+  final String key;
+
+  final String label;
+
+  final String description;
+
+  final List<String>? defaultPlatforms;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'key': key,
+    'label': label,
+    'description': description,
+    if (defaultPlatforms != null) 'default_platforms': defaultPlatforms,
+  };
+}
+
+/// One plugin ``update_all`` tried. ``needs_review``: nothing changed because the update widens the
+/// plugin or its scan returned caution; the plugin's own ``update`` walks that review.
+final class PluginUpdateAllRow implements JsonObject {
+  const PluginUpdateAllRow({
+    required this.name,
+    required this.status,
+    this.detail = '',
+  });
+
+  factory PluginUpdateAllRow.fromJson(Map<String, Object?> json) =>
+      PluginUpdateAllRow(
+        name: (_required(json, 'name', 'PluginUpdateAllRow') as String),
+        status: PluginUpdateAllStatus.fromWire(
+          _required(json, 'status', 'PluginUpdateAllRow') as String,
+        ),
+        detail: switch (json['detail']) {
+          null => '',
+          final Object v => (v as String),
+        },
+      );
+
+  final String name;
+
+  final PluginUpdateAllStatus status;
+
+  final String detail;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'status': status.wire,
+    'detail': detail,
+  };
+}
+
+final class PluginUpdateAllSkip implements JsonObject {
+  const PluginUpdateAllSkip({required this.name, required this.reason});
+
+  factory PluginUpdateAllSkip.fromJson(Map<String, Object?> json) =>
+      PluginUpdateAllSkip(
+        name: (_required(json, 'name', 'PluginUpdateAllSkip') as String),
+        reason: (_required(json, 'reason', 'PluginUpdateAllSkip') as String),
+      );
+
+  final String name;
+
+  final String reason;
+
+  @override
+  Map<String, Object?> toJson() => {'name': name, 'reason': reason};
+}
+
+enum PluginUpdateAllStatus {
+  updated('updated'),
+  current('current'),
+  failed('failed'),
+  needsReview('needs_review'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const PluginUpdateAllStatus(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static PluginUpdateAllStatus fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
 enum PluginsAction {
   list('list'),
   toggle('toggle'),
   install('install'),
+  inspect('inspect'),
+  installDesktop('install_desktop'),
+  removeDesktop('remove_desktop'),
   update('update'),
   remove('remove'),
   settings('settings'),
   onboarding('onboarding'),
+  presence('presence'),
+  updateAll('update_all'),
+  autoUpdate('auto_update'),
 
   /// A value this client version does not know.
   $unknown('');
@@ -16074,7 +23645,11 @@ final class PluginsListParams implements JsonObject {
 }
 
 final class PluginsListResult implements JsonObject {
-  const PluginsListResult({required this.plugins});
+  const PluginsListResult({
+    required this.plugins,
+    this.toolsets,
+    this.portableMcpServers,
+  });
 
   factory PluginsListResult.fromJson(Map<String, Object?> json) =>
       PluginsListResult(
@@ -16086,20 +23661,45 @@ final class PluginsListResult implements JsonObject {
           ) as List<Object?>)
             LegacyPluginRow.fromJson(e as Map<String, Object?>),
         ],
+        toolsets: switch (json['toolsets']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              PluginToolsetRow.fromJson(e as Map<String, Object?>),
+          ],
+        },
+        portableMcpServers: switch (json['portable_mcp_servers']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
       );
 
   final List<LegacyPluginRow> plugins;
 
+  final List<PluginToolsetRow>? toolsets;
+
+  final List<String>? portableMcpServers;
+
   @override
   Map<String, Object?> toJson() => {
     'plugins': [for (final e in plugins) e.toJson()],
+    if (toolsets != null) 'toolsets': [for (final e in toolsets!) e.toJson()],
+    if (portableMcpServers != null) 'portable_mcp_servers': portableMcpServers,
   };
 }
 
 /// ``toggle``: ``key``/``name`` + ``enable``; ``install``: ``identifier``/``repo`` or ``catalog_name``
-/// (+ ``force``, ``enable``, ``ref``); ``update``: ``name`` (+ ``accept_capabilities`` to apply a re-pin
-/// that widened the plugin after the user confirmed the ``delta``); ``remove``: ``name`` (user installs only);
-/// ``settings``: ``key`` + ``values`` (``{setting_key: value}``, non-secret schema keys only).
+/// (+ ``force``, ``enable``, ``ref``, ``inspected_sha`` = the commit ``inspect`` read: a custom source with no
+/// ``ref`` whose branch moved since is refused); ``inspect``: ``identifier``/``repo`` or ``catalog_name``;
+/// ``install_desktop``: ``identifier``/``repo`` (any source ``install`` takes) or ``catalog_name``, always
+/// with ``ref`` (the commit ``inspect`` read and the dialog showed; another commit is refused) (+ ``force``) — the desktop half onto
+/// the host that serves this client; ``remove_desktop``: ``name``
+/// (+ ``force`` for a package's own half); ``update``: ``name`` (+ ``accept_capabilities`` to apply a re-pin
+/// that widened the plugin after the user confirmed the ``delta``, + ``force`` to apply an update whose
+/// security scan returned caution after the user saw the findings); ``remove``: ``name`` (user installs only);
+/// ``settings``: ``key`` + ``values`` (``{setting_key: value}``, non-secret schema keys only);
+/// ``presence``: ``names`` (catalog names, answered in that order); ``update_all``: no fields;
+/// ``auto_update``: ``enable`` to set ``plugins.auto_apply`` (omit to read it).
 final class PluginsManageParams implements JsonObject {
   const PluginsManageParams({
     this.profile,
@@ -16112,8 +23712,10 @@ final class PluginsManageParams implements JsonObject {
     this.catalogName,
     this.force,
     this.ref,
+    this.inspectedSha,
     this.acceptCapabilities,
     this.values,
+    this.names,
   });
 
   factory PluginsManageParams.fromJson(Map<String, Object?> json) =>
@@ -16158,6 +23760,10 @@ final class PluginsManageParams implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        inspectedSha: switch (json['inspected_sha']) {
+          null => null,
+          final Object v => (v as String),
+        },
         acceptCapabilities: switch (json['accept_capabilities']) {
           null => null,
           final Object v => (v as bool),
@@ -16165,6 +23771,10 @@ final class PluginsManageParams implements JsonObject {
         values: switch (json['values']) {
           null => null,
           final Object v => (v as Map<String, Object?>),
+        },
+        names: switch (json['names']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
         },
       );
 
@@ -16188,9 +23798,13 @@ final class PluginsManageParams implements JsonObject {
 
   final String? ref;
 
+  final String? inspectedSha;
+
   final bool? acceptCapabilities;
 
   final Map<String, Object?>? values;
+
+  final List<String>? names;
 
   @override
   Map<String, Object?> toJson() => {
@@ -16204,18 +23818,23 @@ final class PluginsManageParams implements JsonObject {
     if (catalogName != null) 'catalog_name': catalogName,
     if (force != null) 'force': force,
     if (ref != null) 'ref': ref,
+    if (inspectedSha != null) 'inspected_sha': inspectedSha,
     if (acceptCapabilities != null) 'accept_capabilities': acceptCapabilities,
     if (values != null) 'values': values,
+    if (names != null) 'names': names,
   };
 }
 
 /// ``list`` → ``plugins`` + counts; ``toggle`` → ``ok``/``unchanged``/``restart_required``/``name``
 /// (the canonical key written)/``plugin``; ``install`` → ``hermes_cli.plugins_cmd.dashboard_install_plugin``'s
-/// ok payload; ``toggle``/``install``/``update`` that loaded a plugin also carry ``gateway_reloaded`` (the
+/// ok payload; ``inspect`` → ``ok``/``agent``/``desktop``/``agent_name``/``desktop_name``/``sha`` (the commit
+/// read)/``warnings``/``insecure`` or ``ok=false`` + ``error``; ``toggle``/``install``/``update`` that loaded a plugin also carry ``gateway_reloaded`` (the
 /// running gateway picked it up and re-wired its handlers) and ``activation`` — the honest split of what is
-/// live now vs deferred, so ``restart_required`` is True only when no gateway answered; ``update`` → ``ok``/``unchanged``/``sha``, or ``ok=false`` + ``consent_required`` with the
+/// live now vs deferred, so ``restart_required`` is True only when no gateway answered or the running
+/// gateway/backend cannot import the plugin's Python dependencies (``activation.missing_dependencies``); ``update`` → ``ok``/``unchanged``/``sha``, or ``ok=false`` + ``consent_required`` with the
 /// ``delta`` (``{surface: [added...]}``) / ``delta_lines`` a widened pin adds — nothing changed until the
-/// client retries with ``accept_capabilities``; ``remove`` → ``ok``/``name`` plus
+/// client retries with ``accept_capabilities`` — or ``ok=false`` + ``scan_blocked`` with ``scan_verdict`` /
+/// ``scan_findings`` (retry a caution verdict with ``force``); ``remove`` → ``ok``/``name`` plus
 /// ``cleared_memory_provider`` when the removed plugin was the live ``memory.provider``.
 final class PluginsManageResult implements JsonObject {
   const PluginsManageResult({
@@ -16234,15 +23853,33 @@ final class PluginsManageResult implements JsonObject {
     this.warnings,
     this.missingEnv,
     this.pythonDependencies,
+    this.knownIssues,
     this.afterInstallPath,
     this.enabled,
     this.sha,
     this.consentRequired,
     this.delta,
     this.deltaLines,
+    this.scanBlocked,
+    this.scanVerdict,
+    this.scanFindings,
     this.error,
     this.written,
     this.onboarding,
+    this.presence,
+    this.agent,
+    this.desktop,
+    this.agentName,
+    this.desktopName,
+    this.insecure,
+    this.path,
+    this.pairedWithAgent,
+    this.unpairedFrom,
+    this.results,
+    this.skipped,
+    this.current,
+    this.autoApply,
+    this.checkHours,
   });
 
   factory PluginsManageResult.fromJson(Map<String, Object?> json) =>
@@ -16312,6 +23949,10 @@ final class PluginsManageResult implements JsonObject {
           null => null,
           final Object v => (v as List<Object?>).cast<String>(),
         },
+        knownIssues: switch (json['known_issues']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
         afterInstallPath: switch (json['after_install_path']) {
           null => null,
           final Object v => (v as String),
@@ -16339,6 +23980,21 @@ final class PluginsManageResult implements JsonObject {
           null => null,
           final Object v => (v as List<Object?>).cast<String>(),
         },
+        scanBlocked: switch (json['scan_blocked']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        scanVerdict: switch (json['scan_verdict']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        scanFindings: switch (json['scan_findings']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              PluginScanFinding.fromJson(e as Map<String, Object?>),
+          ],
+        },
         error: switch (json['error']) {
           null => null,
           final Object v => (v as String),
@@ -16353,6 +24009,71 @@ final class PluginsManageResult implements JsonObject {
             for (final e in v as List<Object?>)
               OnboardingCatalogPlugin.fromJson(e as Map<String, Object?>),
           ],
+        },
+        presence: switch (json['presence']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              CatalogPluginPresence.fromJson(e as Map<String, Object?>),
+          ],
+        },
+        agent: switch (json['agent']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        desktop: switch (json['desktop']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        agentName: switch (json['agent_name']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        desktopName: switch (json['desktop_name']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        insecure: switch (json['insecure']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        path: switch (json['path']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        pairedWithAgent: switch (json['paired_with_agent']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        unpairedFrom: switch (json['unpaired_from']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        results: switch (json['results']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              PluginUpdateAllRow.fromJson(e as Map<String, Object?>),
+          ],
+        },
+        skipped: switch (json['skipped']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              PluginUpdateAllSkip.fromJson(e as Map<String, Object?>),
+          ],
+        },
+        current: switch (json['current']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        autoApply: switch (json['auto_apply']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        checkHours: switch (json['check_hours']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
         },
       );
 
@@ -16386,6 +24107,8 @@ final class PluginsManageResult implements JsonObject {
 
   final List<String>? pythonDependencies;
 
+  final List<String>? knownIssues;
+
   final String? afterInstallPath;
 
   final bool? enabled;
@@ -16398,11 +24121,45 @@ final class PluginsManageResult implements JsonObject {
 
   final List<String>? deltaLines;
 
+  final bool? scanBlocked;
+
+  final String? scanVerdict;
+
+  final List<PluginScanFinding>? scanFindings;
+
   final String? error;
 
   final List<String>? written;
 
   final List<OnboardingCatalogPlugin>? onboarding;
+
+  final List<CatalogPluginPresence>? presence;
+
+  final bool? agent;
+
+  final bool? desktop;
+
+  final String? agentName;
+
+  final String? desktopName;
+
+  final bool? insecure;
+
+  final String? path;
+
+  final bool? pairedWithAgent;
+
+  final String? unpairedFrom;
+
+  final List<PluginUpdateAllRow>? results;
+
+  final List<PluginUpdateAllSkip>? skipped;
+
+  final int? current;
+
+  final bool? autoApply;
+
+  final double? checkHours;
 
   @override
   Map<String, Object?> toJson() => {
@@ -16422,6 +24179,7 @@ final class PluginsManageResult implements JsonObject {
     if (warnings != null) 'warnings': warnings,
     if (missingEnv != null) 'missing_env': missingEnv,
     if (pythonDependencies != null) 'python_dependencies': pythonDependencies,
+    if (knownIssues != null) 'known_issues': knownIssues,
     if (afterInstallPath != null) 'after_install_path': afterInstallPath,
     if (enabled != null) 'enabled': enabled,
     if (sha != null) 'sha': sha,
@@ -16429,10 +24187,28 @@ final class PluginsManageResult implements JsonObject {
     if (delta != null)
       'delta': {for (final e in delta!.entries) e.key: e.value},
     if (deltaLines != null) 'delta_lines': deltaLines,
+    if (scanBlocked != null) 'scan_blocked': scanBlocked,
+    if (scanVerdict != null) 'scan_verdict': scanVerdict,
+    if (scanFindings != null)
+      'scan_findings': [for (final e in scanFindings!) e.toJson()],
     if (error != null) 'error': error,
     if (written != null) 'written': written,
     if (onboarding != null)
       'onboarding': [for (final e in onboarding!) e.toJson()],
+    if (presence != null) 'presence': [for (final e in presence!) e.toJson()],
+    if (agent != null) 'agent': agent,
+    if (desktop != null) 'desktop': desktop,
+    if (agentName != null) 'agent_name': agentName,
+    if (desktopName != null) 'desktop_name': desktopName,
+    if (insecure != null) 'insecure': insecure,
+    if (path != null) 'path': path,
+    if (pairedWithAgent != null) 'paired_with_agent': pairedWithAgent,
+    if (unpairedFrom != null) 'unpaired_from': unpairedFrom,
+    if (results != null) 'results': [for (final e in results!) e.toJson()],
+    if (skipped != null) 'skipped': [for (final e in skipped!) e.toJson()],
+    if (current != null) 'current': current,
+    if (autoApply != null) 'auto_apply': autoApply,
+    if (checkHours != null) 'check_hours': checkHours,
   };
 }
 
@@ -16450,6 +24226,8 @@ final class PreviewActRequestParams implements JsonObject {
     this.to,
     this.amount,
     this.max,
+    this.allowShortcut,
+    this.vault,
   });
 
   factory PreviewActRequestParams.fromJson(
@@ -16494,6 +24272,16 @@ final class PreviewActRequestParams implements JsonObject {
       null => null,
       final Object v => (v as num).toInt(),
     },
+    allowShortcut: switch (json['allow_shortcut']) {
+      null => null,
+      final Object v => (v as bool),
+    },
+    vault: switch (json['vault']) {
+      null => null,
+      final Object v => PreviewVaultOperation.fromJson(
+        v as Map<String, Object?>,
+      ),
+    },
   );
 
   final String sessionId;
@@ -16518,6 +24306,10 @@ final class PreviewActRequestParams implements JsonObject {
 
   final int? max;
 
+  final bool? allowShortcut;
+
+  final PreviewVaultOperation? vault;
+
   @override
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
@@ -16531,10 +24323,12 @@ final class PreviewActRequestParams implements JsonObject {
     if (to != null) 'to': to,
     if (amount != null) 'amount': amount,
     if (max != null) 'max': max,
+    if (allowShortcut != null) 'allow_shortcut': allowShortcut,
+    if (vault != null) 'vault': vault!.toJson(),
   };
 }
 
-/// ``tools/preview_tool.py`` / ``tools/close_preview_tool.py``; ``url`` '' closes every tab.
+/// ``tools/preview_tool.py``; ``url`` '' closes every tab.
 final class PreviewClosePayload implements JsonObject {
   const PreviewClosePayload({this.url = ''});
 
@@ -16655,7 +24449,44 @@ final class PreviewRestartProgressPayload implements JsonObject {
   };
 }
 
-/// ``tools/process_registry.py::list_sessions`` row plus the gateway's ``output_tail``.
+/// Internal vault transport, never arguments exposed to the model.
+final class PreviewVaultOperation implements JsonObject {
+  const PreviewVaultOperation({
+    required this.operation,
+    this.target,
+    this.expression,
+  });
+
+  factory PreviewVaultOperation.fromJson(Map<String, Object?> json) =>
+      PreviewVaultOperation(
+        operation: PreviewVaultOperationOperation.fromWire(
+          _required(json, 'operation', 'PreviewVaultOperation') as String,
+        ),
+        target: switch (json['target']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        expression: switch (json['expression']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final PreviewVaultOperationOperation operation;
+
+  final String? target;
+
+  final String? expression;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'operation': operation.wire,
+    if (target != null) 'target': target,
+    if (expression != null) 'expression': expression,
+  };
+}
+
+/// ``terminal_backends/process_registry.py::list_sessions`` row plus the gateway's ``output_tail``.
 final class ProcessEntry implements JsonObject {
   const ProcessEntry({
     required this.sessionId,
@@ -16674,6 +24505,7 @@ final class ProcessEntry implements JsonObject {
     this.notifyOnComplete,
     this.exitCode,
     this.exitedAt,
+    this.startedEpoch,
     this.completionReason,
     this.detached,
   });
@@ -16740,6 +24572,10 @@ final class ProcessEntry implements JsonObject {
       null => null,
       final Object v => (v as num).toDouble(),
     },
+    startedEpoch: switch (json['started_epoch']) {
+      null => null,
+      final Object v => (v as num).toDouble(),
+    },
     completionReason: switch (json['completion_reason']) {
       null => null,
       final Object v => (v as String),
@@ -16782,6 +24618,8 @@ final class ProcessEntry implements JsonObject {
 
   final double? exitedAt;
 
+  final double? startedEpoch;
+
   final String? completionReason;
 
   final bool? detached;
@@ -16804,6 +24642,7 @@ final class ProcessEntry implements JsonObject {
     if (notifyOnComplete != null) 'notify_on_complete': notifyOnComplete,
     if (exitCode != null) 'exit_code': exitCode,
     if (exitedAt != null) 'exited_at': exitedAt,
+    if (startedEpoch != null) 'started_epoch': startedEpoch,
     if (completionReason != null) 'completion_reason': completionReason,
     if (detached != null) 'detached': detached,
   };
@@ -16841,7 +24680,7 @@ final class ProcessKillParams implements JsonObject {
   };
 }
 
-/// ``tools/process_registry.py::kill_process`` snapshot; ``error`` rides on the failure statuses.
+/// ``terminal_backends/process_registry.py::kill_process`` snapshot; ``error`` rides on the failure statuses.
 final class ProcessKillResult implements JsonObject {
   const ProcessKillResult({
     required this.status,
@@ -17011,17 +24850,26 @@ final class ProcessStopParams implements JsonObject {
 }
 
 final class ProcessStopResult implements JsonObject {
-  const ProcessStopResult({required this.killed});
+  const ProcessStopResult({required this.killed, this.delegations = 0});
 
   factory ProcessStopResult.fromJson(Map<String, Object?> json) =>
       ProcessStopResult(
         killed: (_required(json, 'killed', 'ProcessStopResult') as num).toInt(),
+        delegations: switch (json['delegations']) {
+          null => 0,
+          final Object v => (v as num).toInt(),
+        },
       );
 
   final int killed;
 
+  final int delegations;
+
   @override
-  Map<String, Object?> toJson() => {'killed': killed};
+  Map<String, Object?> toJson() => {
+    'killed': killed,
+    'delegations': delegations,
+  };
 }
 
 /// The profile's "Bot Chat" registry row; ``resolved_id`` is the live compression tip.
@@ -17035,6 +24883,7 @@ final class ProfileCanonicalSession implements JsonObject {
     this.startedAt = 0,
     this.lastActive = 0,
     this.messageCount = 0,
+    this.liveMessageCount,
   });
 
   factory ProfileCanonicalSession.fromJson(Map<String, Object?> json) =>
@@ -17069,6 +24918,10 @@ final class ProfileCanonicalSession implements JsonObject {
           null => 0,
           final Object v => (v as num).toInt(),
         },
+        liveMessageCount: switch (json['live_message_count']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
       );
 
   final String id;
@@ -17087,6 +24940,8 @@ final class ProfileCanonicalSession implements JsonObject {
 
   final int messageCount;
 
+  final int? liveMessageCount;
+
   @override
   Map<String, Object?> toJson() => {
     'id': id,
@@ -17097,10 +24952,147 @@ final class ProfileCanonicalSession implements JsonObject {
     'started_at': startedAt,
     'last_active': lastActive,
     'message_count': messageCount,
+    if (liveMessageCount != null) 'live_message_count': liveMessageCount,
   };
 }
 
-/// What was copied from the launch profile; ``auth`` is ``"shared"`` under ``share_auth``.
+/// What ``hermes profile create`` prints about a new profile, read on the machine (and in the
+/// profile scope) that made it: built after a local create, or sent by the gateway that made it
+/// (``profiles.create`` with ``report``). The contract uses this type itself; a stdlib dataclass, so a
+/// local create never loads pydantic. A client treats a receipt missing a field, or with a wrong type,
+/// as an unknown outcome.
+final class ProfileCreateReceipt implements JsonObject {
+  const ProfileCreateReceipt({
+    required this.path,
+    required this.displayPath,
+    required this.launchLabel,
+    required this.sourceLabel,
+    required this.skillsSynced,
+    required this.skillsOptedOut,
+    required this.aliasPath,
+    required this.aliasCollision,
+    required this.mirrored,
+    required this.warnings,
+    required this.clonedPlugins,
+    required this.memoryProvider,
+    required this.channelsLeftBehind,
+    required this.sharedChannels,
+    required this.servedNow,
+  });
+
+  factory ProfileCreateReceipt.fromJson(Map<String, Object?> json) =>
+      ProfileCreateReceipt(
+        path: (_required(json, 'path', 'ProfileCreateReceipt') as String),
+        displayPath:
+            (_required(json, 'display_path', 'ProfileCreateReceipt') as String),
+        launchLabel:
+            (_required(json, 'launch_label', 'ProfileCreateReceipt') as String),
+        sourceLabel:
+            (_required(json, 'source_label', 'ProfileCreateReceipt') as String),
+        skillsSynced: switch (json['skills_synced']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        skillsOptedOut: (_required(
+          json,
+          'skills_opted_out',
+          'ProfileCreateReceipt',
+        ) as bool),
+        aliasPath: switch (json['alias_path']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        aliasCollision: switch (json['alias_collision']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        mirrored: (_required(
+          json,
+          'mirrored',
+          'ProfileCreateReceipt',
+        ) as Map<String, Object?>).cast<String, Object?>(),
+        warnings: (_required(
+          json,
+          'warnings',
+          'ProfileCreateReceipt',
+        ) as List<Object?>).cast<String>(),
+        clonedPlugins: (_required(
+          json,
+          'cloned_plugins',
+          'ProfileCreateReceipt',
+        ) as List<Object?>).cast<String>(),
+        memoryProvider: switch (json['memory_provider']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        channelsLeftBehind: (_required(
+          json,
+          'channels_left_behind',
+          'ProfileCreateReceipt',
+        ) as List<Object?>).cast<String>(),
+        sharedChannels: (_required(
+          json,
+          'shared_channels',
+          'ProfileCreateReceipt',
+        ) as List<Object?>).cast<String>(),
+        servedNow: switch (json['served_now']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+      );
+
+  final String path;
+
+  final String displayPath;
+
+  final String launchLabel;
+
+  final String sourceLabel;
+
+  final int? skillsSynced;
+
+  final bool skillsOptedOut;
+
+  final String? aliasPath;
+
+  final String? aliasCollision;
+
+  final Map<String, Object?> mirrored;
+
+  final List<String> warnings;
+
+  final List<String> clonedPlugins;
+
+  final String? memoryProvider;
+
+  final List<String> channelsLeftBehind;
+
+  final List<String> sharedChannels;
+
+  final bool? servedNow;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'path': path,
+    'display_path': displayPath,
+    'launch_label': launchLabel,
+    'source_label': sourceLabel,
+    'skills_synced': skillsSynced,
+    'skills_opted_out': skillsOptedOut,
+    'alias_path': aliasPath,
+    'alias_collision': aliasCollision,
+    'mirrored': mirrored,
+    'warnings': warnings,
+    'cloned_plugins': clonedPlugins,
+    'memory_provider': memoryProvider,
+    'channels_left_behind': channelsLeftBehind,
+    'shared_channels': sharedChannels,
+    'served_now': servedNow,
+  };
+}
+
+/// What was copied from the launch profile; ``auth`` is ``"shared"`` when the new profile has no
+/// auth.json of its own and reads the default root's.
 final class ProfileMirrored implements JsonObject {
   const ProfileMirrored({
     this.env = false,
@@ -17224,7 +25216,6 @@ final class ProfileRow implements JsonObject {
     this.displayName = '',
     this.skillCount = 0,
     this.previousNames,
-    this.role,
     this.lastSession,
     this.workerSession,
     this.canonicalSession,
@@ -17263,10 +25254,6 @@ final class ProfileRow implements JsonObject {
     previousNames: switch (json['previous_names']) {
       null => null,
       final Object v => (v as List<Object?>).cast<String>(),
-    },
-    role: switch (json['role']) {
-      null => null,
-      final Object v => (v as String),
     },
     lastSession: switch (json['last_session']) {
       null => null,
@@ -17321,8 +25308,6 @@ final class ProfileRow implements JsonObject {
 
   final List<String>? previousNames;
 
-  final String? role;
-
   final ProfileSessionPreview? lastSession;
 
   final ProfileWorkerSession? workerSession;
@@ -17346,7 +25331,6 @@ final class ProfileRow implements JsonObject {
     'display_name': displayName,
     'skill_count': skillCount,
     if (previousNames != null) 'previous_names': previousNames,
-    if (role != null) 'role': role,
     if (lastSession != null) 'last_session': lastSession!.toJson(),
     if (workerSession != null) 'worker_session': workerSession!.toJson(),
     if (canonicalSession != null)
@@ -17369,6 +25353,7 @@ final class ProfileSessionPreview implements JsonObject {
     this.startedAt = 0,
     this.lastActive = 0,
     this.messageCount = 0,
+    this.liveMessageCount,
   });
 
   factory ProfileSessionPreview.fromJson(Map<String, Object?> json) =>
@@ -17394,6 +25379,10 @@ final class ProfileSessionPreview implements JsonObject {
           null => 0,
           final Object v => (v as num).toInt(),
         },
+        liveMessageCount: switch (json['live_message_count']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
       );
 
   final String id;
@@ -17408,6 +25397,8 @@ final class ProfileSessionPreview implements JsonObject {
 
   final int messageCount;
 
+  final int? liveMessageCount;
+
   @override
   Map<String, Object?> toJson() => {
     'id': id,
@@ -17416,6 +25407,7 @@ final class ProfileSessionPreview implements JsonObject {
     'started_at': startedAt,
     'last_active': lastActive,
     'message_count': messageCount,
+    if (liveMessageCount != null) 'live_message_count': liveMessageCount,
   };
 }
 
@@ -17720,8 +25712,9 @@ final class ProfilesConfigureResult implements JsonObject {
   };
 }
 
-/// ``clone_from`` omitted = fresh profile + bundled skills; ``mirror_credentials`` defaults on
-/// so a headless bot has a provider.
+/// ``clone_from`` omitted = fresh profile + bundled skills (with ``clone_all``: a full copy of the
+/// active profile, no bundled skills); ``mirror_credentials`` and
+/// ``share_auth`` default on (the bot page's defaults) so a headless bot has a provider.
 final class ProfilesCreateParams implements JsonObject {
   const ProfilesCreateParams({
     this.profile,
@@ -17737,6 +25730,9 @@ final class ProfilesCreateParams implements JsonObject {
     this.provider,
     this.shareAuth,
     this.mirrorCredentials,
+    this.cloneConfig,
+    this.syncImports,
+    this.report,
   });
 
   factory ProfilesCreateParams.fromJson(Map<String, Object?> json) =>
@@ -17790,6 +25786,18 @@ final class ProfilesCreateParams implements JsonObject {
           null => null,
           final Object v => v,
         },
+        cloneConfig: switch (json['clone_config']) {
+          null => null,
+          final Object v => v,
+        },
+        syncImports: switch (json['sync_imports']) {
+          null => null,
+          final Object v => v,
+        },
+        report: switch (json['report']) {
+          null => null,
+          final Object v => v,
+        },
       );
 
   final String? profile;
@@ -17818,6 +25826,12 @@ final class ProfilesCreateParams implements JsonObject {
 
   final Object? mirrorCredentials;
 
+  final Object? cloneConfig;
+
+  final Object? syncImports;
+
+  final Object? report;
+
   @override
   Map<String, Object?> toJson() => {
     if (profile != null) 'profile': profile,
@@ -17833,6 +25847,9 @@ final class ProfilesCreateParams implements JsonObject {
     if (provider != null) 'provider': provider,
     if (shareAuth != null) 'share_auth': shareAuth,
     if (mirrorCredentials != null) 'mirror_credentials': mirrorCredentials,
+    if (cloneConfig != null) 'clone_config': cloneConfig,
+    if (syncImports != null) 'sync_imports': syncImports,
+    if (report != null) 'report': report,
   };
 }
 
@@ -17844,6 +25861,8 @@ final class ProfilesCreateResult implements JsonObject {
     this.soulWritten = false,
     this.modelSet = false,
     required this.mirrored,
+    this.warnings = const [],
+    this.receipt,
   });
 
   factory ProfilesCreateResult.fromJson(Map<String, Object?> json) =>
@@ -17866,6 +25885,16 @@ final class ProfilesCreateResult implements JsonObject {
           _required(json, 'mirrored', 'ProfilesCreateResult')
               as Map<String, Object?>,
         ),
+        warnings: switch (json['warnings']) {
+          null => const [],
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        receipt: switch (json['receipt']) {
+          null => null,
+          final Object v => ProfileCreateReceipt.fromJson(
+            v as Map<String, Object?>,
+          ),
+        },
       );
 
   final bool ok;
@@ -17880,6 +25909,10 @@ final class ProfilesCreateResult implements JsonObject {
 
   final ProfileMirrored mirrored;
 
+  final List<String> warnings;
+
+  final ProfileCreateReceipt? receipt;
+
   @override
   Map<String, Object?> toJson() => {
     'ok': ok,
@@ -17888,6 +25921,8 @@ final class ProfilesCreateResult implements JsonObject {
     'soul_written': soulWritten,
     'model_set': modelSet,
     'mirrored': mirrored.toJson(),
+    'warnings': warnings,
+    if (receipt != null) 'receipt': receipt!.toJson(),
   };
 }
 
@@ -18078,9 +26113,14 @@ final class ProfilesListParams implements JsonObject {
   };
 }
 
-/// ``bot_mode_protocol`` tells clients this backend injects the teammate protocol itself.
+/// ``bot_mode_protocol`` tells clients this backend injects the teammate protocol itself;
+/// ``install_id`` (as on ``/api/status``) names the machine that answered.
 final class ProfilesListResult implements JsonObject {
-  const ProfilesListResult({this.profiles, this.botModeProtocol = true});
+  const ProfilesListResult({
+    this.profiles,
+    this.botModeProtocol = true,
+    this.installId = '',
+  });
 
   factory ProfilesListResult.fromJson(Map<String, Object?> json) =>
       ProfilesListResult(
@@ -18095,81 +26135,23 @@ final class ProfilesListResult implements JsonObject {
           null => true,
           final Object v => (v as bool),
         },
+        installId: switch (json['install_id']) {
+          null => '',
+          final Object v => (v as String),
+        },
       );
 
   final List<ProfileRow>? profiles;
 
   final bool botModeProtocol;
 
+  final String installId;
+
   @override
   Map<String, Object?> toJson() => {
     if (profiles != null) 'profiles': [for (final e in profiles!) e.toJson()],
     'bot_mode_protocol': botModeProtocol,
-  };
-}
-
-final class ProfilesRememberOnboardingParams implements JsonObject {
-  const ProfilesRememberOnboardingParams({this.profile, this.answers});
-
-  factory ProfilesRememberOnboardingParams.fromJson(
-    Map<String, Object?> json,
-  ) => ProfilesRememberOnboardingParams(
-    profile: switch (json['profile']) {
-      null => null,
-      final Object v => (v as String),
-    },
-    answers: switch (json['answers']) {
-      null => null,
-      final Object v => OnboardingAnswers.fromJson(v as Map<String, Object?>),
-    },
-  );
-
-  final String? profile;
-
-  final OnboardingAnswers? answers;
-
-  @override
-  Map<String, Object?> toJson() => {
-    if (profile != null) 'profile': profile,
-    if (answers != null) 'answers': answers!.toJson(),
-  };
-}
-
-final class ProfilesRememberOnboardingResult implements JsonObject {
-  const ProfilesRememberOnboardingResult({
-    this.saved = true,
-    this.profile = 'default',
-    this.target = 'user',
-  });
-
-  factory ProfilesRememberOnboardingResult.fromJson(
-    Map<String, Object?> json,
-  ) => ProfilesRememberOnboardingResult(
-    saved: switch (json['saved']) {
-      null => true,
-      final Object v => (v as bool),
-    },
-    profile: switch (json['profile']) {
-      null => 'default',
-      final Object v => (v as String),
-    },
-    target: switch (json['target']) {
-      null => 'user',
-      final Object v => (v as String),
-    },
-  );
-
-  final bool saved;
-
-  final String profile;
-
-  final String target;
-
-  @override
-  Map<String, Object?> toJson() => {
-    'saved': saved,
-    'profile': profile,
-    'target': target,
+    'install_id': installId,
   };
 }
 
@@ -18614,6 +26596,7 @@ final class ProjectTreeLane implements JsonObject {
     this.path,
     this.isMain = false,
     this.isKanban = false,
+    this.isGit = true,
     this.sessions,
   });
 
@@ -18631,6 +26614,10 @@ final class ProjectTreeLane implements JsonObject {
         },
         isKanban: switch (json['isKanban']) {
           null => false,
+          final Object v => (v as bool),
+        },
+        isGit: switch (json['isGit']) {
+          null => true,
           final Object v => (v as bool),
         },
         sessions: switch (json['sessions']) {
@@ -18652,6 +26639,8 @@ final class ProjectTreeLane implements JsonObject {
 
   final bool isKanban;
 
+  final bool isGit;
+
   final List<ProjectTreeSession>? sessions;
 
   @override
@@ -18661,6 +26650,7 @@ final class ProjectTreeLane implements JsonObject {
     if (path != null) 'path': path,
     'isMain': isMain,
     'isKanban': isKanban,
+    'isGit': isGit,
     if (sessions != null) 'sessions': [for (final e in sessions!) e.toJson()],
   };
 }
@@ -18872,6 +26862,7 @@ final class ProjectTreeSession implements JsonObject {
     this.handoffState,
     this.lineageRootId,
     this.lineageIds,
+    this.continuationKind,
     this.profile,
   });
 
@@ -18978,6 +26969,10 @@ final class ProjectTreeSession implements JsonObject {
           null => null,
           final Object v => (v as List<Object?>).cast<String>(),
         },
+        continuationKind: switch (json['continuation_kind']) {
+          null => null,
+          final Object v => (v as String),
+        },
         profile: switch (json['profile']) {
           null => null,
           final Object v => (v as String),
@@ -19036,6 +27031,8 @@ final class ProjectTreeSession implements JsonObject {
 
   final List<String>? lineageIds;
 
+  final String? continuationKind;
+
   final String? profile;
 
   @override
@@ -19066,6 +27063,7 @@ final class ProjectTreeSession implements JsonObject {
     if (handoffState != null) 'handoff_state': handoffState,
     if (lineageRootId != null) '_lineage_root_id': lineageRootId,
     if (lineageIds != null) '_lineage_ids': lineageIds,
+    if (continuationKind != null) 'continuation_kind': continuationKind,
     if (profile != null) 'profile': profile,
   };
 }
@@ -19706,6 +27704,305 @@ final class ProjectsUpdateParams implements JsonObject {
   };
 }
 
+/// ``agent.prompt_cache_clock.cache_window``: until when the session's cached prompt prefix is warm.
+/// ``guaranteed_until``: the whole prefix is warm before it (a documented minimum or a proven tier);
+/// ``estimated_until``: certainly gone after it; between the two it may still be warm. ``coverage``
+/// maps each cached tier to its deadline. ``confidence`` is ``proven`` | ``declared`` | ``assumed`` |
+/// ``unknown``; times are epoch seconds.
+final class PromptCacheWindow implements JsonObject {
+  const PromptCacheWindow({
+    required this.guaranteedUntil,
+    required this.estimatedUntil,
+    required this.tier,
+    required this.confidence,
+    required this.reason,
+    this.refreshedAt,
+    this.coverage = const {},
+    this.warmingOff = false,
+    this.tierPending = false,
+    this.learned,
+  });
+
+  factory PromptCacheWindow.fromJson(Map<String, Object?> json) =>
+      PromptCacheWindow(
+        guaranteedUntil: switch (json['guaranteed_until']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        estimatedUntil: switch (json['estimated_until']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        tier: switch (json['tier']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        confidence:
+            (_required(json, 'confidence', 'PromptCacheWindow') as String),
+        reason: (_required(json, 'reason', 'PromptCacheWindow') as String),
+        refreshedAt: switch (json['refreshed_at']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        coverage: switch (json['coverage']) {
+          null => const {},
+          final Object v => {
+            for (final e in (v as Map<String, Object?>).entries)
+              e.key: (e.value as num).toDouble(),
+          },
+        },
+        warmingOff: switch (json['warming_off']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        tierPending: switch (json['tier_pending']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        learned: switch (json['learned']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final double? guaranteedUntil;
+
+  final double? estimatedUntil;
+
+  final String? tier;
+
+  final String confidence;
+
+  final String reason;
+
+  final double? refreshedAt;
+
+  final Map<String, double> coverage;
+
+  final bool warmingOff;
+
+  final bool tierPending;
+
+  final String? learned;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'guaranteed_until': guaranteedUntil,
+    'estimated_until': estimatedUntil,
+    'tier': tier,
+    'confidence': confidence,
+    'reason': reason,
+    if (refreshedAt != null) 'refreshed_at': refreshedAt,
+    'coverage': {for (final e in coverage.entries) e.key: e.value},
+    'warming_off': warmingOff,
+    'tier_pending': tierPending,
+    if (learned != null) 'learned': learned,
+  };
+}
+
+final class PromptCancelParams implements JsonObject {
+  const PromptCancelParams({
+    required this.sessionId,
+    required this.admissionId,
+  });
+
+  factory PromptCancelParams.fromJson(Map<String, Object?> json) =>
+      PromptCancelParams(
+        sessionId:
+            (_required(json, 'session_id', 'PromptCancelParams') as String),
+        admissionId:
+            (_required(json, 'admission_id', 'PromptCancelParams') as String),
+      );
+
+  final String sessionId;
+
+  final String admissionId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'admission_id': admissionId,
+  };
+}
+
+final class PromptReceiptParams implements JsonObject {
+  const PromptReceiptParams({
+    required this.sessionId,
+    required this.admissionId,
+    this.includeResult,
+  });
+
+  factory PromptReceiptParams.fromJson(Map<String, Object?> json) =>
+      PromptReceiptParams(
+        sessionId:
+            (_required(json, 'session_id', 'PromptReceiptParams') as String),
+        admissionId:
+            (_required(json, 'admission_id', 'PromptReceiptParams') as String),
+        includeResult: switch (json['include_result']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+      );
+
+  final String sessionId;
+
+  final String admissionId;
+
+  final bool? includeResult;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'admission_id': admissionId,
+    if (includeResult != null) 'include_result': includeResult,
+  };
+}
+
+/// ``result`` / ``usage``: the structured turn result committed at settlement, only with
+/// ``include_result`` on a terminal admission that saved one.
+final class PromptReceiptResult implements JsonObject {
+  const PromptReceiptResult({
+    required this.admissionId,
+    required this.ref,
+    required this.sequence,
+    required this.status,
+    required this.outcome,
+    required this.authorityEpoch,
+    required this.executionGeneration,
+    this.result,
+    this.usage,
+  });
+
+  factory PromptReceiptResult.fromJson(Map<String, Object?> json) =>
+      PromptReceiptResult(
+        admissionId:
+            (_required(json, 'admission_id', 'PromptReceiptResult') as String),
+        ref: CanonicalSessionRef.fromJson(
+          _required(json, 'ref', 'PromptReceiptResult') as Map<String, Object?>,
+        ),
+        sequence: (_required(json, 'sequence', 'PromptReceiptResult') as num)
+            .toInt(),
+        status: PromptReceiptResultStatus.fromWire(
+          _required(json, 'status', 'PromptReceiptResult') as String,
+        ),
+        outcome: switch (json['outcome']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        authorityEpoch: (_required(
+          json,
+          'authority_epoch',
+          'PromptReceiptResult',
+        ) as num).toInt(),
+        executionGeneration: switch (json['execution_generation']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        result: switch (json['result']) {
+          null => null,
+          final Object v => v,
+        },
+        usage: switch (json['usage']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+      );
+
+  final String admissionId;
+
+  final CanonicalSessionRef ref;
+
+  final int sequence;
+
+  final PromptReceiptResultStatus status;
+
+  final String? outcome;
+
+  final int authorityEpoch;
+
+  final int? executionGeneration;
+
+  final Object? result;
+
+  final Map<String, Object?>? usage;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'admission_id': admissionId,
+    'ref': ref.toJson(),
+    'sequence': sequence,
+    'status': status.wire,
+    'outcome': outcome,
+    'authority_epoch': authorityEpoch,
+    'execution_generation': executionGeneration,
+    if (result != null) 'result': result,
+    if (usage != null) 'usage': usage,
+  };
+}
+
+final class PromptResolveUnknownParams implements JsonObject {
+  const PromptResolveUnknownParams({
+    required this.sessionId,
+    required this.admissionId,
+    required this.executionGeneration,
+  });
+
+  factory PromptResolveUnknownParams.fromJson(Map<String, Object?> json) =>
+      PromptResolveUnknownParams(
+        sessionId: (_required(
+          json,
+          'session_id',
+          'PromptResolveUnknownParams',
+        ) as String),
+        admissionId: (_required(
+          json,
+          'admission_id',
+          'PromptResolveUnknownParams',
+        ) as String),
+        executionGeneration: (_required(
+          json,
+          'execution_generation',
+          'PromptResolveUnknownParams',
+        ) as num).toInt(),
+      );
+
+  final String sessionId;
+
+  final String admissionId;
+
+  final int executionGeneration;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'admission_id': admissionId,
+    'execution_generation': executionGeneration,
+  };
+}
+
+final class PromptResponseResult implements JsonObject {
+  const PromptResponseResult({required this.status, required this.promptId});
+
+  factory PromptResponseResult.fromJson(Map<String, Object?> json) =>
+      PromptResponseResult(
+        status: PromptResponseResultStatus.fromWire(
+          _required(json, 'status', 'PromptResponseResult') as String,
+        ),
+        promptId:
+            (_required(json, 'prompt_id', 'PromptResponseResult') as String),
+      );
+
+  final PromptResponseResultStatus status;
+
+  final String promptId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'status': status.wire,
+    'prompt_id': promptId,
+  };
+}
+
 /// ``text`` is normally a string; the relay / hosted paths may hand a structured (parts list)
 /// payload, and the busy path renders it. Truncation (rewind / edit / regenerate) needs explicit
 /// consent: ``confirm_truncate`` plus one durable target (``truncate_before_row_id`` preferred,
@@ -19720,12 +28017,14 @@ final class PromptSubmitParams implements JsonObject {
     this.queued,
     this.surface,
     this.voiceContext,
+    this.voiceTurn,
     this.titlePreview,
     this.truncateBeforeUserOrdinal,
     this.truncateBeforeRowId,
     this.truncateBeforeMessageId,
     this.confirmTruncate,
     this.confirmEmptyTruncate,
+    this.confirmDeepTruncate,
     this.rebindSurvivorRowIds,
   });
 
@@ -19761,6 +28060,10 @@ final class PromptSubmitParams implements JsonObject {
       null => null,
       final Object v => (v as String),
     },
+    voiceTurn: switch (json['voice_turn']) {
+      null => null,
+      final Object v => (v as bool),
+    },
     titlePreview: switch (json['title_preview']) {
       null => null,
       final Object v => (v as String),
@@ -19782,6 +28085,10 @@ final class PromptSubmitParams implements JsonObject {
       final Object v => (v as bool),
     },
     confirmEmptyTruncate: switch (json['confirm_empty_truncate']) {
+      null => null,
+      final Object v => (v as bool),
+    },
+    confirmDeepTruncate: switch (json['confirm_deep_truncate']) {
       null => null,
       final Object v => (v as bool),
     },
@@ -19809,6 +28116,8 @@ final class PromptSubmitParams implements JsonObject {
 
   final String? voiceContext;
 
+  final bool? voiceTurn;
+
   final String? titlePreview;
 
   final int? truncateBeforeUserOrdinal;
@@ -19820,6 +28129,8 @@ final class PromptSubmitParams implements JsonObject {
   final bool? confirmTruncate;
 
   final bool? confirmEmptyTruncate;
+
+  final bool? confirmDeepTruncate;
 
   final List<int>? rebindSurvivorRowIds;
 
@@ -19833,6 +28144,7 @@ final class PromptSubmitParams implements JsonObject {
     if (queued != null) 'queued': queued,
     if (surface != null) 'surface': surface,
     if (voiceContext != null) 'voice_context': voiceContext,
+    if (voiceTurn != null) 'voice_turn': voiceTurn,
     if (titlePreview != null) 'title_preview': titlePreview,
     if (truncateBeforeUserOrdinal != null)
       'truncate_before_user_ordinal': truncateBeforeUserOrdinal,
@@ -19843,6 +28155,8 @@ final class PromptSubmitParams implements JsonObject {
     if (confirmTruncate != null) 'confirm_truncate': confirmTruncate,
     if (confirmEmptyTruncate != null)
       'confirm_empty_truncate': confirmEmptyTruncate,
+    if (confirmDeepTruncate != null)
+      'confirm_deep_truncate': confirmDeepTruncate,
     if (rebindSurvivorRowIds != null)
       'rebind_survivor_row_ids': [for (final e in rebindSurvivorRowIds!) e],
   };
@@ -19859,6 +28173,8 @@ final class PromptSubmitResult implements JsonObject {
     this.survivorUserRowIds,
     this.survivorRowIdMap,
     this.turnIsolation,
+    this.admissionId,
+    this.forwarded,
   });
 
   factory PromptSubmitResult.fromJson(Map<String, Object?> json) =>
@@ -19899,6 +28215,14 @@ final class PromptSubmitResult implements JsonObject {
           null => null,
           final Object v => (v as bool),
         },
+        admissionId: switch (json['admission_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        forwarded: switch (json['forwarded']) {
+          null => null,
+          final Object v => (v as bool),
+        },
       );
 
   final PromptSubmitStatus? status;
@@ -19913,6 +28237,10 @@ final class PromptSubmitResult implements JsonObject {
 
   final bool? turnIsolation;
 
+  final String? admissionId;
+
+  final bool? forwarded;
+
   @override
   Map<String, Object?> toJson() => {
     if (status != null) 'status': status!.wire,
@@ -19925,6 +28253,8 @@ final class PromptSubmitResult implements JsonObject {
         for (final e in survivorRowIdMap!.entries) e.key: e.value,
       },
     if (turnIsolation != null) 'turn_isolation': turnIsolation,
+    if (admissionId != null) 'admission_id': admissionId,
+    if (forwarded != null) 'forwarded': forwarded,
   };
 }
 
@@ -19945,6 +28275,189 @@ enum PromptSubmitStatus {
   /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
   static PromptSubmitStatus fromWire(String wire) =>
       values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+/// ``hermes_cli/inventory.py::_apply_limits`` — ``account``: the whole login is rate-limited until
+/// ``resets_at`` (ISO, absent when unknown); ``models``: only these models are, each until its time.
+final class ProviderLimit implements JsonObject {
+  const ProviderLimit({required this.scope, this.resetsAt, this.models});
+
+  factory ProviderLimit.fromJson(Map<String, Object?> json) => ProviderLimit(
+    scope: ProviderLimitScope.fromWire(
+      _required(json, 'scope', 'ProviderLimit') as String,
+    ),
+    resetsAt: switch (json['resets_at']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    models: switch (json['models']) {
+      null => null,
+      final Object v => (v as Map<String, Object?>).cast<String, String>(),
+    },
+  );
+
+  final ProviderLimitScope scope;
+
+  final String? resetsAt;
+
+  final Map<String, String>? models;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'scope': scope.wire,
+    if (resetsAt != null) 'resets_at': resetsAt,
+    if (models != null) 'models': models,
+  };
+}
+
+/// ``hermes_cli/inventory.py::_apply_usage`` — the provider's subscription usage, from cache.
+///
+/// Multi-entry credential pools carry ``accounts`` (one row per account; the legacy ``windows``
+/// stays EMPTY there — a provider-wide percentage across different logins would be fabricated).
+/// Single-account providers keep the legacy ``windows`` gauge.
+final class ProviderUsage implements JsonObject {
+  const ProviderUsage({this.windows, this.accounts});
+
+  factory ProviderUsage.fromJson(Map<String, Object?> json) => ProviderUsage(
+    windows: switch (json['windows']) {
+      null => null,
+      final Object v => [
+        for (final e in v as List<Object?>)
+          ProviderUsageWindow.fromJson(e as Map<String, Object?>),
+      ],
+    },
+    accounts: switch (json['accounts']) {
+      null => null,
+      final Object v => [
+        for (final e in v as List<Object?>)
+          ProviderUsageAccount.fromJson(e as Map<String, Object?>),
+      ],
+    },
+  );
+
+  final List<ProviderUsageWindow>? windows;
+
+  final List<ProviderUsageAccount>? accounts;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (windows != null) 'windows': [for (final e in windows!) e.toJson()],
+    if (accounts != null) 'accounts': [for (final e in accounts!) e.toJson()],
+  };
+}
+
+/// One account of a provider's credential pool (``hermes_cli/inventory.py::_pool_usage_accounts``).
+/// ``id`` is a stable non-secret account identity (never a key or URL); ``label`` may be empty (UI
+/// falls back to a localized "Account N"). ``windows`` is empty while the account's usage is not
+/// yet known — state carries the meaning, never a fabricated gauge.
+///
+/// ``state``: ``ready`` — live quota below the cap (numeric windows present); ``limited`` — a live
+/// credential-wide cooldown or exhausted account-scoped quota windows; ``unknown`` — no live
+/// numeric windows (failed/empty fetch, stale snapshot, provider without a usage API);
+/// ``unavailable`` — DEAD auth row (kept visible, never a quota row).
+///
+/// ``resets_at``: for a limited account, the LATEST of its exhausted account-scoped windows (or a
+/// live cooldown when later); ``None`` when unknown (the frontend renders its own advisory, e.g.
+/// the earliest limited sibling).
+final class ProviderUsageAccount implements JsonObject {
+  const ProviderUsageAccount({
+    required this.id,
+    this.label = '',
+    this.windows,
+    required this.state,
+    this.resetsAt,
+  });
+
+  factory ProviderUsageAccount.fromJson(Map<String, Object?> json) =>
+      ProviderUsageAccount(
+        id: (_required(json, 'id', 'ProviderUsageAccount') as String),
+        label: switch (json['label']) {
+          null => '',
+          final Object v => (v as String),
+        },
+        windows: switch (json['windows']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              ProviderUsageWindow.fromJson(e as Map<String, Object?>),
+          ],
+        },
+        state: ProviderUsageAccountState.fromWire(
+          _required(json, 'state', 'ProviderUsageAccount') as String,
+        ),
+        resetsAt: switch (json['resets_at']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String id;
+
+  final String label;
+
+  final List<ProviderUsageWindow>? windows;
+
+  final ProviderUsageAccountState state;
+
+  final String? resetsAt;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'label': label,
+    if (windows != null) 'windows': [for (final e in windows!) e.toJson()],
+    'state': state.wire,
+    if (resetsAt != null) 'resets_at': resetsAt,
+  };
+}
+
+/// One subscription usage window (``agent/account_usage.py::AccountUsageWindow``): e.g. the 5-hour
+/// session or the weekly cap, with how much of it is spent and when it rolls over (ISO).
+///
+/// ``scope``: ``account`` — exhausting the window exhausts the whole login (Codex session/weekly,
+/// so a limited account's resets_at must wait for it); ``model`` — the window caps only one model
+/// family (Anthropic Opus/Sonnet weekly) and can never imply the account itself is out of quota.
+final class ProviderUsageWindow implements JsonObject {
+  const ProviderUsageWindow({
+    required this.label,
+    required this.usedPercent,
+    this.resetsAt,
+    this.scope,
+  });
+
+  factory ProviderUsageWindow.fromJson(Map<String, Object?> json) =>
+      ProviderUsageWindow(
+        label: (_required(json, 'label', 'ProviderUsageWindow') as String),
+        usedPercent: (_required(
+          json,
+          'used_percent',
+          'ProviderUsageWindow',
+        ) as num).toDouble(),
+        resetsAt: switch (json['resets_at']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        scope: switch (json['scope']) {
+          null => null,
+          final Object v => ProviderUsageWindowScope.fromWire(v as String),
+        },
+      );
+
+  final String label;
+
+  final double usedPercent;
+
+  final String? resetsAt;
+
+  final ProviderUsageWindowScope? scope;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'label': label,
+    'used_percent': usedPercent,
+    if (resetsAt != null) 'resets_at': resetsAt,
+    if (scope != null) 'scope': scope!.wire,
+  };
 }
 
 final class QueuedPrompt implements JsonObject {
@@ -20048,7 +28561,7 @@ final class RecordRepoItem implements JsonObject {
   };
 }
 
-/// A roster row the Desktop pushes (``tools/bot_relay.py::_normalize_roster_row``); invalid
+/// A roster row the Desktop pushes (``bots/relay.py::_normalize_roster_row``); invalid
 /// rows are dropped server-side, so the shape stays open.
 final class RelayAgentRow implements JsonObject {
   const RelayAgentRow({
@@ -20118,7 +28631,7 @@ final class RelayAgentRow implements JsonObject {
   };
 }
 
-/// ``tools/bot_relay.py::enqueue_envelope``.
+/// ``bots/relay.py::enqueue_envelope``.
 final class RelayEnvelope implements JsonObject {
   const RelayEnvelope({
     required this.id,
@@ -20173,14 +28686,31 @@ final class RelayEnvelope implements JsonObject {
   };
 }
 
+/// The shared owner serves ``/reload`` for one session the caller controls (``session_id``).
 final class ReloadEnvParams implements JsonObject {
-  const ReloadEnvParams();
+  const ReloadEnvParams({this.sessionId, this.profile});
 
   factory ReloadEnvParams.fromJson(Map<String, Object?> json) =>
-      const ReloadEnvParams();
+      ReloadEnvParams(
+        sessionId: switch (json['session_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? sessionId;
+
+  final String? profile;
 
   @override
-  Map<String, Object?> toJson() => {};
+  Map<String, Object?> toJson() => {
+    if (sessionId != null) 'session_id': sessionId,
+    if (profile != null) 'profile': profile,
+  };
 }
 
 final class ReloadEnvResult implements JsonObject {
@@ -20244,6 +28774,9 @@ final class ReloadMcpParams implements JsonObject {
   };
 }
 
+/// ``session``: what the calling local session's MCP servers did (a new policy generation, nothing to
+/// change, or deferred while a turn runs or waits); ``unavailable``: configured servers that did not connect
+/// beside what did apply; ``session_servers``: the MCP servers that session's committed policy runs.
 final class ReloadMcpResult implements JsonObject {
   const ReloadMcpResult({
     required this.status,
@@ -20252,6 +28785,9 @@ final class ReloadMcpResult implements JsonObject {
     this.coalesced,
     this.turnIsolation,
     this.hostAck,
+    this.session,
+    this.unavailable,
+    this.sessionServers,
   });
 
   factory ReloadMcpResult.fromJson(Map<String, Object?> json) =>
@@ -20279,6 +28815,18 @@ final class ReloadMcpResult implements JsonObject {
           null => null,
           final Object v => v,
         },
+        session: switch (json['session']) {
+          null => null,
+          final Object v => ReloadMcpSession.fromWire(v as String),
+        },
+        unavailable: switch (json['unavailable']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        sessionServers: switch (json['session_servers']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
       );
 
   final ReloadMcpStatus status;
@@ -20293,6 +28841,12 @@ final class ReloadMcpResult implements JsonObject {
 
   final Object? hostAck;
 
+  final ReloadMcpSession? session;
+
+  final List<String>? unavailable;
+
+  final List<String>? sessionServers;
+
   @override
   Map<String, Object?> toJson() => {
     'status': status.wire,
@@ -20301,7 +28855,28 @@ final class ReloadMcpResult implements JsonObject {
     if (coalesced != null) 'coalesced': coalesced,
     if (turnIsolation != null) 'turn_isolation': turnIsolation,
     if (hostAck != null) 'host_ack': hostAck,
+    if (session != null) 'session': session!.wire,
+    if (unavailable != null) 'unavailable': unavailable,
+    if (sessionServers != null) 'session_servers': sessionServers,
   };
+}
+
+enum ReloadMcpSession {
+  applied('applied'),
+  unchanged('unchanged'),
+  busy('busy'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const ReloadMcpSession(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static ReloadMcpSession fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
 }
 
 enum ReloadMcpStatus {
@@ -20636,7 +29211,12 @@ final class RollbackDiffResult implements JsonObject {
 }
 
 final class RollbackListParams implements JsonObject {
-  const RollbackListParams({required this.sessionId, this.profile});
+  const RollbackListParams({
+    required this.sessionId,
+    this.profile,
+    this.undoSince,
+    this.undoMessageId,
+  });
 
   factory RollbackListParams.fromJson(Map<String, Object?> json) =>
       RollbackListParams(
@@ -20646,21 +29226,39 @@ final class RollbackListParams implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        undoSince: switch (json['undo_since']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        undoMessageId: switch (json['undo_message_id']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
       );
 
   final String sessionId;
 
   final String? profile;
 
+  final double? undoSince;
+
+  final int? undoMessageId;
+
   @override
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
     if (profile != null) 'profile': profile,
+    if (undoSince != null) 'undo_since': undoSince,
+    if (undoMessageId != null) 'undo_message_id': undoMessageId,
   };
 }
 
 final class RollbackListResult implements JsonObject {
-  const RollbackListResult({required this.enabled, this.checkpoints});
+  const RollbackListResult({
+    required this.enabled,
+    this.checkpoints,
+    this.undoHint,
+  });
 
   factory RollbackListResult.fromJson(Map<String, Object?> json) =>
       RollbackListResult(
@@ -20672,17 +29270,26 @@ final class RollbackListResult implements JsonObject {
               RollbackCheckpoint.fromJson(e as Map<String, Object?>),
           ],
         },
+        undoHint: switch (json['undo_hint']) {
+          null => null,
+          final Object v => UndoRollbackHint.fromJson(
+            v as Map<String, Object?>,
+          ),
+        },
       );
 
   final bool enabled;
 
   final List<RollbackCheckpoint>? checkpoints;
 
+  final UndoRollbackHint? undoHint;
+
   @override
   Map<String, Object?> toJson() => {
     'enabled': enabled,
     if (checkpoints != null)
       'checkpoints': [for (final e in checkpoints!) e.toJson()],
+    if (undoHint != null) 'undo_hint': undoHint!.toJson(),
   };
 }
 
@@ -20692,6 +29299,7 @@ final class RollbackRestoreParams implements JsonObject {
     required this.hash,
     this.filePath,
     this.profile,
+    this.all,
   });
 
   factory RollbackRestoreParams.fromJson(Map<String, Object?> json) =>
@@ -20707,6 +29315,10 @@ final class RollbackRestoreParams implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        all: switch (json['all']) {
+          null => null,
+          final Object v => (v as bool),
+        },
       );
 
   final String sessionId;
@@ -20717,16 +29329,19 @@ final class RollbackRestoreParams implements JsonObject {
 
   final String? profile;
 
+  final bool? all;
+
   @override
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
     'hash': hash,
     if (filePath != null) 'file_path': filePath,
     if (profile != null) 'profile': profile,
+    if (all != null) 'all': all,
   };
 }
 
-/// ``tools/checkpoint_manager.py::restore`` outcome; ``history_removed`` is added for a full
+/// ``agent/checkpoints/manager.py::restore`` outcome; ``history_removed`` is added for a full
 /// (non-file) restore that also rewound the live transcript.
 final class RollbackRestoreResult implements JsonObject {
   const RollbackRestoreResult({
@@ -20831,6 +29446,103 @@ final class RollbackRestoreResult implements JsonObject {
     if (historyRemoved != null) 'history_removed': historyRemoved,
     if (error != null) 'error': error,
     if (debug != null) 'debug': debug,
+  };
+}
+
+final class RollbackSessionDiffParams implements JsonObject {
+  const RollbackSessionDiffParams({required this.sessionId, this.profile});
+
+  factory RollbackSessionDiffParams.fromJson(Map<String, Object?> json) =>
+      RollbackSessionDiffParams(
+        sessionId: (_required(
+          json,
+          'session_id',
+          'RollbackSessionDiffParams',
+        ) as String),
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String sessionId;
+
+  final String? profile;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    if (profile != null) 'profile': profile,
+  };
+}
+
+/// ``gateway/session_tui_ops.py::_session_diff``: ``CheckpointManager.session_diff`` under the
+/// session's frozen checkpoint policy (``enabled: false`` when that policy does not checkpoint).
+/// ``diff`` is bounded to fit one frame; ``diff_lines`` counts the whole body.
+final class RollbackSessionDiffResult implements JsonObject {
+  const RollbackSessionDiffResult({
+    required this.enabled,
+    this.success = false,
+    this.stat = '',
+    this.diff = '',
+    this.diffLines = 0,
+    this.empty = false,
+    this.error,
+  });
+
+  factory RollbackSessionDiffResult.fromJson(Map<String, Object?> json) =>
+      RollbackSessionDiffResult(
+        enabled:
+            (_required(json, 'enabled', 'RollbackSessionDiffResult') as bool),
+        success: switch (json['success']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        stat: switch (json['stat']) {
+          null => '',
+          final Object v => (v as String),
+        },
+        diff: switch (json['diff']) {
+          null => '',
+          final Object v => (v as String),
+        },
+        diffLines: switch (json['diff_lines']) {
+          null => 0,
+          final Object v => (v as num).toInt(),
+        },
+        empty: switch (json['empty']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        error: switch (json['error']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final bool enabled;
+
+  final bool success;
+
+  final String stat;
+
+  final String diff;
+
+  final int diffLines;
+
+  final bool empty;
+
+  final String? error;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'enabled': enabled,
+    'success': success,
+    'stat': stat,
+    'diff': diff,
+    'diff_lines': diffLines,
+    'empty': empty,
+    if (error != null) 'error': error,
   };
 }
 
@@ -20948,20 +29660,194 @@ final class Room implements JsonObject {
   };
 }
 
+/// ``hosted_rooms._ACTOR_FIELDS``; member replies carry ``profile`` plus, when known,
+/// ``display_name`` and the peer ``connection_id`` (``hosted_room_discussion._member_actor``).
 final class RoomActor implements JsonObject {
-  const RoomActor({required this.kind, required this.id});
+  const RoomActor({
+    required this.kind,
+    required this.id,
+    this.profile,
+    this.displayName,
+    this.connectionId,
+  });
 
   factory RoomActor.fromJson(Map<String, Object?> json) => RoomActor(
     kind: (_required(json, 'kind', 'RoomActor') as String),
     id: (_required(json, 'id', 'RoomActor') as String),
+    profile: switch (json['profile']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    displayName: switch (json['display_name']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    connectionId: switch (json['connection_id']) {
+      null => null,
+      final Object v => (v as String),
+    },
   );
 
   final String kind;
 
   final String id;
 
+  final String? profile;
+
+  final String? displayName;
+
+  final String? connectionId;
+
   @override
-  Map<String, Object?> toJson() => {'kind': kind, 'id': id};
+  Map<String, Object?> toJson() => {
+    'kind': kind,
+    'id': id,
+    if (profile != null) 'profile': profile,
+    if (displayName != null) 'display_name': displayName,
+    if (connectionId != null) 'connection_id': connectionId,
+  };
+}
+
+final class RoomAttachment implements JsonObject {
+  const RoomAttachment({
+    required this.attachmentId,
+    required this.kind,
+    required this.name,
+    required this.size,
+    required this.mime,
+    required this.sha256,
+    required this.state,
+    required this.createdAt,
+    required this.idempotent,
+    this.eventId,
+  });
+
+  factory RoomAttachment.fromJson(Map<String, Object?> json) => RoomAttachment(
+    attachmentId:
+        (_required(json, 'attachment_id', 'RoomAttachment') as String),
+    kind: (_required(json, 'kind', 'RoomAttachment') as String),
+    name: (_required(json, 'name', 'RoomAttachment') as String),
+    size: (_required(json, 'size', 'RoomAttachment') as num).toInt(),
+    mime: (_required(json, 'mime', 'RoomAttachment') as String),
+    sha256: (_required(json, 'sha256', 'RoomAttachment') as String),
+    state: (_required(json, 'state', 'RoomAttachment') as String),
+    createdAt: (_required(json, 'created_at', 'RoomAttachment') as num)
+        .toDouble(),
+    idempotent: (_required(json, 'idempotent', 'RoomAttachment') as bool),
+    eventId: switch (json['event_id']) {
+      null => null,
+      final Object v => (v as String),
+    },
+  );
+
+  final String attachmentId;
+
+  final String kind;
+
+  final String name;
+
+  final int size;
+
+  final String mime;
+
+  final String sha256;
+
+  final String state;
+
+  final double createdAt;
+
+  final bool idempotent;
+
+  final String? eventId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'attachment_id': attachmentId,
+    'kind': kind,
+    'name': name,
+    'size': size,
+    'mime': mime,
+    'sha256': sha256,
+    'state': state,
+    'created_at': createdAt,
+    'idempotent': idempotent,
+    if (eventId != null) 'event_id': eventId,
+  };
+}
+
+final class RoomAttachmentBytes implements JsonObject {
+  const RoomAttachmentBytes({
+    required this.attachmentId,
+    required this.kind,
+    required this.name,
+    required this.size,
+    required this.mime,
+    required this.sha256,
+    required this.state,
+    required this.createdAt,
+    required this.idempotent,
+    this.eventId,
+    required this.dataBase64,
+  });
+
+  factory RoomAttachmentBytes.fromJson(Map<String, Object?> json) =>
+      RoomAttachmentBytes(
+        attachmentId:
+            (_required(json, 'attachment_id', 'RoomAttachmentBytes') as String),
+        kind: (_required(json, 'kind', 'RoomAttachmentBytes') as String),
+        name: (_required(json, 'name', 'RoomAttachmentBytes') as String),
+        size: (_required(json, 'size', 'RoomAttachmentBytes') as num).toInt(),
+        mime: (_required(json, 'mime', 'RoomAttachmentBytes') as String),
+        sha256: (_required(json, 'sha256', 'RoomAttachmentBytes') as String),
+        state: (_required(json, 'state', 'RoomAttachmentBytes') as String),
+        createdAt: (_required(json, 'created_at', 'RoomAttachmentBytes') as num)
+            .toDouble(),
+        idempotent:
+            (_required(json, 'idempotent', 'RoomAttachmentBytes') as bool),
+        eventId: switch (json['event_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        dataBase64:
+            (_required(json, 'data_base64', 'RoomAttachmentBytes') as String),
+      );
+
+  final String attachmentId;
+
+  final String kind;
+
+  final String name;
+
+  final int size;
+
+  final String mime;
+
+  final String sha256;
+
+  final String state;
+
+  final double createdAt;
+
+  final bool idempotent;
+
+  final String? eventId;
+
+  final String dataBase64;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'attachment_id': attachmentId,
+    'kind': kind,
+    'name': name,
+    'size': size,
+    'mime': mime,
+    'sha256': sha256,
+    'state': state,
+    'created_at': createdAt,
+    'idempotent': idempotent,
+    if (eventId != null) 'event_id': eventId,
+    'data_base64': dataBase64,
+  };
 }
 
 final class RoomAuthority implements JsonObject {
@@ -20980,8 +29866,52 @@ final class RoomAuthority implements JsonObject {
   Map<String, Object?> toJson() => {'gateway_id': gatewayId, 'epoch': epoch};
 }
 
-/// ``HostedRoomService.status(room_id)``; ``pending_actions`` rows are ``{kind: retry, task_id}``
-/// or the driver's approval action (``kind: approval`` + run/session/approval context).
+/// ``gateway/hosted_room_context.py::room_context``: the purpose and shared notes every member's turn
+/// prompt carries (inside the user-role message).
+final class RoomContext implements JsonObject {
+  const RoomContext({
+    required this.purpose,
+    required this.notes,
+    this.routing,
+    this.leadMemberId = '',
+  });
+
+  factory RoomContext.fromJson(Map<String, Object?> json) => RoomContext(
+    purpose: (_required(json, 'purpose', 'RoomContext') as String),
+    notes: (_required(json, 'notes', 'RoomContext') as String),
+    routing: switch (json['routing']) {
+      null => null,
+      final Object v => RoomContextRouting.fromWire(v as String),
+    },
+    leadMemberId: switch (json['lead_member_id']) {
+      null => '',
+      final Object v => (v as String),
+    },
+  );
+
+  final String purpose;
+
+  final String notes;
+
+  final RoomContextRouting? routing;
+
+  final String leadMemberId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'purpose': purpose,
+    'notes': notes,
+    if (routing != null) 'routing': routing!.wire,
+    'lead_member_id': leadMemberId,
+  };
+}
+
+/// ``HostedRoomService.status(room_id)``; ``pending_actions`` rows are the exact attempt
+/// (``hosted_room_service.attempt_action``: ``kind`` + ``member_id``/``task_id``/``execution_generation``)
+/// or the driver's approval action (``kind: approval`` + run/session/approval context), or a stalled
+/// room preparation's Retry (``task_id`` ``prepare:<room_id>``, ``member_id`` the members not woken).
+/// ``member_activity`` lists live tasks in admission order (absent from older gateways).
+/// ``last_error`` is this room's last preparation failure, null once one succeeds.
 final class RoomDriverStatus implements JsonObject {
   const RoomDriverStatus({
     required this.running,
@@ -20989,6 +29919,11 @@ final class RoomDriverStatus implements JsonObject {
     required this.blocked,
     required this.counts,
     required this.pendingActions,
+    this.memberActivity,
+    this.lastError,
+    this.maxRounds,
+    this.maxContinues,
+    this.routingModes,
     required this.peerRoutes,
   });
 
@@ -21010,6 +29945,29 @@ final class RoomDriverStatus implements JsonObject {
           'pending_actions',
           'RoomDriverStatus',
         ) as List<Object?>).cast<Map<String, Object?>>(),
+        memberActivity: switch (json['member_activity']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              RoomMemberActivity.fromJson(e as Map<String, Object?>),
+          ],
+        },
+        lastError: switch (json['last_error']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        maxRounds: switch (json['max_rounds']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        maxContinues: switch (json['max_continues']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        routingModes: switch (json['routing_modes']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
         peerRoutes: [
           for (final e in _required(
             json,
@@ -21030,6 +29988,16 @@ final class RoomDriverStatus implements JsonObject {
 
   final List<Map<String, Object?>> pendingActions;
 
+  final List<RoomMemberActivity>? memberActivity;
+
+  final String? lastError;
+
+  final int? maxRounds;
+
+  final int? maxContinues;
+
+  final List<String>? routingModes;
+
   final List<PeerRouteStatus> peerRoutes;
 
   @override
@@ -21039,6 +30007,12 @@ final class RoomDriverStatus implements JsonObject {
     'blocked': blocked,
     'counts': {for (final e in counts.entries) e.key: e.value},
     'pending_actions': pendingActions,
+    if (memberActivity != null)
+      'member_activity': [for (final e in memberActivity!) e.toJson()],
+    if (lastError != null) 'last_error': lastError,
+    if (maxRounds != null) 'max_rounds': maxRounds,
+    if (maxContinues != null) 'max_continues': maxContinues,
+    if (routingModes != null) 'routing_modes': routingModes,
     'peer_routes': [for (final e in peerRoutes) e.toJson()],
   };
 }
@@ -21393,6 +30367,74 @@ final class RoomMember implements JsonObject {
   };
 }
 
+/// One live room task: ``status`` is ``queued``, ``running`` or ``stopping``. ``thread_id`` and
+/// ``round_index`` name the thread and 0-based round it works in; ``started_at`` is when it began running;
+/// ``tool`` (the tool it is in now) and ``progress_at`` (its last frame) come only from the process running
+/// the turn.
+final class RoomMemberActivity implements JsonObject {
+  const RoomMemberActivity({
+    required this.memberId,
+    required this.status,
+    this.threadId,
+    this.roundIndex,
+    this.startedAt,
+    this.tool,
+    this.progressAt,
+  });
+
+  factory RoomMemberActivity.fromJson(Map<String, Object?> json) =>
+      RoomMemberActivity(
+        memberId:
+            (_required(json, 'member_id', 'RoomMemberActivity') as String),
+        status: (_required(json, 'status', 'RoomMemberActivity') as String),
+        threadId: switch (json['thread_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        roundIndex: switch (json['round_index']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        startedAt: switch (json['started_at']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        tool: switch (json['tool']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        progressAt: switch (json['progress_at']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+      );
+
+  final String memberId;
+
+  final String status;
+
+  final String? threadId;
+
+  final int? roundIndex;
+
+  final double? startedAt;
+
+  final String? tool;
+
+  final double? progressAt;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'member_id': memberId,
+    'status': status,
+    if (threadId != null) 'thread_id': threadId,
+    if (roundIndex != null) 'round_index': roundIndex,
+    if (startedAt != null) 'started_at': startedAt,
+    if (tool != null) 'tool': tool,
+    if (progressAt != null) 'progress_at': progressAt,
+  };
+}
+
 /// A roster row as the client proposes it; ``validate_roster`` owns the exact rules.
 final class RoomMemberInput implements JsonObject {
   const RoomMemberInput({
@@ -21547,6 +30589,75 @@ final class RoomTombstone implements JsonObject {
   };
 }
 
+final class RuntimeDescribeParams implements JsonObject {
+  const RuntimeDescribeParams();
+
+  factory RuntimeDescribeParams.fromJson(Map<String, Object?> json) =>
+      const RuntimeDescribeParams();
+
+  @override
+  Map<String, Object?> toJson() => {};
+}
+
+final class RuntimeDescribeResult implements JsonObject {
+  const RuntimeDescribeResult({
+    required this.instanceId,
+    required this.profileId,
+    required this.authorityEpoch,
+    required this.capabilities,
+    required this.sessionCreate,
+    this.skin,
+  });
+
+  factory RuntimeDescribeResult.fromJson(Map<String, Object?> json) =>
+      RuntimeDescribeResult(
+        instanceId:
+            (_required(json, 'instance_id', 'RuntimeDescribeResult') as String),
+        profileId:
+            (_required(json, 'profile_id', 'RuntimeDescribeResult') as String),
+        authorityEpoch: (_required(
+          json,
+          'authority_epoch',
+          'RuntimeDescribeResult',
+        ) as num).toInt(),
+        capabilities: (_required(
+          json,
+          'capabilities',
+          'RuntimeDescribeResult',
+        ) as List<Object?>).cast<String>(),
+        sessionCreate: SessionCreateDescriptor.fromJson(
+          _required(json, 'session_create', 'RuntimeDescribeResult')
+              as Map<String, Object?>,
+        ),
+        skin: switch (json['skin']) {
+          null => null,
+          final Object v => SkinPayload.fromJson(v as Map<String, Object?>),
+        },
+      );
+
+  final String instanceId;
+
+  final String profileId;
+
+  final int authorityEpoch;
+
+  final List<String> capabilities;
+
+  final SessionCreateDescriptor sessionCreate;
+
+  final SkinPayload? skin;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'instance_id': instanceId,
+    'profile_id': profileId,
+    'authority_epoch': authorityEpoch,
+    'capabilities': capabilities,
+    'session_create': sessionCreate.toJson(),
+    if (skin != null) 'skin': skin!.toJson(),
+  };
+}
+
 final class SecretRequestParams implements JsonObject {
   const SecretRequestParams({
     required this.sessionId,
@@ -21627,6 +30738,70 @@ final class SeedMessage implements JsonObject {
     if (text != null) 'text': text,
     if (displayKind != null) 'display_kind': displayKind,
   };
+}
+
+/// ``gateway/session_usage.py::account_usage``: the account blocks of ``/usage``. ``lines``: the
+/// route's provider plan limits. ``nous_lines``: the Nous balance whenever Nous is signed in on the
+/// profile, after them (headed as a separate account off a Nous route). ``nous_route``: the route is
+/// Nous inference, so the ``/topup`` CTA applies. ``nous_usage``: on a Nous route, the same account
+/// read's dollar model, so the CLI draws its two bars without reading the account again.
+final class SessionAccountUsage implements JsonObject {
+  const SessionAccountUsage({
+    required this.lines,
+    this.nousLines = const [],
+    required this.nousRoute,
+    this.nousUsage,
+  });
+
+  factory SessionAccountUsage.fromJson(
+    Map<String, Object?> json,
+  ) => SessionAccountUsage(
+    lines: (_required(json, 'lines', 'SessionAccountUsage') as List<Object?>)
+        .cast<String>(),
+    nousLines: switch (json['nous_lines']) {
+      null => const [],
+      final Object v => (v as List<Object?>).cast<String>(),
+    },
+    nousRoute: (_required(json, 'nous_route', 'SessionAccountUsage') as bool),
+    nousUsage: switch (json['nous_usage']) {
+      null => null,
+      final Object v => NousUsageDollars.fromJson(v as Map<String, Object?>),
+    },
+  );
+
+  final List<String> lines;
+
+  final List<String> nousLines;
+
+  final bool nousRoute;
+
+  final NousUsageDollars? nousUsage;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'lines': lines,
+    'nous_lines': nousLines,
+    'nous_route': nousRoute,
+    if (nousUsage != null) 'nous_usage': nousUsage!.toJson(),
+  };
+}
+
+final class SessionAccountUsageParams implements JsonObject {
+  const SessionAccountUsageParams({required this.sessionId});
+
+  factory SessionAccountUsageParams.fromJson(Map<String, Object?> json) =>
+      SessionAccountUsageParams(
+        sessionId: (_required(
+          json,
+          'session_id',
+          'SessionAccountUsageParams',
+        ) as String),
+      );
+
+  final String sessionId;
+
+  @override
+  Map<String, Object?> toJson() => {'session_id': sessionId};
 }
 
 final class SessionActivateParams implements JsonObject {
@@ -21865,6 +31040,7 @@ final class SessionActiveItem implements JsonObject {
     required this.model,
     required this.preview,
     required this.sessionKey,
+    this.source,
     required this.startedAt,
     required this.status,
     required this.title,
@@ -21882,6 +31058,10 @@ final class SessionActiveItem implements JsonObject {
     model: (_required(json, 'model', 'SessionActiveItem') as String),
     preview: (_required(json, 'preview', 'SessionActiveItem') as String),
     sessionKey: (_required(json, 'session_key', 'SessionActiveItem') as String),
+    source: switch (json['source']) {
+      null => null,
+      final Object v => (v as String),
+    },
     startedAt: (_required(json, 'started_at', 'SessionActiveItem') as num)
         .toDouble(),
     status: LiveSessionStatus.fromWire(
@@ -21904,6 +31084,8 @@ final class SessionActiveItem implements JsonObject {
 
   final String sessionKey;
 
+  final String? source;
+
   final double startedAt;
 
   final LiveSessionStatus status;
@@ -21919,6 +31101,7 @@ final class SessionActiveItem implements JsonObject {
     'model': model,
     'preview': preview,
     'session_key': sessionKey,
+    if (source != null) 'source': source,
     'started_at': startedAt,
     'status': status.wire,
     'title': title,
@@ -21974,12 +31157,168 @@ final class SessionActiveListResult implements JsonObject {
   };
 }
 
+/// ``session_id`` (or its ``session_key`` alias) is a live runtime id first, else a stored id / key / title.
+final class SessionArchiveParams implements JsonObject {
+  const SessionArchiveParams({
+    this.sessionId,
+    this.sessionKey,
+    this.archived = true,
+    this.profile,
+  });
+
+  factory SessionArchiveParams.fromJson(Map<String, Object?> json) =>
+      SessionArchiveParams(
+        sessionId: switch (json['session_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        sessionKey: switch (json['session_key']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        archived: switch (json['archived']) {
+          null => true,
+          final Object v => (v as bool),
+        },
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? sessionId;
+
+  final String? sessionKey;
+
+  final bool archived;
+
+  final String? profile;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (sessionId != null) 'session_id': sessionId,
+    if (sessionKey != null) 'session_key': sessionKey,
+    'archived': archived,
+    if (profile != null) 'profile': profile,
+  };
+}
+
+final class SessionArchiveResult implements JsonObject {
+  const SessionArchiveResult({
+    required this.archived,
+    required this.sessionKey,
+  });
+
+  factory SessionArchiveResult.fromJson(Map<String, Object?> json) =>
+      SessionArchiveResult(
+        archived: (_required(json, 'archived', 'SessionArchiveResult') as bool),
+        sessionKey:
+            (_required(json, 'session_key', 'SessionArchiveResult') as String),
+      );
+
+  final bool archived;
+
+  final String sessionKey;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'archived': archived,
+    'session_key': sessionKey,
+  };
+}
+
+final class SessionAutomationParams implements JsonObject {
+  const SessionAutomationParams({
+    required this.sessionId,
+    required this.kind,
+    required this.call,
+    this.args,
+    this.kwargs,
+  });
+
+  factory SessionAutomationParams.fromJson(Map<String, Object?> json) =>
+      SessionAutomationParams(
+        sessionId: (_required(
+          json,
+          'session_id',
+          'SessionAutomationParams',
+        ) as String),
+        kind: SessionAutomationParamsKind.fromWire(
+          _required(json, 'kind', 'SessionAutomationParams') as String,
+        ),
+        call: (_required(json, 'call', 'SessionAutomationParams') as String),
+        args: switch (json['args']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<Object?>(),
+        },
+        kwargs: switch (json['kwargs']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+      );
+
+  final String sessionId;
+
+  final SessionAutomationParamsKind kind;
+
+  final String call;
+
+  final List<Object?>? args;
+
+  final Map<String, Object?>? kwargs;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'kind': kind.wire,
+    'call': call,
+    if (args != null) 'args': args,
+    if (kwargs != null) 'kwargs': kwargs,
+  };
+}
+
+/// ``gateway/session_viewer_automation.py``: the manager's persisted state after the call (its own
+/// JSON, ``null`` when none) and the call's value, or the refusal main's manager raised.
+final class SessionAutomationResult implements JsonObject {
+  const SessionAutomationResult({required this.state, this.value, this.error});
+
+  factory SessionAutomationResult.fromJson(Map<String, Object?> json) =>
+      SessionAutomationResult(
+        state: switch (json['state']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        value: switch (json['value']) {
+          null => null,
+          final Object v => v,
+        },
+        error: switch (json['error']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>).cast<String, String>(),
+        },
+      );
+
+  final String? state;
+
+  final Object? value;
+
+  final Map<String, String>? error;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'state': state,
+    if (value != null) 'value': value,
+    if (error != null) 'error': error,
+  };
+}
+
 final class SessionBranchParams implements JsonObject {
   const SessionBranchParams({
     required this.sessionId,
     this.profile,
     this.name,
     this.count,
+    this.idempotencyKey,
   });
 
   factory SessionBranchParams.fromJson(Map<String, Object?> json) =>
@@ -21998,6 +31337,10 @@ final class SessionBranchParams implements JsonObject {
           null => null,
           final Object v => (v as num).toInt(),
         },
+        idempotencyKey: switch (json['idempotency_key']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String sessionId;
@@ -22008,12 +31351,15 @@ final class SessionBranchParams implements JsonObject {
 
   final int? count;
 
+  final String? idempotencyKey;
+
   @override
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
     if (profile != null) 'profile': profile,
     if (name != null) 'name': name,
     if (count != null) 'count': count,
+    if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
   };
 }
 
@@ -22087,6 +31433,7 @@ final class SessionBranchStoredParams implements JsonObject {
     this.cols,
     this.source,
     this.cwd,
+    this.idempotencyKey,
   });
 
   factory SessionBranchStoredParams.fromJson(Map<String, Object?> json) =>
@@ -22112,6 +31459,10 @@ final class SessionBranchStoredParams implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        idempotencyKey: switch (json['idempotency_key']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String? profile;
@@ -22124,6 +31475,8 @@ final class SessionBranchStoredParams implements JsonObject {
 
   final String? cwd;
 
+  final String? idempotencyKey;
+
   @override
   Map<String, Object?> toJson() => {
     if (profile != null) 'profile': profile,
@@ -22131,6 +31484,7 @@ final class SessionBranchStoredParams implements JsonObject {
     if (cols != null) 'cols': cols,
     if (source != null) 'source': source,
     if (cwd != null) 'cwd': cwd,
+    if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
   };
 }
 
@@ -22196,6 +31550,7 @@ final class SessionBranchWholeParams implements JsonObject {
     required this.sessionId,
     this.profile,
     this.name,
+    this.idempotencyKey,
   });
 
   factory SessionBranchWholeParams.fromJson(Map<String, Object?> json) =>
@@ -22213,6 +31568,10 @@ final class SessionBranchWholeParams implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        idempotencyKey: switch (json['idempotency_key']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String sessionId;
@@ -22221,11 +31580,14 @@ final class SessionBranchWholeParams implements JsonObject {
 
   final String? name;
 
+  final String? idempotencyKey;
+
   @override
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
     if (profile != null) 'profile': profile,
     if (name != null) 'name': name,
+    if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
   };
 }
 
@@ -22319,17 +31681,26 @@ final class SessionCloseParams implements JsonObject {
 }
 
 final class SessionCloseResult implements JsonObject {
-  const SessionCloseResult({required this.closed});
+  const SessionCloseResult({required this.closed, this.messages});
 
   factory SessionCloseResult.fromJson(Map<String, Object?> json) =>
       SessionCloseResult(
         closed: (_required(json, 'closed', 'SessionCloseResult') as bool),
+        messages: switch (json['messages']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
       );
 
   final bool closed;
 
+  final List<String>? messages;
+
   @override
-  Map<String, Object?> toJson() => {'closed': closed};
+  Map<String, Object?> toJson() => {
+    'closed': closed,
+    if (messages != null) 'messages': messages,
+  };
 }
 
 final class SessionCompressParams implements JsonObject {
@@ -22547,61 +31918,64 @@ final class SessionContextBreakdownResult implements JsonObject {
     required this.contextSource,
     required this.model,
     this.contextFiles = const [],
+    this.promptCache,
   });
 
-  factory SessionContextBreakdownResult.fromJson(Map<String, Object?> json) =>
-      SessionContextBreakdownResult(
-        categories: [
-          for (final e in _required(
-            json,
-            'categories',
-            'SessionContextBreakdownResult',
-          ) as List<Object?>)
-            ContextCategory.fromJson(e as Map<String, Object?>),
-        ],
-        contextMax: (_required(
-          json,
-          'context_max',
-          'SessionContextBreakdownResult',
-        ) as num).toInt(),
-        contextPercent: (_required(
-          json,
-          'context_percent',
-          'SessionContextBreakdownResult',
-        ) as num).toInt(),
-        contextUsed: (_required(
-          json,
-          'context_used',
-          'SessionContextBreakdownResult',
-        ) as num).toInt(),
-        estimatedTotal: (_required(
-          json,
-          'estimated_total',
-          'SessionContextBreakdownResult',
-        ) as num).toInt(),
-        contextEstimated: (_required(
-          json,
-          'context_estimated',
-          'SessionContextBreakdownResult',
-        ) as bool),
-        contextSource: (_required(
-          json,
-          'context_source',
-          'SessionContextBreakdownResult',
-        ) as String),
-        model: (_required(
-          json,
-          'model',
-          'SessionContextBreakdownResult',
-        ) as String),
-        contextFiles: switch (json['context_files']) {
-          null => const [],
-          final Object v => [
-            for (final e in v as List<Object?>)
-              ContextFileSource.fromJson(e as Map<String, Object?>),
-          ],
-        },
-      );
+  factory SessionContextBreakdownResult.fromJson(
+    Map<String, Object?> json,
+  ) => SessionContextBreakdownResult(
+    categories: [
+      for (final e in _required(
+        json,
+        'categories',
+        'SessionContextBreakdownResult',
+      ) as List<Object?>)
+        ContextCategory.fromJson(e as Map<String, Object?>),
+    ],
+    contextMax: (_required(
+      json,
+      'context_max',
+      'SessionContextBreakdownResult',
+    ) as num).toInt(),
+    contextPercent: (_required(
+      json,
+      'context_percent',
+      'SessionContextBreakdownResult',
+    ) as num).toInt(),
+    contextUsed: (_required(
+      json,
+      'context_used',
+      'SessionContextBreakdownResult',
+    ) as num).toInt(),
+    estimatedTotal: (_required(
+      json,
+      'estimated_total',
+      'SessionContextBreakdownResult',
+    ) as num).toInt(),
+    contextEstimated: (_required(
+      json,
+      'context_estimated',
+      'SessionContextBreakdownResult',
+    ) as bool),
+    contextSource: (_required(
+      json,
+      'context_source',
+      'SessionContextBreakdownResult',
+    ) as String),
+    model:
+        (_required(json, 'model', 'SessionContextBreakdownResult') as String),
+    contextFiles: switch (json['context_files']) {
+      null => const [],
+      final Object v => [
+        for (final e in v as List<Object?>)
+          ContextFileSource.fromJson(e as Map<String, Object?>),
+      ],
+    },
+    promptCache: switch (json['prompt_cache']) {
+      null => null,
+      final Object v => PromptCacheWindow.fromJson(v as Map<String, Object?>),
+    },
+  );
 
   final List<ContextCategory> categories;
 
@@ -22621,6 +31995,8 @@ final class SessionContextBreakdownResult implements JsonObject {
 
   final List<ContextFileSource> contextFiles;
 
+  final PromptCacheWindow? promptCache;
+
   @override
   Map<String, Object?> toJson() => {
     'categories': [for (final e in categories) e.toJson()],
@@ -22632,6 +32008,7 @@ final class SessionContextBreakdownResult implements JsonObject {
     'context_source': contextSource,
     'model': model,
     'context_files': [for (final e in contextFiles) e.toJson()],
+    if (promptCache != null) 'prompt_cache': promptCache!.toJson(),
   };
 }
 
@@ -22952,12 +32329,44 @@ final class SessionCorrectionResult implements JsonObject {
   Map<String, Object?> toJson() => {'status': status.wire, 'text': text};
 }
 
+final class SessionCreateDescriptor implements JsonObject {
+  const SessionCreateDescriptor({
+    required this.sources,
+    required this.parameters,
+  });
+
+  factory SessionCreateDescriptor.fromJson(Map<String, Object?> json) =>
+      SessionCreateDescriptor(
+        sources: (_required(
+          json,
+          'sources',
+          'SessionCreateDescriptor',
+        ) as List<Object?>).cast<String>(),
+        parameters: (_required(
+          json,
+          'parameters',
+          'SessionCreateDescriptor',
+        ) as List<Object?>).cast<String>(),
+      );
+
+  final List<String> sources;
+
+  final List<String> parameters;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'sources': sources,
+    'parameters': parameters,
+  };
+}
+
 final class SessionCreateParams implements JsonObject {
   const SessionCreateParams({
     this.profile,
     this.cols,
     this.source,
     this.cwd,
+    this.cwdExplicit,
     this.messages,
     this.parentSessionId,
     this.title,
@@ -22965,10 +32374,12 @@ final class SessionCreateParams implements JsonObject {
     this.provider,
     this.reasoningEffort,
     this.fast,
+    this.serviceTier,
     this.closeOnDisconnect = false,
     this.hidden = false,
     this.roomPlumbing = false,
     this.followProfileConfig = false,
+    this.idempotencyKey,
   });
 
   factory SessionCreateParams.fromJson(Map<String, Object?> json) =>
@@ -22988,6 +32399,10 @@ final class SessionCreateParams implements JsonObject {
         cwd: switch (json['cwd']) {
           null => null,
           final Object v => (v as String),
+        },
+        cwdExplicit: switch (json['cwd_explicit']) {
+          null => null,
+          final Object v => (v as bool),
         },
         messages: switch (json['messages']) {
           null => null,
@@ -23020,6 +32435,10 @@ final class SessionCreateParams implements JsonObject {
           null => null,
           final Object v => (v as bool),
         },
+        serviceTier: switch (json['service_tier']) {
+          null => null,
+          final Object v => (v as String),
+        },
         closeOnDisconnect: switch (json['close_on_disconnect']) {
           null => false,
           final Object v => (v as bool),
@@ -23036,6 +32455,10 @@ final class SessionCreateParams implements JsonObject {
           null => false,
           final Object v => (v as bool),
         },
+        idempotencyKey: switch (json['idempotency_key']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String? profile;
@@ -23045,6 +32468,8 @@ final class SessionCreateParams implements JsonObject {
   final String? source;
 
   final String? cwd;
+
+  final bool? cwdExplicit;
 
   final List<SeedMessage>? messages;
 
@@ -23060,6 +32485,8 @@ final class SessionCreateParams implements JsonObject {
 
   final bool? fast;
 
+  final String? serviceTier;
+
   final bool closeOnDisconnect;
 
   final bool hidden;
@@ -23068,12 +32495,15 @@ final class SessionCreateParams implements JsonObject {
 
   final bool followProfileConfig;
 
+  final String? idempotencyKey;
+
   @override
   Map<String, Object?> toJson() => {
     if (profile != null) 'profile': profile,
     if (cols != null) 'cols': cols,
     if (source != null) 'source': source,
     if (cwd != null) 'cwd': cwd,
+    if (cwdExplicit != null) 'cwd_explicit': cwdExplicit,
     if (messages != null) 'messages': [for (final e in messages!) e.toJson()],
     if (parentSessionId != null) 'parent_session_id': parentSessionId,
     if (title != null) 'title': title,
@@ -23081,10 +32511,12 @@ final class SessionCreateParams implements JsonObject {
     if (provider != null) 'provider': provider,
     if (reasoningEffort != null) 'reasoning_effort': reasoningEffort,
     if (fast != null) 'fast': fast,
+    if (serviceTier != null) 'service_tier': serviceTier,
     'close_on_disconnect': closeOnDisconnect,
     'hidden': hidden,
     'room_plumbing': roomPlumbing,
     'follow_profile_config': followProfileConfig,
+    if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
   };
 }
 
@@ -23478,11 +32910,75 @@ final class SessionDeleteResult implements JsonObject {
   Map<String, Object?> toJson() => {'deleted': deleted};
 }
 
+final class SessionDetachParams implements JsonObject {
+  const SessionDetachParams({
+    required this.sessionId,
+    required this.subscriptionId,
+    this.endReason,
+  });
+
+  factory SessionDetachParams.fromJson(
+    Map<String, Object?> json,
+  ) => SessionDetachParams(
+    sessionId: (_required(json, 'session_id', 'SessionDetachParams') as String),
+    subscriptionId:
+        (_required(json, 'subscription_id', 'SessionDetachParams') as String),
+    endReason: switch (json['end_reason']) {
+      null => null,
+      final Object v => (v as String),
+    },
+  );
+
+  final String sessionId;
+
+  final String subscriptionId;
+
+  final String? endReason;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'subscription_id': subscriptionId,
+    if (endReason != null) 'end_reason': endReason,
+  };
+}
+
+final class SessionDetachResult implements JsonObject {
+  const SessionDetachResult({
+    required this.sessionId,
+    required this.subscriptionId,
+    required this.detached,
+  });
+
+  factory SessionDetachResult.fromJson(
+    Map<String, Object?> json,
+  ) => SessionDetachResult(
+    sessionId: (_required(json, 'session_id', 'SessionDetachResult') as String),
+    subscriptionId:
+        (_required(json, 'subscription_id', 'SessionDetachResult') as String),
+    detached: (_required(json, 'detached', 'SessionDetachResult') as bool),
+  );
+
+  final String sessionId;
+
+  final String subscriptionId;
+
+  final bool detached;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'subscription_id': subscriptionId,
+    'detached': detached,
+  };
+}
+
 final class SessionEventsSinceParams implements JsonObject {
   const SessionEventsSinceParams({
     required this.sessionId,
     this.profile,
     this.lastSeen,
+    this.replayEpoch,
   });
 
   factory SessionEventsSinceParams.fromJson(Map<String, Object?> json) =>
@@ -23500,6 +32996,10 @@ final class SessionEventsSinceParams implements JsonObject {
           null => null,
           final Object v => (v as num).toInt(),
         },
+        replayEpoch: switch (json['replay_epoch']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String sessionId;
@@ -23508,11 +33008,14 @@ final class SessionEventsSinceParams implements JsonObject {
 
   final int? lastSeen;
 
+  final String? replayEpoch;
+
   @override
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
     if (profile != null) 'profile': profile,
     if (lastSeen != null) 'last_seen': lastSeen,
+    if (replayEpoch != null) 'replay_epoch': replayEpoch,
   };
 }
 
@@ -23652,6 +33155,81 @@ final class SessionEventsStatsResult implements JsonObject {
     'max_per_session': maxPerSession,
     'max_bytes_per_session': maxBytesPerSession,
     'max_bytes_process': maxBytesProcess,
+  };
+}
+
+/// ``format``: json (default) / md / markdown / html / snapshot (``normalize_save_format``).
+final class SessionExportParams implements JsonObject {
+  const SessionExportParams({
+    required this.sessionId,
+    this.profile,
+    this.format = 'json',
+    this.redact = false,
+  });
+
+  factory SessionExportParams.fromJson(Map<String, Object?> json) =>
+      SessionExportParams(
+        sessionId:
+            (_required(json, 'session_id', 'SessionExportParams') as String),
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        format: switch (json['format']) {
+          null => 'json',
+          final Object v => (v as String),
+        },
+        redact: switch (json['redact']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+      );
+
+  final String sessionId;
+
+  final String? profile;
+
+  final String format;
+
+  final bool redact;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    if (profile != null) 'profile': profile,
+    'format': format,
+    'redact': redact,
+  };
+}
+
+/// ``gateway/session_tui_ops.py::export_session``: the rendered ``/save`` body and its default
+/// file name. The client writes it (the gateway may be remote); nothing is written on the host.
+final class SessionExportResult implements JsonObject {
+  const SessionExportResult({
+    required this.format,
+    required this.filename,
+    required this.content,
+  });
+
+  factory SessionExportResult.fromJson(Map<String, Object?> json) =>
+      SessionExportResult(
+        format: (_required(json, 'format', 'SessionExportResult') as String),
+        filename:
+            (_required(json, 'filename', 'SessionExportResult') as String),
+        content: (_required(json, 'content', 'SessionExportResult') as String),
+      );
+
+  final String format;
+
+  final String filename;
+
+  final String content;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'format': format,
+    'filename': filename,
+    'content': content,
   };
 }
 
@@ -23916,6 +33494,7 @@ final class SessionInterruptParams implements JsonObject {
     required this.sessionId,
     this.profile,
     this.expectedHostedTaskId,
+    this.resume,
   });
 
   factory SessionInterruptParams.fromJson(Map<String, Object?> json) =>
@@ -23930,6 +33509,10 @@ final class SessionInterruptParams implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        resume: switch (json['resume']) {
+          null => null,
+          final Object v => (v as bool),
+        },
       );
 
   final String sessionId;
@@ -23938,12 +33521,15 @@ final class SessionInterruptParams implements JsonObject {
 
   final String? expectedHostedTaskId;
 
+  final bool? resume;
+
   @override
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
     if (profile != null) 'profile': profile,
     if (expectedHostedTaskId != null)
       'expected_hosted_task_id': expectedHostedTaskId,
+    if (resume != null) 'resume': resume,
   };
 }
 
@@ -24061,7 +33647,9 @@ final class SessionListRow implements JsonObject {
     this.preview = '',
     this.startedAt = 0.0,
     this.messageCount = 0,
+    this.liveMessageCount,
     this.source = '',
+    this.lineageRootId,
   });
 
   factory SessionListRow.fromJson(Map<String, Object?> json) => SessionListRow(
@@ -24086,8 +33674,16 @@ final class SessionListRow implements JsonObject {
       null => 0,
       final Object v => (v as num).toInt(),
     },
+    liveMessageCount: switch (json['live_message_count']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
     source: switch (json['source']) {
       null => '',
+      final Object v => (v as String),
+    },
+    lineageRootId: switch (json['_lineage_root_id']) {
+      null => null,
       final Object v => (v as String),
     },
   );
@@ -24104,7 +33700,11 @@ final class SessionListRow implements JsonObject {
 
   final int messageCount;
 
+  final int? liveMessageCount;
+
   final String source;
+
+  final String? lineageRootId;
 
   @override
   Map<String, Object?> toJson() => {
@@ -24114,7 +33714,9 @@ final class SessionListRow implements JsonObject {
     'preview': preview,
     'started_at': startedAt,
     'message_count': messageCount,
+    if (liveMessageCount != null) 'live_message_count': liveMessageCount,
     'source': source,
+    if (lineageRootId != null) '_lineage_root_id': lineageRootId,
   };
 }
 
@@ -24447,6 +34049,101 @@ final class SessionMostRecentResult implements JsonObject {
   };
 }
 
+/// ``operation`` + ``payload`` are validated by ``persistence.authority.runtime.parse_mutation``;
+/// ``expected_generation`` is required for delete/rewind/reset/branch/model/compress/reasoning/workspace.
+/// ``reasoning`` (``{effort}``) and ``workspace`` (``{cwd}``, refused ``session_busy`` mid-turn) rewrite
+/// the session's frozen policy: session-scope ``/reasoning`` and Desktop's Move to project. ``edit_policy``
+/// (``{policy}``: ask / workspace_session / session) is an ACP session's edit approval (main's ACP modes).
+final class SessionMutateParams implements JsonObject {
+  const SessionMutateParams({
+    required this.sessionId,
+    required this.requestId,
+    required this.expectedRevision,
+    required this.operation,
+    required this.payload,
+    this.expectedGeneration,
+  });
+
+  factory SessionMutateParams.fromJson(
+    Map<String, Object?> json,
+  ) => SessionMutateParams(
+    sessionId: (_required(json, 'session_id', 'SessionMutateParams') as String),
+    requestId: (_required(json, 'request_id', 'SessionMutateParams') as String),
+    expectedRevision: (_required(
+      json,
+      'expected_revision',
+      'SessionMutateParams',
+    ) as num).toInt(),
+    operation: (_required(json, 'operation', 'SessionMutateParams') as String),
+    payload: (_required(
+      json,
+      'payload',
+      'SessionMutateParams',
+    ) as Map<String, Object?>),
+    expectedGeneration: switch (json['expected_generation']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+  );
+
+  final String sessionId;
+
+  final String requestId;
+
+  final int expectedRevision;
+
+  final String operation;
+
+  final Map<String, Object?> payload;
+
+  final int? expectedGeneration;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'request_id': requestId,
+    'expected_revision': expectedRevision,
+    'operation': operation,
+    'payload': payload,
+    if (expectedGeneration != null) 'expected_generation': expectedGeneration,
+  };
+}
+
+/// The committed mutation receipt plus the operation's projection (``title``, ``archived``,
+/// ``branched_session_id``, compress ``status``/``lines``, …). ``revision`` is absent only on a
+/// read-only compress preview.
+final class SessionMutateResult implements JsonObject {
+  const SessionMutateResult({
+    required this.sessionId,
+    required this.operation,
+    this.revision,
+  });
+
+  factory SessionMutateResult.fromJson(
+    Map<String, Object?> json,
+  ) => SessionMutateResult(
+    sessionId: (_required(json, 'session_id', 'SessionMutateResult') as String),
+    operation: (_required(json, 'operation', 'SessionMutateResult') as String),
+    revision: switch (json['revision']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+  );
+
+  final String sessionId;
+
+  final String operation;
+
+  final int? revision;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'operation': operation,
+    if (revision != null) 'revision': revision,
+  };
+}
+
 final class SessionOwner implements JsonObject, OwnerUnion {
   const SessionOwner({required this.sessionId});
 
@@ -24482,6 +34179,69 @@ final class SessionParams implements JsonObject {
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
     if (profile != null) 'profile': profile,
+  };
+}
+
+/// Exactly one of ``filters`` (``older_than_days``, ``source`` and ``PruneCriteria`` fields, as
+/// ``hermes sessions prune`` builds them) or ``never_active_days`` (``--never-active``).
+final class SessionPruneParams implements JsonObject {
+  const SessionPruneParams({this.filters, this.neverActiveDays});
+
+  factory SessionPruneParams.fromJson(Map<String, Object?> json) =>
+      SessionPruneParams(
+        filters: switch (json['filters']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+        neverActiveDays: switch (json['never_active_days']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+      );
+
+  final Map<String, Object?>? filters;
+
+  final double? neverActiveDays;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (filters != null) 'filters': filters,
+    if (neverActiveDays != null) 'never_active_days': neverActiveDays,
+  };
+}
+
+final class SessionPruneResult implements JsonObject {
+  const SessionPruneResult({
+    required this.deleted,
+    this.routingDeleted,
+    this.skipped,
+  });
+
+  factory SessionPruneResult.fromJson(Map<String, Object?> json) =>
+      SessionPruneResult(
+        deleted: (_required(json, 'deleted', 'SessionPruneResult') as num)
+            .toInt(),
+        routingDeleted: switch (json['routing_deleted']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        skipped: switch (json['skipped']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+      );
+
+  final int deleted;
+
+  final int? routingDeleted;
+
+  final int? skipped;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'deleted': deleted,
+    if (routingDeleted != null) 'routing_deleted': routingDeleted,
+    if (skipped != null) 'skipped': skipped,
   };
 }
 
@@ -24532,6 +34292,7 @@ final class SessionResumeParams implements JsonObject {
     this.omitMessages = false,
     this.eagerBuild = false,
     this.closeOnDisconnect = false,
+    this.inlineImages = true,
   });
 
   factory SessionResumeParams.fromJson(Map<String, Object?> json) =>
@@ -24570,6 +34331,10 @@ final class SessionResumeParams implements JsonObject {
           null => false,
           final Object v => (v as bool),
         },
+        inlineImages: switch (json['inline_images']) {
+          null => true,
+          final Object v => (v as bool),
+        },
       );
 
   final String sessionId;
@@ -24590,6 +34355,8 @@ final class SessionResumeParams implements JsonObject {
 
   final bool closeOnDisconnect;
 
+  final bool inlineImages;
+
   @override
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
@@ -24601,6 +34368,7 @@ final class SessionResumeParams implements JsonObject {
     'omit_messages': omitMessages,
     'eager_build': eagerBuild,
     'close_on_disconnect': closeOnDisconnect,
+    'inline_images': inlineImages,
   };
 }
 
@@ -24875,7 +34643,7 @@ final class SessionSaveResult implements JsonObject {
 final class SessionSetHiddenParams implements JsonObject {
   const SessionSetHiddenParams({
     required this.sessionId,
-    this.hidden = true,
+    required this.hidden,
     this.profile,
   });
 
@@ -24883,10 +34651,7 @@ final class SessionSetHiddenParams implements JsonObject {
       SessionSetHiddenParams(
         sessionId:
             (_required(json, 'session_id', 'SessionSetHiddenParams') as String),
-        hidden: switch (json['hidden']) {
-          null => true,
-          final Object v => (v as bool),
-        },
+        hidden: (_required(json, 'hidden', 'SessionSetHiddenParams') as bool),
         profile: switch (json['profile']) {
           null => null,
           final Object v => (v as String),
@@ -24932,6 +34697,202 @@ final class SessionSetHiddenResult implements JsonObject {
     'hidden': hidden,
     'session_key': sessionKey,
   };
+}
+
+/// ``gateway/session_usage.py::usage_stats``: session-cumulative counters (the agent's ``session_*``),
+/// context / compressor figures, rolling latency and throughput, rate-limit state, live subagents.
+final class SessionStats implements JsonObject {
+  const SessionStats({
+    required this.inputTokens,
+    required this.outputTokens,
+    required this.cacheReadTokens,
+    required this.cacheWriteTokens,
+    required this.promptTokens,
+    required this.completionTokens,
+    required this.totalTokens,
+    required this.reasoningTokens,
+    required this.apiCalls,
+    required this.lastPromptTokens,
+    required this.contextTokens,
+    this.contextLength,
+    this.configContextLength,
+    this.contextSource,
+    required this.compressionCount,
+    this.avgLatencyS,
+    this.tokensPerS,
+    required this.lastTurnTokens,
+    this.rateLimit,
+    required this.activeSubagents,
+    required this.model,
+    required this.provider,
+    this.fallbackModel,
+    this.planGauge,
+    this.promptCacheWarmUntil,
+  });
+
+  factory SessionStats.fromJson(Map<String, Object?> json) => SessionStats(
+    inputTokens: (_required(json, 'input_tokens', 'SessionStats') as num)
+        .toInt(),
+    outputTokens: (_required(json, 'output_tokens', 'SessionStats') as num)
+        .toInt(),
+    cacheReadTokens:
+        (_required(json, 'cache_read_tokens', 'SessionStats') as num).toInt(),
+    cacheWriteTokens:
+        (_required(json, 'cache_write_tokens', 'SessionStats') as num).toInt(),
+    promptTokens: (_required(json, 'prompt_tokens', 'SessionStats') as num)
+        .toInt(),
+    completionTokens:
+        (_required(json, 'completion_tokens', 'SessionStats') as num).toInt(),
+    totalTokens: (_required(json, 'total_tokens', 'SessionStats') as num)
+        .toInt(),
+    reasoningTokens:
+        (_required(json, 'reasoning_tokens', 'SessionStats') as num).toInt(),
+    apiCalls: (_required(json, 'api_calls', 'SessionStats') as num).toInt(),
+    lastPromptTokens:
+        (_required(json, 'last_prompt_tokens', 'SessionStats') as num).toInt(),
+    contextTokens: (_required(json, 'context_tokens', 'SessionStats') as num)
+        .toInt(),
+    contextLength: switch (json['context_length']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    configContextLength: switch (json['config_context_length']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    contextSource: switch (json['context_source']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    compressionCount:
+        (_required(json, 'compression_count', 'SessionStats') as num).toInt(),
+    avgLatencyS: switch (json['avg_latency_s']) {
+      null => null,
+      final Object v => (v as num).toDouble(),
+    },
+    tokensPerS: switch (json['tokens_per_s']) {
+      null => null,
+      final Object v => (v as num).toDouble(),
+    },
+    lastTurnTokens: (_required(json, 'last_turn_tokens', 'SessionStats') as num)
+        .toInt(),
+    rateLimit: switch (json['rate_limit']) {
+      null => null,
+      final Object v => (v as Map<String, Object?>),
+    },
+    activeSubagents:
+        (_required(json, 'active_subagents', 'SessionStats') as num).toInt(),
+    model: (_required(json, 'model', 'SessionStats') as String),
+    provider: (_required(json, 'provider', 'SessionStats') as String),
+    fallbackModel: switch (json['fallback_model']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    planGauge: switch (json['plan_gauge']) {
+      null => null,
+      final Object v => PlanGauge.fromJson(v as Map<String, Object?>),
+    },
+    promptCacheWarmUntil: switch (json['prompt_cache_warm_until']) {
+      null => null,
+      final Object v => (v as num).toDouble(),
+    },
+  );
+
+  final int inputTokens;
+
+  final int outputTokens;
+
+  final int cacheReadTokens;
+
+  final int cacheWriteTokens;
+
+  final int promptTokens;
+
+  final int completionTokens;
+
+  final int totalTokens;
+
+  final int reasoningTokens;
+
+  final int apiCalls;
+
+  final int lastPromptTokens;
+
+  final int contextTokens;
+
+  final int? contextLength;
+
+  final int? configContextLength;
+
+  final String? contextSource;
+
+  final int compressionCount;
+
+  final double? avgLatencyS;
+
+  final double? tokensPerS;
+
+  final int lastTurnTokens;
+
+  final Map<String, Object?>? rateLimit;
+
+  final int activeSubagents;
+
+  final String model;
+
+  final String provider;
+
+  final String? fallbackModel;
+
+  final PlanGauge? planGauge;
+
+  final double? promptCacheWarmUntil;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'input_tokens': inputTokens,
+    'output_tokens': outputTokens,
+    'cache_read_tokens': cacheReadTokens,
+    'cache_write_tokens': cacheWriteTokens,
+    'prompt_tokens': promptTokens,
+    'completion_tokens': completionTokens,
+    'total_tokens': totalTokens,
+    'reasoning_tokens': reasoningTokens,
+    'api_calls': apiCalls,
+    'last_prompt_tokens': lastPromptTokens,
+    'context_tokens': contextTokens,
+    if (contextLength != null) 'context_length': contextLength,
+    if (configContextLength != null)
+      'config_context_length': configContextLength,
+    if (contextSource != null) 'context_source': contextSource,
+    'compression_count': compressionCount,
+    if (avgLatencyS != null) 'avg_latency_s': avgLatencyS,
+    if (tokensPerS != null) 'tokens_per_s': tokensPerS,
+    'last_turn_tokens': lastTurnTokens,
+    if (rateLimit != null) 'rate_limit': rateLimit,
+    'active_subagents': activeSubagents,
+    'model': model,
+    'provider': provider,
+    if (fallbackModel != null) 'fallback_model': fallbackModel,
+    if (planGauge != null) 'plan_gauge': planGauge!.toJson(),
+    if (promptCacheWarmUntil != null)
+      'prompt_cache_warm_until': promptCacheWarmUntil,
+  };
+}
+
+final class SessionStatsParams implements JsonObject {
+  const SessionStatsParams({required this.sessionId});
+
+  factory SessionStatsParams.fromJson(Map<String, Object?> json) =>
+      SessionStatsParams(
+        sessionId:
+            (_required(json, 'session_id', 'SessionStatsParams') as String),
+      );
+
+  final String sessionId;
+
+  @override
+  Map<String, Object?> toJson() => {'session_id': sessionId};
 }
 
 final class SessionStatusParams implements JsonObject {
@@ -25057,7 +35018,7 @@ final class SessionTitleResult implements JsonObject {
 }
 
 final class SessionUndoParams implements JsonObject {
-  const SessionUndoParams({required this.sessionId, this.profile});
+  const SessionUndoParams({required this.sessionId, this.profile, this.intent});
 
   factory SessionUndoParams.fromJson(Map<String, Object?> json) =>
       SessionUndoParams(
@@ -25067,32 +35028,48 @@ final class SessionUndoParams implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        intent: switch (json['intent']) {
+          null => null,
+          final Object v => UndoIntent.fromWire(v as String),
+        },
       );
 
   final String sessionId;
 
   final String? profile;
 
+  final UndoIntent? intent;
+
   @override
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
     if (profile != null) 'profile': profile,
+    if (intent != null) 'intent': intent!.wire,
   };
 }
 
 final class SessionUndoResult implements JsonObject {
-  const SessionUndoResult({required this.removed});
+  const SessionUndoResult({required this.removed, this.undoHint});
 
-  factory SessionUndoResult.fromJson(Map<String, Object?> json) =>
-      SessionUndoResult(
-        removed: (_required(json, 'removed', 'SessionUndoResult') as num)
-            .toInt(),
-      );
+  factory SessionUndoResult.fromJson(
+    Map<String, Object?> json,
+  ) => SessionUndoResult(
+    removed: (_required(json, 'removed', 'SessionUndoResult') as num).toInt(),
+    undoHint: switch (json['undo_hint']) {
+      null => null,
+      final Object v => UndoRollbackHint.fromJson(v as Map<String, Object?>),
+    },
+  );
 
   final int removed;
 
+  final UndoRollbackHint? undoHint;
+
   @override
-  Map<String, Object?> toJson() => {'removed': removed};
+  Map<String, Object?> toJson() => {
+    'removed': removed,
+    if (undoHint != null) 'undo_hint': undoHint!.toJson(),
+  };
 }
 
 final class SessionUsageParams implements JsonObject {
@@ -25119,22 +35096,234 @@ final class SessionUsageParams implements JsonObject {
   };
 }
 
-/// ``server._start_usage_ticker``.
+/// ``usage``: the status-bar view (``server._get_usage``), sent by the embedded backend's ticker
+/// (``server._start_usage_ticker``) and by a canonical local viewer's gateway after every API call
+/// and at turn end (``gateway/session_usage.py::usage_frame``). Read this.
+///
+/// Deprecated: the top-level session-cumulative counters (``usage_stats``, the ``session.stats``
+/// dict) that the gateway frame also carries. They are kept for existing readers; new readers use
+/// ``usage``, or ``session.stats`` for the raw counters. The embedded ticker never sends them.
 final class SessionUsagePayload implements JsonObject {
-  const SessionUsagePayload({required this.usage});
+  const SessionUsagePayload({
+    this.usage,
+    this.inputTokens,
+    this.outputTokens,
+    this.cacheReadTokens,
+    this.cacheWriteTokens,
+    this.promptTokens,
+    this.completionTokens,
+    this.totalTokens,
+    this.reasoningTokens,
+    this.apiCalls,
+    this.lastPromptTokens,
+    this.contextTokens,
+    this.contextLength,
+    this.configContextLength,
+    this.contextSource,
+    this.compressionCount,
+    this.avgLatencyS,
+    this.tokensPerS,
+    this.lastTurnTokens,
+    this.rateLimit,
+    this.activeSubagents,
+    this.model,
+    this.provider,
+    this.fallbackModel,
+    this.planGauge,
+    this.promptCacheWarmUntil,
+  });
 
   factory SessionUsagePayload.fromJson(Map<String, Object?> json) =>
       SessionUsagePayload(
-        usage: Usage.fromJson(
-          _required(json, 'usage', 'SessionUsagePayload')
-              as Map<String, Object?>,
-        ),
+        usage: switch (json['usage']) {
+          null => null,
+          final Object v => Usage.fromJson(v as Map<String, Object?>),
+        },
+        inputTokens: switch (json['input_tokens']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        outputTokens: switch (json['output_tokens']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        cacheReadTokens: switch (json['cache_read_tokens']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        cacheWriteTokens: switch (json['cache_write_tokens']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        promptTokens: switch (json['prompt_tokens']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        completionTokens: switch (json['completion_tokens']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        totalTokens: switch (json['total_tokens']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        reasoningTokens: switch (json['reasoning_tokens']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        apiCalls: switch (json['api_calls']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        lastPromptTokens: switch (json['last_prompt_tokens']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        contextTokens: switch (json['context_tokens']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        contextLength: switch (json['context_length']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        configContextLength: switch (json['config_context_length']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        contextSource: switch (json['context_source']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        compressionCount: switch (json['compression_count']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        avgLatencyS: switch (json['avg_latency_s']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        tokensPerS: switch (json['tokens_per_s']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        lastTurnTokens: switch (json['last_turn_tokens']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        rateLimit: switch (json['rate_limit']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+        activeSubagents: switch (json['active_subagents']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        model: switch (json['model']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        provider: switch (json['provider']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        fallbackModel: switch (json['fallback_model']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        planGauge: switch (json['plan_gauge']) {
+          null => null,
+          final Object v => PlanGauge.fromJson(v as Map<String, Object?>),
+        },
+        promptCacheWarmUntil: switch (json['prompt_cache_warm_until']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
       );
 
-  final Usage usage;
+  final Usage? usage;
+
+  final int? inputTokens;
+
+  final int? outputTokens;
+
+  final int? cacheReadTokens;
+
+  final int? cacheWriteTokens;
+
+  final int? promptTokens;
+
+  final int? completionTokens;
+
+  final int? totalTokens;
+
+  final int? reasoningTokens;
+
+  final int? apiCalls;
+
+  final int? lastPromptTokens;
+
+  final int? contextTokens;
+
+  final int? contextLength;
+
+  final int? configContextLength;
+
+  final String? contextSource;
+
+  final int? compressionCount;
+
+  final double? avgLatencyS;
+
+  final double? tokensPerS;
+
+  final int? lastTurnTokens;
+
+  final Map<String, Object?>? rateLimit;
+
+  final int? activeSubagents;
+
+  final String? model;
+
+  final String? provider;
+
+  final String? fallbackModel;
+
+  final PlanGauge? planGauge;
+
+  final double? promptCacheWarmUntil;
 
   @override
-  Map<String, Object?> toJson() => {'usage': usage.toJson()};
+  Map<String, Object?> toJson() => {
+    if (usage != null) 'usage': usage!.toJson(),
+    if (inputTokens != null) 'input_tokens': inputTokens,
+    if (outputTokens != null) 'output_tokens': outputTokens,
+    if (cacheReadTokens != null) 'cache_read_tokens': cacheReadTokens,
+    if (cacheWriteTokens != null) 'cache_write_tokens': cacheWriteTokens,
+    if (promptTokens != null) 'prompt_tokens': promptTokens,
+    if (completionTokens != null) 'completion_tokens': completionTokens,
+    if (totalTokens != null) 'total_tokens': totalTokens,
+    if (reasoningTokens != null) 'reasoning_tokens': reasoningTokens,
+    if (apiCalls != null) 'api_calls': apiCalls,
+    if (lastPromptTokens != null) 'last_prompt_tokens': lastPromptTokens,
+    if (contextTokens != null) 'context_tokens': contextTokens,
+    if (contextLength != null) 'context_length': contextLength,
+    if (configContextLength != null)
+      'config_context_length': configContextLength,
+    if (contextSource != null) 'context_source': contextSource,
+    if (compressionCount != null) 'compression_count': compressionCount,
+    if (avgLatencyS != null) 'avg_latency_s': avgLatencyS,
+    if (tokensPerS != null) 'tokens_per_s': tokensPerS,
+    if (lastTurnTokens != null) 'last_turn_tokens': lastTurnTokens,
+    if (rateLimit != null) 'rate_limit': rateLimit,
+    if (activeSubagents != null) 'active_subagents': activeSubagents,
+    if (model != null) 'model': model,
+    if (provider != null) 'provider': provider,
+    if (fallbackModel != null) 'fallback_model': fallbackModel,
+    if (planGauge != null) 'plan_gauge': planGauge!.toJson(),
+    if (promptCacheWarmUntil != null)
+      'prompt_cache_warm_until': promptCacheWarmUntil,
+  };
 }
 
 final class SessionUsageResult implements JsonObject {
@@ -25162,7 +35351,11 @@ final class SessionUsageResult implements JsonObject {
     this.devCreditsSpentMicros,
     this.costUsd,
     this.costStatus,
+    this.planGauge,
+    this.cacheWarmUntil,
     this.creditsLines,
+    this.creditsUsageWindow,
+    this.nousRoute,
   });
 
   factory SessionUsageResult.fromJson(Map<String, Object?> json) =>
@@ -25259,9 +35452,25 @@ final class SessionUsageResult implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        planGauge: switch (json['plan_gauge']) {
+          null => null,
+          final Object v => PlanGauge.fromJson(v as Map<String, Object?>),
+        },
+        cacheWarmUntil: switch (json['cache_warm_until']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
         creditsLines: switch (json['credits_lines']) {
           null => null,
           final Object v => (v as List<Object?>).cast<String>(),
+        },
+        creditsUsageWindow: switch (json['credits_usage_window']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        nousRoute: switch (json['nous_route']) {
+          null => null,
+          final Object v => (v as bool),
         },
       );
 
@@ -25311,7 +35520,15 @@ final class SessionUsageResult implements JsonObject {
 
   final String? costStatus;
 
+  final PlanGauge? planGauge;
+
+  final double? cacheWarmUntil;
+
   final List<String>? creditsLines;
+
+  final bool? creditsUsageWindow;
+
+  final bool? nousRoute;
 
   @override
   Map<String, Object?> toJson() => {
@@ -25339,7 +35556,11 @@ final class SessionUsageResult implements JsonObject {
       'dev_credits_spent_micros': devCreditsSpentMicros,
     if (costUsd != null) 'cost_usd': costUsd,
     if (costStatus != null) 'cost_status': costStatus,
+    if (planGauge != null) 'plan_gauge': planGauge!.toJson(),
+    if (cacheWarmUntil != null) 'cache_warm_until': cacheWarmUntil,
     if (creditsLines != null) 'credits_lines': creditsLines,
+    if (creditsUsageWindow != null) 'credits_usage_window': creditsUsageWindow,
+    if (nousRoute != null) 'nous_route': nousRoute,
   };
 }
 
@@ -25412,12 +35633,324 @@ final class SessionWorkspaceMoveResult implements JsonObject {
   };
 }
 
+enum SetupBeat {
+  name$('name'),
+  theme('theme'),
+  layout('layout'),
+  connectors('connectors'),
+  plugins('plugins'),
+  tour('tour'),
+  build('build'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const SetupBeat(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static SetupBeat fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+/// ``card`` is the beat's data (``agent/onboarding_flow.py::BEATS``): name, theme, connectors and
+/// plugins have their own shape; layout, tour and build carry ``options``. ``tool_call_id`` is the
+/// setup_beat call the card belongs to: only that transcript row draws it.
+final class SetupBeatRequestParams implements JsonObject {
+  const SetupBeatRequestParams({
+    required this.sessionId,
+    required this.beat,
+    this.question,
+    this.toolCallId,
+    required this.card,
+  });
+
+  factory SetupBeatRequestParams.fromJson(Map<String, Object?> json) =>
+      SetupBeatRequestParams(
+        sessionId:
+            (_required(json, 'session_id', 'SetupBeatRequestParams') as String),
+        beat: SetupBeat.fromWire(
+          _required(json, 'beat', 'SetupBeatRequestParams') as String,
+        ),
+        question: switch (json['question']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        toolCallId: switch (json['tool_call_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        card: switch (json['card']) {
+          null => null,
+          final Object v => v,
+        },
+      );
+
+  final String sessionId;
+
+  final SetupBeat beat;
+
+  final String? question;
+
+  final String? toolCallId;
+
+  final Object? card;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'beat': beat.wire,
+    if (question != null) 'question': question,
+    if (toolCallId != null) 'tool_call_id': toolCallId,
+    'card': card,
+  };
+}
+
+/// ``answer`` holds the shown beat's picks; ids must be one of the card's options (the backend
+/// rejects any other answer). ``said`` is composer text typed while the name card waited: the name.
+/// ``wrote_instead``: the user sent a message instead of answering; the backend ends the turn and the
+/// client sends that message as the next one. A response with none of these, or none within 300 s,
+/// closes the card unanswered.
+final class SetupBeatResult implements JsonObject {
+  const SetupBeatResult({this.answer, this.said, this.wroteInstead = false});
+
+  factory SetupBeatResult.fromJson(Map<String, Object?> json) =>
+      SetupBeatResult(
+        answer: switch (json['answer']) {
+          null => null,
+          final Object v => v,
+        },
+        said: switch (json['said']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        wroteInstead: switch (json['wrote_instead']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+      );
+
+  final Object? answer;
+
+  final String? said;
+
+  final bool wroteInstead;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (answer != null) 'answer': answer,
+    if (said != null) 'said': said,
+    'wrote_instead': wroteInstead,
+  };
+}
+
+final class SetupBuildAnswer implements JsonObject {
+  const SetupBuildAnswer({required this.build, this.label});
+
+  factory SetupBuildAnswer.fromJson(Map<String, Object?> json) =>
+      SetupBuildAnswer(
+        build: (_required(json, 'build', 'SetupBuildAnswer') as String),
+        label: switch (json['label']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String build;
+
+  final String? label;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'build': build,
+    if (label != null) 'label': label,
+  };
+}
+
+final class SetupConnectorsAnswer implements JsonObject {
+  const SetupConnectorsAnswer({required this.connected, this.newlyConnected});
+
+  factory SetupConnectorsAnswer.fromJson(Map<String, Object?> json) =>
+      SetupConnectorsAnswer(
+        connected: (_required(
+          json,
+          'connected',
+          'SetupConnectorsAnswer',
+        ) as List<Object?>).cast<String>(),
+        newlyConnected: switch (json['newly_connected']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+      );
+
+  final List<String> connected;
+
+  final List<String>? newlyConnected;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'connected': connected,
+    if (newlyConnected != null) 'newly_connected': newlyConnected,
+  };
+}
+
+final class SetupConnectorsCard implements JsonObject {
+  const SetupConnectorsCard({required this.suggested});
+
+  factory SetupConnectorsCard.fromJson(Map<String, Object?> json) =>
+      SetupConnectorsCard(
+        suggested: (_required(
+          json,
+          'suggested',
+          'SetupConnectorsCard',
+        ) as List<Object?>).cast<String>(),
+      );
+
+  final List<String> suggested;
+
+  @override
+  Map<String, Object?> toJson() => {'suggested': suggested};
+}
+
+final class SetupLayoutAnswer implements JsonObject {
+  const SetupLayoutAnswer({required this.layout});
+
+  factory SetupLayoutAnswer.fromJson(Map<String, Object?> json) =>
+      SetupLayoutAnswer(
+        layout: (_required(json, 'layout', 'SetupLayoutAnswer') as String),
+      );
+
+  final String layout;
+
+  @override
+  Map<String, Object?> toJson() => {'layout': layout};
+}
+
+final class SetupNameAnswer implements JsonObject {
+  const SetupNameAnswer({required this.name});
+
+  factory SetupNameAnswer.fromJson(Map<String, Object?> json) =>
+      SetupNameAnswer(
+        name: (_required(json, 'name', 'SetupNameAnswer') as String),
+      );
+
+  final String name;
+
+  @override
+  Map<String, Object?> toJson() => {'name': name};
+}
+
+final class SetupNameCard implements JsonObject {
+  const SetupNameCard({this.suggested});
+
+  factory SetupNameCard.fromJson(Map<String, Object?> json) => SetupNameCard(
+    suggested: switch (json['suggested']) {
+      null => null,
+      final Object v => (v as String),
+    },
+  );
+
+  final String? suggested;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (suggested != null) 'suggested': suggested,
+  };
+}
+
+final class SetupOption implements JsonObject {
+  const SetupOption({required this.id, required this.label});
+
+  factory SetupOption.fromJson(Map<String, Object?> json) => SetupOption(
+    id: (_required(json, 'id', 'SetupOption') as String),
+    label: (_required(json, 'label', 'SetupOption') as String),
+  );
+
+  final String id;
+
+  final String label;
+
+  @override
+  Map<String, Object?> toJson() => {'id': id, 'label': label};
+}
+
+final class SetupOptionsCard implements JsonObject {
+  const SetupOptionsCard({required this.options});
+
+  factory SetupOptionsCard.fromJson(Map<String, Object?> json) =>
+      SetupOptionsCard(
+        options: [
+          for (final e in _required(
+            json,
+            'options',
+            'SetupOptionsCard',
+          ) as List<Object?>)
+            SetupOption.fromJson(e as Map<String, Object?>),
+        ],
+      );
+
+  final List<SetupOption> options;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'options': [for (final e in options) e.toJson()],
+  };
+}
+
+final class SetupPluginsAnswer implements JsonObject {
+  const SetupPluginsAnswer({required this.installed, this.label});
+
+  factory SetupPluginsAnswer.fromJson(Map<String, Object?> json) =>
+      SetupPluginsAnswer(
+        installed: (_required(
+          json,
+          'installed',
+          'SetupPluginsAnswer',
+        ) as List<Object?>).cast<String>(),
+        label: switch (json['label']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final List<String> installed;
+
+  final String? label;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'installed': installed,
+    if (label != null) 'label': label,
+  };
+}
+
+final class SetupPluginsCard implements JsonObject {
+  const SetupPluginsCard({required this.plugins});
+
+  factory SetupPluginsCard.fromJson(Map<String, Object?> json) =>
+      SetupPluginsCard(
+        plugins: (_required(
+          json,
+          'plugins',
+          'SetupPluginsCard',
+        ) as List<Object?>).cast<String>(),
+      );
+
+  final List<String> plugins;
+
+  @override
+  Map<String, Object?> toJson() => {'plugins': plugins};
+}
+
 /// ``hermes_cli/free_tier_bootstrap.py::SetupRecord.as_payload``.
 final class SetupReadyPayload implements JsonObject {
   const SetupReadyPayload({
     required this.providerConfigured,
     required this.inferenceProvider,
-    required this.freeTier,
+    required this.freeTierAccount,
+    required this.freeTierRoute,
     required this.hasIdentity,
     required this.otherProviders,
     this.error = '',
@@ -25434,7 +35967,10 @@ final class SetupReadyPayload implements JsonObject {
         (_required(json, 'provider_configured', 'SetupReadyPayload') as bool),
     inferenceProvider:
         (_required(json, 'inference_provider', 'SetupReadyPayload') as String),
-    freeTier: (_required(json, 'free_tier', 'SetupReadyPayload') as bool),
+    freeTierAccount:
+        (_required(json, 'free_tier_account', 'SetupReadyPayload') as bool),
+    freeTierRoute:
+        (_required(json, 'free_tier_route', 'SetupReadyPayload') as bool),
     hasIdentity: (_required(json, 'has_identity', 'SetupReadyPayload') as bool),
     otherProviders:
         (_required(json, 'other_providers', 'SetupReadyPayload') as bool),
@@ -25462,7 +35998,9 @@ final class SetupReadyPayload implements JsonObject {
 
   final String inferenceProvider;
 
-  final bool freeTier;
+  final bool freeTierAccount;
+
+  final bool freeTierRoute;
 
   final bool hasIdentity;
 
@@ -25482,7 +36020,8 @@ final class SetupReadyPayload implements JsonObject {
   Map<String, Object?> toJson() => {
     'provider_configured': providerConfigured,
     'inference_provider': inferenceProvider,
-    'free_tier': freeTier,
+    'free_tier_account': freeTierAccount,
+    'free_tier_route': freeTierRoute,
     'has_identity': hasIdentity,
     'other_providers': otherProviders,
     'error': error,
@@ -25519,7 +36058,7 @@ final class SetupRuntimeCheckParams implements JsonObject {
   };
 }
 
-/// ``ok=False`` + ``error`` when the resolved model can't be served; ``free_tier`` says the
+/// ``ok=False`` + ``error`` when the resolved model can't be served; ``free_tier_route`` says the
 /// selected route is the welcome host.
 final class SetupRuntimeCheckResult implements JsonObject {
   const SetupRuntimeCheckResult({
@@ -25528,7 +36067,8 @@ final class SetupRuntimeCheckResult implements JsonObject {
     this.model,
     this.source,
     this.error,
-    this.freeTier,
+    this.errorCode,
+    this.freeTierRoute,
     this.profile,
   });
 
@@ -25551,7 +36091,11 @@ final class SetupRuntimeCheckResult implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
-        freeTier: switch (json['free_tier']) {
+        errorCode: switch (json['error_code']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        freeTierRoute: switch (json['free_tier_route']) {
           null => null,
           final Object v => (v as bool),
         },
@@ -25571,7 +36115,9 @@ final class SetupRuntimeCheckResult implements JsonObject {
 
   final String? error;
 
-  final bool? freeTier;
+  final String? errorCode;
+
+  final bool? freeTierRoute;
 
   final String? profile;
 
@@ -25582,24 +36128,29 @@ final class SetupRuntimeCheckResult implements JsonObject {
     if (model != null) 'model': model,
     if (source != null) 'source': source,
     if (error != null) 'error': error,
-    if (freeTier != null) 'free_tier': freeTier,
+    if (errorCode != null) 'error_code': errorCode,
+    if (freeTierRoute != null) 'free_tier_route': freeTierRoute,
     if (profile != null) 'profile': profile,
   };
 }
 
 /// ``provider_configured`` is the loose answer; the boot record's fields (``ready``,
-/// ``free_tier``, ``other_providers``, ``inference_provider``) ride along on the launch profile.
-/// An unknown ``profile`` answers ``ok=False`` + ``error``.
+/// ``free_tier_account``, ``free_tier_route``, ``other_providers``, ``inference_provider``) ride along
+/// on the launch profile. An unknown ``profile`` answers ``ok=False`` + ``error``.
 final class SetupStatusResult implements JsonObject {
   const SetupStatusResult({
     this.providerConfigured,
     this.ready,
-    this.freeTier,
+    this.freeTierAccount,
+    this.freeTierRoute,
     this.otherProviders,
     this.inferenceProvider,
     this.profile,
     this.ok,
     this.error,
+    this.errorCode,
+    this.retryable,
+    this.retryAfter,
   });
 
   factory SetupStatusResult.fromJson(Map<String, Object?> json) =>
@@ -25612,7 +36163,11 @@ final class SetupStatusResult implements JsonObject {
           null => null,
           final Object v => (v as bool),
         },
-        freeTier: switch (json['free_tier']) {
+        freeTierAccount: switch (json['free_tier_account']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        freeTierRoute: switch (json['free_tier_route']) {
           null => null,
           final Object v => (v as bool),
         },
@@ -25636,13 +36191,27 @@ final class SetupStatusResult implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        errorCode: switch (json['error_code']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        retryable: switch (json['retryable']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        retryAfter: switch (json['retry_after']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
       );
 
   final bool? providerConfigured;
 
   final bool? ready;
 
-  final bool? freeTier;
+  final bool? freeTierAccount;
+
+  final bool? freeTierRoute;
 
   final bool? otherProviders;
 
@@ -25654,17 +36223,774 @@ final class SetupStatusResult implements JsonObject {
 
   final String? error;
 
+  final String? errorCode;
+
+  final bool? retryable;
+
+  final int? retryAfter;
+
   @override
   Map<String, Object?> toJson() => {
     if (providerConfigured != null) 'provider_configured': providerConfigured,
     if (ready != null) 'ready': ready,
-    if (freeTier != null) 'free_tier': freeTier,
+    if (freeTierAccount != null) 'free_tier_account': freeTierAccount,
+    if (freeTierRoute != null) 'free_tier_route': freeTierRoute,
     if (otherProviders != null) 'other_providers': otherProviders,
     if (inferenceProvider != null) 'inference_provider': inferenceProvider,
     if (profile != null) 'profile': profile,
     if (ok != null) 'ok': ok,
     if (error != null) 'error': error,
+    if (errorCode != null) 'error_code': errorCode,
+    if (retryable != null) 'retryable': retryable,
+    if (retryAfter != null) 'retry_after': retryAfter,
   };
+}
+
+final class SetupThemeAnswer implements JsonObject {
+  const SetupThemeAnswer({this.accent, this.mode});
+
+  factory SetupThemeAnswer.fromJson(Map<String, Object?> json) =>
+      SetupThemeAnswer(
+        accent: switch (json['accent']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        mode: switch (json['mode']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? accent;
+
+  final String? mode;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (accent != null) 'accent': accent,
+    if (mode != null) 'mode': mode,
+  };
+}
+
+final class SetupThemeCard implements JsonObject {
+  const SetupThemeCard({required this.picker});
+
+  factory SetupThemeCard.fromJson(Map<String, Object?> json) => SetupThemeCard(
+    picker: (_required(json, 'picker', 'SetupThemeCard') as String),
+  );
+
+  final String picker;
+
+  @override
+  Map<String, Object?> toJson() => {'picker': picker};
+}
+
+final class SetupTourAnswer implements JsonObject {
+  const SetupTourAnswer({required this.tour, this.label});
+
+  factory SetupTourAnswer.fromJson(Map<String, Object?> json) =>
+      SetupTourAnswer(
+        tour: (_required(json, 'tour', 'SetupTourAnswer') as String),
+        label: switch (json['label']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String tour;
+
+  final String? label;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'tour': tour,
+    if (label != null) 'label': label,
+  };
+}
+
+/// The focused profile's ``telemetry.shared_metrics`` opt-ins. ``send`` is never true while
+/// ``enabled`` is false; ``decided`` = either key is written in config.yaml (the shipped defaults
+/// are not an answer) and it is not a ``reask``: an "off" from before the type-ahead fix, offered
+/// once more with the reason.
+final class SharedMetricsConsentResult implements JsonObject {
+  const SharedMetricsConsentResult({
+    required this.enabled,
+    required this.send,
+    required this.decided,
+    this.reask = false,
+  });
+
+  factory SharedMetricsConsentResult.fromJson(
+    Map<String, Object?> json,
+  ) => SharedMetricsConsentResult(
+    enabled: (_required(json, 'enabled', 'SharedMetricsConsentResult') as bool),
+    send: (_required(json, 'send', 'SharedMetricsConsentResult') as bool),
+    decided: (_required(json, 'decided', 'SharedMetricsConsentResult') as bool),
+    reask: switch (json['reask']) {
+      null => false,
+      final Object v => (v as bool),
+    },
+  );
+
+  final bool enabled;
+
+  final bool send;
+
+  final bool decided;
+
+  final bool reask;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'enabled': enabled,
+    'send': send,
+    'decided': decided,
+    'reask': reask,
+  };
+}
+
+final class SharedMetricsDesktopActionDay implements JsonObject {
+  const SharedMetricsDesktopActionDay({
+    required this.action,
+    required this.via,
+    required this.count,
+  });
+
+  factory SharedMetricsDesktopActionDay.fromJson(
+    Map<String, Object?> json,
+  ) => SharedMetricsDesktopActionDay(
+    action:
+        (_required(json, 'action', 'SharedMetricsDesktopActionDay') as String),
+    via: SharedMetricsDesktopActionDayVia.fromWire(
+      _required(json, 'via', 'SharedMetricsDesktopActionDay') as String,
+    ),
+    count: (_required(json, 'count', 'SharedMetricsDesktopActionDay') as num)
+        .toInt(),
+  );
+
+  final String action;
+
+  final SharedMetricsDesktopActionDayVia via;
+
+  final int count;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'action': action,
+    'via': via.wire,
+    'count': count,
+  };
+}
+
+/// One finished UTC day of Desktop use, aggregated on the client. ``day`` (YYYY-MM-DD) only latches
+/// a resend and is never recorded; the raw counts are bucketed by the backend.
+final class SharedMetricsDesktopDailyParams implements JsonObject {
+  const SharedMetricsDesktopDailyParams({
+    this.profile,
+    required this.day,
+    this.botCount = 0,
+    this.modes,
+    this.actions,
+  });
+
+  factory SharedMetricsDesktopDailyParams.fromJson(
+    Map<String, Object?> json,
+  ) => SharedMetricsDesktopDailyParams(
+    profile: switch (json['profile']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    day: (_required(json, 'day', 'SharedMetricsDesktopDailyParams') as String),
+    botCount: switch (json['bot_count']) {
+      null => 0,
+      final Object v => (v as num).toInt(),
+    },
+    modes: switch (json['modes']) {
+      null => null,
+      final Object v => [
+        for (final e in v as List<Object?>)
+          SharedMetricsDesktopModeDay.fromJson(e as Map<String, Object?>),
+      ],
+    },
+    actions: switch (json['actions']) {
+      null => null,
+      final Object v => [
+        for (final e in v as List<Object?>)
+          SharedMetricsDesktopActionDay.fromJson(e as Map<String, Object?>),
+      ],
+    },
+  );
+
+  final String? profile;
+
+  final String day;
+
+  final int botCount;
+
+  final List<SharedMetricsDesktopModeDay>? modes;
+
+  final List<SharedMetricsDesktopActionDay>? actions;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'day': day,
+    'bot_count': botCount,
+    if (modes != null) 'modes': [for (final e in modes!) e.toJson()],
+    if (actions != null) 'actions': [for (final e in actions!) e.toJson()],
+  };
+}
+
+final class SharedMetricsDesktopDailyResult implements JsonObject {
+  const SharedMetricsDesktopDailyResult({required this.recorded});
+
+  factory SharedMetricsDesktopDailyResult.fromJson(Map<String, Object?> json) =>
+      SharedMetricsDesktopDailyResult(
+        recorded: (_required(
+          json,
+          'recorded',
+          'SharedMetricsDesktopDailyResult',
+        ) as bool),
+      );
+
+  final bool recorded;
+
+  @override
+  Map<String, Object?> toJson() => {'recorded': recorded};
+}
+
+/// ``signal`` quick_close|cancelled|setting_off_default|rage_click|undo|feature_disabled; ``target`` a
+/// closed code-defined id for that signal (area, flow, action, undo path, feature toggle); ``setting`` a
+/// config key for setting_off_default only (the value is never sent — the backend compares it to the
+/// default).
+final class SharedMetricsDesktopDislikeParams implements JsonObject {
+  const SharedMetricsDesktopDislikeParams({
+    this.profile,
+    required this.signal,
+    this.target = '',
+    this.setting,
+  });
+
+  factory SharedMetricsDesktopDislikeParams.fromJson(
+    Map<String, Object?> json,
+  ) => SharedMetricsDesktopDislikeParams(
+    profile: switch (json['profile']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    signal: (_required(
+      json,
+      'signal',
+      'SharedMetricsDesktopDislikeParams',
+    ) as String),
+    target: switch (json['target']) {
+      null => '',
+      final Object v => (v as String),
+    },
+    setting: switch (json['setting']) {
+      null => null,
+      final Object v => (v as String),
+    },
+  );
+
+  final String? profile;
+
+  final String signal;
+
+  final String target;
+
+  final String? setting;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'signal': signal,
+    'target': target,
+    if (setting != null) 'setting': setting,
+  };
+}
+
+/// ``area`` is a Desktop surface id (``command_palette``, ``terminal_pane``, ``settings_<view>`` …);
+/// the backend collapses anything outside its closed set to ``other``.
+final class SharedMetricsDesktopFeatureUseParams implements JsonObject {
+  const SharedMetricsDesktopFeatureUseParams({
+    this.profile,
+    required this.area,
+  });
+
+  factory SharedMetricsDesktopFeatureUseParams.fromJson(
+    Map<String, Object?> json,
+  ) => SharedMetricsDesktopFeatureUseParams(
+    profile: switch (json['profile']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    area: (_required(
+      json,
+      'area',
+      'SharedMetricsDesktopFeatureUseParams',
+    ) as String),
+  );
+
+  final String? profile;
+
+  final String area;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'area': area,
+  };
+}
+
+/// ``kind`` notice_dismissed|error_toast|renderer_crash|backend_disconnect|slow_frame; ``detail`` a
+/// closed code-defined word for that kind (notice id, error category, crash reason, drop reason, frame
+/// duration bucket), never message text.
+final class SharedMetricsDesktopFrictionParams implements JsonObject {
+  const SharedMetricsDesktopFrictionParams({
+    this.profile,
+    required this.kind,
+    required this.detail,
+  });
+
+  factory SharedMetricsDesktopFrictionParams.fromJson(
+    Map<String, Object?> json,
+  ) => SharedMetricsDesktopFrictionParams(
+    profile: switch (json['profile']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    kind: (_required(
+      json,
+      'kind',
+      'SharedMetricsDesktopFrictionParams',
+    ) as String),
+    detail: (_required(
+      json,
+      'detail',
+      'SharedMetricsDesktopFrictionParams',
+    ) as String),
+  );
+
+  final String? profile;
+
+  final String kind;
+
+  final String detail;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'kind': kind,
+    'detail': detail,
+  };
+}
+
+/// Long animation frames counted in one duration bucket while the window was visible.
+final class SharedMetricsDesktopLongFrameCount implements JsonObject {
+  const SharedMetricsDesktopLongFrameCount({
+    required this.bucket,
+    required this.count,
+  });
+
+  factory SharedMetricsDesktopLongFrameCount.fromJson(
+    Map<String, Object?> json,
+  ) => SharedMetricsDesktopLongFrameCount(
+    bucket: SharedMetricsDesktopLongFrameCountBucket.fromWire(
+      _required(json, 'bucket', 'SharedMetricsDesktopLongFrameCount') as String,
+    ),
+    count: (_required(
+      json,
+      'count',
+      'SharedMetricsDesktopLongFrameCount',
+    ) as num).toInt(),
+  );
+
+  final SharedMetricsDesktopLongFrameCountBucket bucket;
+
+  final int count;
+
+  @override
+  Map<String, Object?> toJson() => {'bucket': bucket.wire, 'count': count};
+}
+
+/// One finished UTC day's long-frame histogram and visible window time, aggregated on the client.
+/// ``day`` (YYYY-MM-DD) only latches a resend and is never recorded.
+final class SharedMetricsDesktopLongFramesParams implements JsonObject {
+  const SharedMetricsDesktopLongFramesParams({
+    this.profile,
+    required this.day,
+    this.frames,
+    this.visibleMs = 0.0,
+  });
+
+  factory SharedMetricsDesktopLongFramesParams.fromJson(
+    Map<String, Object?> json,
+  ) => SharedMetricsDesktopLongFramesParams(
+    profile: switch (json['profile']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    day: (_required(
+      json,
+      'day',
+      'SharedMetricsDesktopLongFramesParams',
+    ) as String),
+    frames: switch (json['frames']) {
+      null => null,
+      final Object v => [
+        for (final e in v as List<Object?>)
+          SharedMetricsDesktopLongFrameCount.fromJson(
+            e as Map<String, Object?>,
+          ),
+      ],
+    },
+    visibleMs: switch (json['visible_ms']) {
+      null => 0.0,
+      final Object v => (v as num).toDouble(),
+    },
+  );
+
+  final String? profile;
+
+  final String day;
+
+  final List<SharedMetricsDesktopLongFrameCount>? frames;
+
+  final double visibleMs;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'day': day,
+    if (frames != null) 'frames': [for (final e in frames!) e.toJson()],
+    'visible_ms': visibleMs,
+  };
+}
+
+final class SharedMetricsDesktopModeDay implements JsonObject {
+  const SharedMetricsDesktopModeDay({
+    required this.mode,
+    this.activeMs = 0.0,
+    this.messagesSent = 0,
+  });
+
+  factory SharedMetricsDesktopModeDay.fromJson(Map<String, Object?> json) =>
+      SharedMetricsDesktopModeDay(
+        mode: SharedMetricsDesktopModeDayMode.fromWire(
+          _required(json, 'mode', 'SharedMetricsDesktopModeDay') as String,
+        ),
+        activeMs: switch (json['active_ms']) {
+          null => 0.0,
+          final Object v => (v as num).toDouble(),
+        },
+        messagesSent: switch (json['messages_sent']) {
+          null => 0,
+          final Object v => (v as num).toInt(),
+        },
+      );
+
+  final SharedMetricsDesktopModeDayMode mode;
+
+  final double activeMs;
+
+  final int messagesSent;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'mode': mode.wire,
+    'active_ms': activeMs,
+    'messages_sent': messagesSent,
+  };
+}
+
+/// ``step`` a Desktop first-run step id; ``event`` reached|completed|abandoned.
+final class SharedMetricsDesktopOnboardingParams implements JsonObject {
+  const SharedMetricsDesktopOnboardingParams({
+    this.profile,
+    required this.step,
+    required this.event,
+  });
+
+  factory SharedMetricsDesktopOnboardingParams.fromJson(
+    Map<String, Object?> json,
+  ) => SharedMetricsDesktopOnboardingParams(
+    profile: switch (json['profile']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    step: (_required(
+      json,
+      'step',
+      'SharedMetricsDesktopOnboardingParams',
+    ) as String),
+    event: (_required(
+      json,
+      'event',
+      'SharedMetricsDesktopOnboardingParams',
+    ) as String),
+  );
+
+  final String? profile;
+
+  final String step;
+
+  final String event;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'step': step,
+    'event': event,
+  };
+}
+
+/// ``send`` is ignored unless ``enabled``; ``first_run`` marks the Desktop first-run answer.
+final class SharedMetricsSetParams implements JsonObject {
+  const SharedMetricsSetParams({
+    this.profile,
+    required this.enabled,
+    this.send = false,
+    this.firstRun = false,
+  });
+
+  factory SharedMetricsSetParams.fromJson(Map<String, Object?> json) =>
+      SharedMetricsSetParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        enabled: (_required(json, 'enabled', 'SharedMetricsSetParams') as bool),
+        send: switch (json['send']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+        firstRun: switch (json['first_run']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+      );
+
+  final String? profile;
+
+  final bool enabled;
+
+  final bool send;
+
+  final bool firstRun;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'enabled': enabled,
+    'send': send,
+    'first_run': firstRun,
+  };
+}
+
+/// ``command`` is the raw typed name (no leading ``/``, no args); the backend canonicalizes it
+/// against the published registry. ``session_id`` scopes the count to that session's profile.
+final class SharedMetricsSlashCommandParams implements JsonObject {
+  const SharedMetricsSlashCommandParams({
+    this.profile,
+    required this.command,
+    this.sessionId,
+  });
+
+  factory SharedMetricsSlashCommandParams.fromJson(Map<String, Object?> json) =>
+      SharedMetricsSlashCommandParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        command: (_required(
+          json,
+          'command',
+          'SharedMetricsSlashCommandParams',
+        ) as String),
+        sessionId: switch (json['session_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String? profile;
+
+  final String command;
+
+  final String? sessionId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'command': command,
+    if (sessionId != null) 'session_id': sessionId,
+  };
+}
+
+final class SharedMetricsSlashCommandResult implements JsonObject {
+  const SharedMetricsSlashCommandResult({required this.ok});
+
+  factory SharedMetricsSlashCommandResult.fromJson(Map<String, Object?> json) =>
+      SharedMetricsSlashCommandResult(
+        ok: (_required(json, 'ok', 'SharedMetricsSlashCommandResult') as bool),
+      );
+
+  final bool ok;
+
+  @override
+  Map<String, Object?> toJson() => {'ok': ok};
+}
+
+/// ``elapsed_ms`` = the client's own launch (TUI process start / Desktop app start) to ready
+/// (TUI gateway ready / Desktop backend attached), measured once per launch by the client. The
+/// client names its surface because a Desktop may attach to a URL/cloud backend where
+/// ``HERMES_DESKTOP`` is unset; without it the backend falls back to its own client detection.
+/// ``launch_id`` is an opaque per-launch token the backend latches on (never recorded), so a
+/// reconnect re-sending the same launch counts once while a new launch counts again.
+final class SharedMetricsStartupLatencyParams implements JsonObject {
+  const SharedMetricsStartupLatencyParams({
+    this.profile,
+    required this.elapsedMs,
+    this.surface,
+    this.launchId,
+  });
+
+  factory SharedMetricsStartupLatencyParams.fromJson(
+    Map<String, Object?> json,
+  ) => SharedMetricsStartupLatencyParams(
+    profile: switch (json['profile']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    elapsedMs: (_required(
+      json,
+      'elapsed_ms',
+      'SharedMetricsStartupLatencyParams',
+    ) as num).toDouble(),
+    surface: switch (json['surface']) {
+      null => null,
+      final Object v => SharedMetricsStartupLatencyParamsSurface.fromWire(
+        v as String,
+      ),
+    },
+    launchId: switch (json['launch_id']) {
+      null => null,
+      final Object v => (v as String),
+    },
+  );
+
+  final String? profile;
+
+  final double elapsedMs;
+
+  final SharedMetricsStartupLatencyParamsSurface? surface;
+
+  final String? launchId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'elapsed_ms': elapsedMs,
+    if (surface != null) 'surface': surface!.wire,
+    if (launchId != null) 'launch_id': launchId,
+  };
+}
+
+final class SharedMetricsStartupLatencyResult implements JsonObject {
+  const SharedMetricsStartupLatencyResult({required this.ok});
+
+  factory SharedMetricsStartupLatencyResult.fromJson(
+    Map<String, Object?> json,
+  ) => SharedMetricsStartupLatencyResult(
+    ok: (_required(json, 'ok', 'SharedMetricsStartupLatencyResult') as bool),
+  );
+
+  final bool ok;
+
+  @override
+  Map<String, Object?> toJson() => {'ok': ok};
+}
+
+/// One Desktop PACKAGED self-update (electron-updater / App Installer / Store). Source-checkout
+/// hand-offs run ``hermes update`` and are counted from its receipt, never here. Raw words; the
+/// backend buckets them: ``outcome`` success|failed|noop|refused, ``failed_stage``
+/// download|verify|apply|restart, ``mechanism`` the updater strategy kind, ``duration_ms`` wall
+/// time, ``from_commit_date`` the updated-from build's commit time (epoch seconds) when known.
+final class SharedMetricsUpdateRunParams implements JsonObject {
+  const SharedMetricsUpdateRunParams({
+    this.profile,
+    required this.outcome,
+    this.failedStage,
+    this.mechanism,
+    this.durationMs,
+    this.fromCommitDate,
+  });
+
+  factory SharedMetricsUpdateRunParams.fromJson(Map<String, Object?> json) =>
+      SharedMetricsUpdateRunParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        outcome: (_required(
+          json,
+          'outcome',
+          'SharedMetricsUpdateRunParams',
+        ) as String),
+        failedStage: switch (json['failed_stage']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        mechanism: switch (json['mechanism']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        durationMs: switch (json['duration_ms']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        fromCommitDate: switch (json['from_commit_date']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+      );
+
+  final String? profile;
+
+  final String outcome;
+
+  final String? failedStage;
+
+  final String? mechanism;
+
+  final double? durationMs;
+
+  final double? fromCommitDate;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'outcome': outcome,
+    if (failedStage != null) 'failed_stage': failedStage,
+    if (mechanism != null) 'mechanism': mechanism,
+    if (durationMs != null) 'duration_ms': durationMs,
+    if (fromCommitDate != null) 'from_commit_date': fromCommitDate,
+  };
+}
+
+final class SharedMetricsUpdateRunResult implements JsonObject {
+  const SharedMetricsUpdateRunResult({required this.ok});
+
+  factory SharedMetricsUpdateRunResult.fromJson(Map<String, Object?> json) =>
+      SharedMetricsUpdateRunResult(
+        ok: (_required(json, 'ok', 'SharedMetricsUpdateRunResult') as bool),
+      );
+
+  final bool ok;
+
+  @override
+  Map<String, Object?> toJson() => {'ok': ok};
 }
 
 final class ShellExecParams implements JsonObject {
@@ -26191,9 +37517,10 @@ final class SkillsReloadDiff implements JsonObject {
   };
 }
 
-/// ``session_id`` binds the rescan to that session's profile and workspace (project skills).
+/// ``session_id`` binds the rescan to that session's profile and workspace (project skills);
+/// ``profile`` scopes a session-less rescan.
 final class SkillsReloadParams implements JsonObject {
-  const SkillsReloadParams({this.sessionId});
+  const SkillsReloadParams({this.sessionId, this.profile});
 
   factory SkillsReloadParams.fromJson(Map<String, Object?> json) =>
       SkillsReloadParams(
@@ -26201,13 +37528,20 @@ final class SkillsReloadParams implements JsonObject {
           null => null,
           final Object v => (v as String),
         },
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String? sessionId;
 
+  final String? profile;
+
   @override
   Map<String, Object?> toJson() => {
     if (sessionId != null) 'session_id': sessionId,
+    if (profile != null) 'profile': profile,
   };
 }
 
@@ -26333,6 +37667,7 @@ final class SlashExecParams implements JsonObject {
     required this.sessionId,
     required this.command,
     this.profile,
+    this.askOwner,
   });
 
   factory SlashExecParams.fromJson(Map<String, Object?> json) =>
@@ -26340,6 +37675,10 @@ final class SlashExecParams implements JsonObject {
         sessionId: (_required(json, 'session_id', 'SlashExecParams') as String),
         command: (_required(json, 'command', 'SlashExecParams') as String),
         profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        askOwner: switch (json['ask_owner']) {
           null => null,
           final Object v => (v as String),
         },
@@ -26351,11 +37690,14 @@ final class SlashExecParams implements JsonObject {
 
   final String? profile;
 
+  final String? askOwner;
+
   @override
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
     'command': command,
     if (profile != null) 'profile': profile,
+    if (askOwner != null) 'ask_owner': askOwner,
   };
 }
 
@@ -26729,6 +38071,37 @@ final class SpawnTreeSaveResult implements JsonObject {
   Map<String, Object?> toJson() => {'path': path, 'session_id': sessionId};
 }
 
+/// Source identity returned by the browser upload route, checked against the live profile.
+final class StagedFileUpload implements JsonObject {
+  const StagedFileUpload({
+    required this.installId,
+    required this.path,
+    required this.profileHome,
+  });
+
+  factory StagedFileUpload.fromJson(Map<String, Object?> json) =>
+      StagedFileUpload(
+        installId:
+            (_required(json, 'install_id', 'StagedFileUpload') as String),
+        path: (_required(json, 'path', 'StagedFileUpload') as String),
+        profileHome:
+            (_required(json, 'profile_home', 'StagedFileUpload') as String),
+      );
+
+  final String installId;
+
+  final String path;
+
+  final String profileHome;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'install_id': installId,
+    'path': path,
+    'profile_home': profileHome,
+  };
+}
+
 /// ``server._status_update`` and the direct emitters (goal / loop / heartbeat / process).
 final class StatusUpdatePayload implements JsonObject {
   const StatusUpdatePayload({required this.kind, required this.text});
@@ -26762,6 +38135,292 @@ enum SteerStatus {
   /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
   static SteerStatus fromWire(String wire) =>
       values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+final class StoredTranscriptParams implements JsonObject {
+  const StoredTranscriptParams({
+    this.profile,
+    required this.sessionId,
+    this.subagentId,
+    this.cursor,
+    this.limit = 100,
+    this.order,
+    this.inlineImages = false,
+  });
+
+  factory StoredTranscriptParams.fromJson(Map<String, Object?> json) =>
+      StoredTranscriptParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        sessionId:
+            (_required(json, 'session_id', 'StoredTranscriptParams') as String),
+        subagentId: switch (json['subagent_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        cursor: switch (json['cursor']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        limit: switch (json['limit']) {
+          null => 100,
+          final Object v => (v as num).toInt(),
+        },
+        order: switch (json['order']) {
+          null => null,
+          final Object v => StoredTranscriptParamsOrder.fromWire(v as String),
+        },
+        inlineImages: switch (json['inline_images']) {
+          null => false,
+          final Object v => (v as bool),
+        },
+      );
+
+  final String? profile;
+
+  final String sessionId;
+
+  final String? subagentId;
+
+  final String? cursor;
+
+  final int limit;
+
+  final StoredTranscriptParamsOrder? order;
+
+  final bool inlineImages;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'session_id': sessionId,
+    if (subagentId != null) 'subagent_id': subagentId,
+    if (cursor != null) 'cursor': cursor,
+    'limit': limit,
+    if (order != null) 'order': order!.wire,
+    'inline_images': inlineImages,
+  };
+}
+
+final class StoredTranscriptResult implements JsonObject {
+  const StoredTranscriptResult({
+    required this.sessionId,
+    required this.rows,
+    required this.nextCursor,
+    required this.reset,
+    this.subagentId,
+    this.available,
+    this.running,
+    this.childSessionId,
+  });
+
+  factory StoredTranscriptResult.fromJson(Map<String, Object?> json) =>
+      StoredTranscriptResult(
+        sessionId:
+            (_required(json, 'session_id', 'StoredTranscriptResult') as String),
+        rows: [
+          for (final e in _required(
+            json,
+            'rows',
+            'StoredTranscriptResult',
+          ) as List<Object?>)
+            StoredTranscriptRow.fromJson(e as Map<String, Object?>),
+        ],
+        nextCursor: switch (json['next_cursor']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        reset: (_required(json, 'reset', 'StoredTranscriptResult') as bool),
+        subagentId: switch (json['subagent_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        available: switch (json['available']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        running: switch (json['running']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+        childSessionId: switch (json['child_session_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String sessionId;
+
+  final List<StoredTranscriptRow> rows;
+
+  final String? nextCursor;
+
+  final bool reset;
+
+  final String? subagentId;
+
+  final bool? available;
+
+  final bool? running;
+
+  final String? childSessionId;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'rows': [for (final e in rows) e.toJson()],
+    'next_cursor': nextCursor,
+    'reset': reset,
+    if (subagentId != null) 'subagent_id': subagentId,
+    if (available != null) 'available': available,
+    if (running != null) 'running': running,
+    if (childSessionId != null) 'child_session_id': childSessionId,
+  };
+}
+
+/// ``row_kind: 'message'`` is a ``session.resume`` ``display_messages`` row. ``row_kind: 'compaction'``
+/// is a compaction handoff at its position: ``role: 'system'``, ``text`` the summary a reader sees (not
+/// the parts written for the model), ``compacted_messages``, ``timestamp`` and the stored ``row_id``.
+final class StoredTranscriptRow implements JsonObject {
+  const StoredTranscriptRow({
+    required this.role,
+    this.text,
+    this.content,
+    this.toolCallId,
+    this.timestamp,
+    this.rowId,
+    this.displayKind,
+    this.displayMetadata,
+    this.name,
+    this.context,
+    this.args,
+    this.labels,
+    this.reasoning,
+    required this.rowKind,
+    this.compactedMessages,
+    this.truncated,
+  });
+
+  factory StoredTranscriptRow.fromJson(Map<String, Object?> json) =>
+      StoredTranscriptRow(
+        role: (_required(json, 'role', 'StoredTranscriptRow') as String),
+        text: switch (json['text']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        content: switch (json['content']) {
+          null => null,
+          final Object v => v,
+        },
+        toolCallId: switch (json['tool_call_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        timestamp: switch (json['timestamp']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        rowId: switch (json['row_id']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        displayKind: switch (json['display_kind']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        displayMetadata: switch (json['display_metadata']) {
+          null => null,
+          final Object v => v,
+        },
+        name: switch (json['name']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        context: switch (json['context']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        args: switch (json['args']) {
+          null => null,
+          final Object v => (v as Map<String, Object?>),
+        },
+        labels: switch (json['labels']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              ToolLabel.fromJson(e as Map<String, Object?>),
+          ],
+        },
+        reasoning: switch (json['reasoning']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        rowKind: StoredTranscriptRowRowKind.fromWire(
+          _required(json, 'row_kind', 'StoredTranscriptRow') as String,
+        ),
+        compactedMessages: switch (json['compacted_messages']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        truncated: switch (json['truncated']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+      );
+
+  final String role;
+
+  final String? text;
+
+  final Object? content;
+
+  final String? toolCallId;
+
+  final double? timestamp;
+
+  final int? rowId;
+
+  final String? displayKind;
+
+  final Object? displayMetadata;
+
+  final String? name;
+
+  final String? context;
+
+  final Map<String, Object?>? args;
+
+  final List<ToolLabel>? labels;
+
+  final String? reasoning;
+
+  final StoredTranscriptRowRowKind rowKind;
+
+  final int? compactedMessages;
+
+  final bool? truncated;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'role': role,
+    if (text != null) 'text': text,
+    if (content != null) 'content': content,
+    if (toolCallId != null) 'tool_call_id': toolCallId,
+    if (timestamp != null) 'timestamp': timestamp,
+    if (rowId != null) 'row_id': rowId,
+    if (displayKind != null) 'display_kind': displayKind,
+    if (displayMetadata != null) 'display_metadata': displayMetadata,
+    if (name != null) 'name': name,
+    if (context != null) 'context': context,
+    if (args != null) 'args': args,
+    if (labels != null) 'labels': [for (final e in labels!) e.toJson()],
+    if (reasoning != null) 'reasoning': reasoning,
+    'row_kind': rowKind.wire,
+    if (compactedMessages != null) 'compacted_messages': compactedMessages,
+    if (truncated != null) 'truncated': truncated,
+  };
 }
 
 /// ``prompt_turn._invoke_agent._stream`` (message.delta: ``text`` + optional ``rendered``),
@@ -27058,7 +38717,7 @@ final class SubagentInterruptResult implements JsonObject {
   Map<String, Object?> toJson() => {'found': found, 'subagent_id': subagentId};
 }
 
-/// ``delegations`` is reserved for async delegation records and is currently always empty.
+/// ``delegations``: recently failed async delegation tasks for the session (durable store), newest first.
 final class SubagentListResult implements JsonObject {
   const SubagentListResult({this.subagents, this.delegations});
 
@@ -27073,23 +38732,27 @@ final class SubagentListResult implements JsonObject {
         },
         delegations: switch (json['delegations']) {
           null => null,
-          final Object v => (v as List<Object?>).cast<Map<String, Object?>>(),
+          final Object v => [
+            for (final e in v as List<Object?>)
+              FailedDelegation.fromJson(e as Map<String, Object?>),
+          ],
         },
       );
 
   final List<SubagentSnapshot>? subagents;
 
-  final List<Map<String, Object?>>? delegations;
+  final List<FailedDelegation>? delegations;
 
   @override
   Map<String, Object?> toJson() => {
     if (subagents != null)
       'subagents': [for (final e in subagents!) e.toJson()],
-    if (delegations != null) 'delegations': delegations,
+    if (delegations != null)
+      'delegations': [for (final e in delegations!) e.toJson()],
   };
 }
 
-/// ``tools/delegate_tool_results.py::_extract_output_tail`` row.
+/// ``agent/subagents/results.py::_extract_output_tail`` row.
 final class SubagentOutputTailEntry implements JsonObject {
   const SubagentOutputTailEntry({
     required this.tool,
@@ -27119,6 +38782,63 @@ final class SubagentOutputTailEntry implements JsonObject {
   };
 }
 
+final class SubagentRosterEntry implements JsonObject {
+  const SubagentRosterEntry({
+    required this.sessionId,
+    this.subagents = 0,
+    this.background = 0,
+  });
+
+  factory SubagentRosterEntry.fromJson(Map<String, Object?> json) =>
+      SubagentRosterEntry(
+        sessionId:
+            (_required(json, 'session_id', 'SubagentRosterEntry') as String),
+        subagents: switch (json['subagents']) {
+          null => 0,
+          final Object v => (v as num).toInt(),
+        },
+        background: switch (json['background']) {
+          null => 0,
+          final Object v => (v as num).toInt(),
+        },
+      );
+
+  final String sessionId;
+
+  final int subagents;
+
+  final int background;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'subagents': subagents,
+    'background': background,
+  };
+}
+
+final class SubagentRosterResult implements JsonObject {
+  const SubagentRosterResult({this.sessions});
+
+  factory SubagentRosterResult.fromJson(Map<String, Object?> json) =>
+      SubagentRosterResult(
+        sessions: switch (json['sessions']) {
+          null => null,
+          final Object v => [
+            for (final e in v as List<Object?>)
+              SubagentRosterEntry.fromJson(e as Map<String, Object?>),
+          ],
+        },
+      );
+
+  final List<SubagentRosterEntry>? sessions;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (sessions != null) 'sessions': [for (final e in sessions!) e.toJson()],
+  };
+}
+
 /// ``methods_subagents._SUBAGENT_SNAPSHOT_FIELDS`` projection of one live child record.
 final class SubagentSnapshot implements JsonObject {
   const SubagentSnapshot({
@@ -27133,6 +38853,7 @@ final class SubagentSnapshot implements JsonObject {
     this.toolCount,
     this.lastTool,
     this.acceptingSteer,
+    this.childSessionId,
   });
 
   factory SubagentSnapshot.fromJson(Map<String, Object?> json) =>
@@ -27179,6 +38900,10 @@ final class SubagentSnapshot implements JsonObject {
           null => null,
           final Object v => (v as bool),
         },
+        childSessionId: switch (json['child_session_id']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String subagentId;
@@ -27203,6 +38928,8 @@ final class SubagentSnapshot implements JsonObject {
 
   final bool? acceptingSteer;
 
+  final String? childSessionId;
+
   @override
   Map<String, Object?> toJson() => {
     'subagent_id': subagentId,
@@ -27216,10 +38943,11 @@ final class SubagentSnapshot implements JsonObject {
     if (toolCount != null) 'tool_count': toolCount,
     if (lastTool != null) 'last_tool': lastTool,
     if (acceptingSteer != null) 'accepting_steer': acceptingSteer,
+    if (childSessionId != null) 'child_session_id': childSessionId,
   };
 }
 
-/// Lifecycle of one delegated child (``tools/delegate_tool_child_run.py``); ``failed`` /
+/// Lifecycle of one delegated child (``agent/subagents/child_run.py``); ``failed`` /
 /// ``error`` / ``timeout`` / ``interrupted`` / ``completed`` are terminal.
 enum SubagentStatus {
   queued('queued'),
@@ -27629,6 +39357,7 @@ final class SubscriptionStateResult implements JsonObject {
     this.portalUrl,
     this.error,
     this.usage,
+    this.planUsage,
   });
 
   factory SubscriptionStateResult.fromJson(
@@ -27683,6 +39412,10 @@ final class SubscriptionStateResult implements JsonObject {
       null => null,
       final Object v => UsageModel.fromJson(v as Map<String, Object?>),
     },
+    planUsage: switch (json['plan_usage']) {
+      null => null,
+      final Object v => PlanUsage.fromJson(v as Map<String, Object?>),
+    },
   );
 
   final bool ok;
@@ -27711,6 +39444,8 @@ final class SubscriptionStateResult implements JsonObject {
 
   final UsageModel? usage;
 
+  final PlanUsage? planUsage;
+
   @override
   Map<String, Object?> toJson() => {
     'ok': ok,
@@ -27726,6 +39461,7 @@ final class SubscriptionStateResult implements JsonObject {
     if (portalUrl != null) 'portal_url': portalUrl,
     if (error != null) 'error': error,
     if (usage != null) 'usage': usage!.toJson(),
+    if (planUsage != null) 'plan_usage': planUsage!.toJson(),
   };
 }
 
@@ -28133,6 +39869,179 @@ final class TerminalResizeResult implements JsonObject {
   Map<String, Object?> toJson() => {'cols': cols};
 }
 
+/// ``tools/set_theme_tool.py`` values; accent is a swatch id, ``theme`` or ``#rrggbb``.
+final class ThemeApplyRequestParams implements JsonObject {
+  const ThemeApplyRequestParams({
+    required this.sessionId,
+    this.accent,
+    this.mode,
+    this.layout,
+  });
+
+  factory ThemeApplyRequestParams.fromJson(Map<String, Object?> json) =>
+      ThemeApplyRequestParams(
+        sessionId: (_required(
+          json,
+          'session_id',
+          'ThemeApplyRequestParams',
+        ) as String),
+        accent: switch (json['accent']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        mode: switch (json['mode']) {
+          null => null,
+          final Object v => ThemeMode.fromWire(v as String),
+        },
+        layout: switch (json['layout']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String sessionId;
+
+  final String? accent;
+
+  final ThemeMode? mode;
+
+  final String? layout;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    if (accent != null) 'accent': accent,
+    if (mode != null) 'mode': mode!.wire,
+    if (layout != null) 'layout': layout,
+  };
+}
+
+enum ThemeMode {
+  light('light'),
+  dark('dark'),
+  system('system'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const ThemeMode(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static ThemeMode fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+final class ThemePickRequestParams implements JsonObject {
+  const ThemePickRequestParams({required this.sessionId, required this.picker});
+
+  factory ThemePickRequestParams.fromJson(Map<String, Object?> json) =>
+      ThemePickRequestParams(
+        sessionId:
+            (_required(json, 'session_id', 'ThemePickRequestParams') as String),
+        picker: ThemePicker.fromWire(
+          _required(json, 'picker', 'ThemePickRequestParams') as String,
+        ),
+      );
+
+  final String sessionId;
+
+  final ThemePicker picker;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'picker': picker.wire,
+  };
+}
+
+/// ``picked`` once the user chose (already applied); ``cancelled`` when the card was dismissed. A response
+/// with neither is a cancel.
+final class ThemePickResult implements JsonObject {
+  const ThemePickResult({this.picked, this.said, this.cancelled});
+
+  factory ThemePickResult.fromJson(Map<String, Object?> json) =>
+      ThemePickResult(
+        picked: switch (json['picked']) {
+          null => null,
+          final Object v => ThemeValues.fromJson(v as Map<String, Object?>),
+        },
+        said: switch (json['said']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        cancelled: switch (json['cancelled']) {
+          null => null,
+          final Object v => (v as bool),
+        },
+      );
+
+  final ThemeValues? picked;
+
+  final String? said;
+
+  final bool? cancelled;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (picked != null) 'picked': picked!.toJson(),
+    if (said != null) 'said': said,
+    if (cancelled != null) 'cancelled': cancelled,
+  };
+}
+
+enum ThemePicker {
+  accent('accent'),
+  layout('layout'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const ThemePicker(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static ThemePicker fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+/// What the renderer applied. ``accent`` is a swatch id, ``custom:#rrggbb``, or null for the theme's own.
+final class ThemeValues implements JsonObject {
+  const ThemeValues({this.accent, this.mode, this.layout});
+
+  factory ThemeValues.fromJson(Map<String, Object?> json) => ThemeValues(
+    accent: switch (json['accent']) {
+      null => null,
+      final Object v => (v as String),
+    },
+    mode: switch (json['mode']) {
+      null => null,
+      final Object v => ThemeMode.fromWire(v as String),
+    },
+    layout: switch (json['layout']) {
+      null => null,
+      final Object v => (v as String),
+    },
+  );
+
+  final String? accent;
+
+  final ThemeMode? mode;
+
+  final String? layout;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (accent != null) 'accent': accent,
+    if (mode != null) 'mode': mode!.wire,
+    if (layout != null) 'layout': layout,
+  };
+}
+
 /// ``tools/tip_tool.py``.
 final class TipShowPayload implements JsonObject {
   const TipShowPayload({
@@ -28224,6 +40133,7 @@ final class ToolCompletePayload implements JsonObject {
     this.todos,
     this.revision,
     this.labels,
+    this.imagePath,
   });
 
   factory ToolCompletePayload.fromJson(Map<String, Object?> json) =>
@@ -28269,6 +40179,10 @@ final class ToolCompletePayload implements JsonObject {
               ToolLabel.fromJson(e as Map<String, Object?>),
           ],
         },
+        imagePath: switch (json['image_path']) {
+          null => null,
+          final Object v => (v as String),
+        },
       );
 
   final String toolId;
@@ -28293,6 +40207,8 @@ final class ToolCompletePayload implements JsonObject {
 
   final List<ToolLabel>? labels;
 
+  final String? imagePath;
+
   @override
   Map<String, Object?> toJson() => {
     'tool_id': toolId,
@@ -28306,6 +40222,7 @@ final class ToolCompletePayload implements JsonObject {
     if (todos != null) 'todos': todos,
     if (revision != null) 'revision': revision,
     if (labels != null) 'labels': [for (final e in labels!) e.toJson()],
+    if (imagePath != null) 'image_path': imagePath,
   };
 }
 
@@ -28439,6 +40356,61 @@ final class ToolOutputRiskPayload implements JsonObject {
     'risk': risk,
     'findings': findings,
     'redacted': redacted,
+  };
+}
+
+/// ``tools.context.tool_progress_payload`` — an MCP server's
+/// ``notifications/progress`` for a running call, throttled to one per 500 ms per call.
+final class ToolProgressPayload implements JsonObject {
+  const ToolProgressPayload({
+    required this.toolId,
+    required this.name,
+    required this.progress,
+    this.total,
+    this.percent,
+    this.message,
+  });
+
+  factory ToolProgressPayload.fromJson(Map<String, Object?> json) =>
+      ToolProgressPayload(
+        toolId: (_required(json, 'tool_id', 'ToolProgressPayload') as String),
+        name: (_required(json, 'name', 'ToolProgressPayload') as String),
+        progress: (_required(json, 'progress', 'ToolProgressPayload') as num)
+            .toDouble(),
+        total: switch (json['total']) {
+          null => null,
+          final Object v => (v as num).toDouble(),
+        },
+        percent: switch (json['percent']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        message: switch (json['message']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final String toolId;
+
+  final String name;
+
+  final double progress;
+
+  final double? total;
+
+  final int? percent;
+
+  final String? message;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'tool_id': toolId,
+    'name': name,
+    'progress': progress,
+    if (total != null) 'total': total,
+    if (percent != null) 'percent': percent,
+    if (message != null) 'message': message,
   };
 }
 
@@ -28844,6 +40816,24 @@ final class ToolsetsListResult implements JsonObject {
   };
 }
 
+/// Which built-in tour ``start`` without steps runs.
+enum TourPreset {
+  quick('quick'),
+  full('full'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const TourPreset(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static TourPreset fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
 /// ``tools/tour_tool.py`` field set.
 final class TourRequestParams implements JsonObject {
   const TourRequestParams({
@@ -28856,6 +40846,7 @@ final class TourRequestParams implements JsonObject {
     this.side,
     this.steps,
     this.stepIndex,
+    this.preset,
   });
 
   factory TourRequestParams.fromJson(Map<String, Object?> json) =>
@@ -28894,6 +40885,10 @@ final class TourRequestParams implements JsonObject {
           null => null,
           final Object v => (v as num).toInt(),
         },
+        preset: switch (json['preset']) {
+          null => null,
+          final Object v => TourPreset.fromWire(v as String),
+        },
       );
 
   final String sessionId;
@@ -28914,6 +40909,8 @@ final class TourRequestParams implements JsonObject {
 
   final int? stepIndex;
 
+  final TourPreset? preset;
+
   @override
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
@@ -28925,6 +40922,7 @@ final class TourRequestParams implements JsonObject {
     if (side != null) 'side': side,
     if (steps != null) 'steps': [for (final e in steps!) e.toJson()],
     if (stepIndex != null) 'step_index': stepIndex,
+    if (preset != null) 'preset': preset!.wire,
   };
 }
 
@@ -29132,6 +41130,48 @@ final class UiMetaConflict implements JsonObject {
   };
 }
 
+enum UndoIntent {
+  retry('retry'),
+  undo('undo'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const UndoIntent(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static UndoIntent fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+/// ``/undo``'s line naming the files the undone turns changed and pointing at ``/rollback``: ``files`` are
+/// the changed paths, ``text`` is the rendered line in the backend's language.
+final class UndoRollbackHint implements JsonObject {
+  const UndoRollbackHint({this.files, required this.text});
+
+  factory UndoRollbackHint.fromJson(Map<String, Object?> json) =>
+      UndoRollbackHint(
+        files: switch (json['files']) {
+          null => null,
+          final Object v => (v as List<Object?>).cast<String>(),
+        },
+        text: (_required(json, 'text', 'UndoRollbackHint') as String),
+      );
+
+  final List<String>? files;
+
+  final String text;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (files != null) 'files': files,
+    'text': text,
+  };
+}
+
 /// ``tui_gateway/server.py::_get_usage`` + ``agent/context_breakdown.py::context_usage_fields``.
 final class Usage implements JsonObject {
   const Usage({
@@ -29158,6 +41198,8 @@ final class Usage implements JsonObject {
     this.devCreditsSpentMicros,
     this.costUsd,
     this.costStatus,
+    this.planGauge,
+    this.cacheWarmUntil,
   });
 
   factory Usage.fromJson(Map<String, Object?> json) => Usage(
@@ -29253,6 +41295,14 @@ final class Usage implements JsonObject {
       null => null,
       final Object v => (v as String),
     },
+    planGauge: switch (json['plan_gauge']) {
+      null => null,
+      final Object v => PlanGauge.fromJson(v as Map<String, Object?>),
+    },
+    cacheWarmUntil: switch (json['cache_warm_until']) {
+      null => null,
+      final Object v => (v as num).toDouble(),
+    },
   );
 
   final String model;
@@ -29301,6 +41351,10 @@ final class Usage implements JsonObject {
 
   final String? costStatus;
 
+  final PlanGauge? planGauge;
+
+  final double? cacheWarmUntil;
+
   @override
   Map<String, Object?> toJson() => {
     'model': model,
@@ -29327,6 +41381,8 @@ final class Usage implements JsonObject {
       'dev_credits_spent_micros': devCreditsSpentMicros,
     if (costUsd != null) 'cost_usd': costUsd,
     if (costStatus != null) 'cost_status': costStatus,
+    if (planGauge != null) 'plan_gauge': planGauge!.toJson(),
+    if (cacheWarmUntil != null) 'cache_warm_until': cacheWarmUntil,
   };
 }
 
@@ -29393,6 +41449,129 @@ enum UsageBarKind {
   /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
   static UsageBarKind fromWire(String wire) =>
       values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+/// ``agent/plan_limits.py::LimitHit`` — a usage-window plan's limit: what ran out, when it resets, and
+/// the one-click ways on (switch to a recommended model, use / add credits).
+final class UsageLimit implements JsonObject {
+  const UsageLimit({
+    required this.gaugeId,
+    required this.scope,
+    required this.limitName,
+    this.resetsAtMs,
+    required this.message,
+    this.suggestions,
+    this.credits,
+    this.currentModel = '',
+  });
+
+  factory UsageLimit.fromJson(Map<String, Object?> json) => UsageLimit(
+    gaugeId: (_required(json, 'gauge_id', 'UsageLimit') as String),
+    scope: (_required(json, 'scope', 'UsageLimit') as String),
+    limitName: (_required(json, 'limit_name', 'UsageLimit') as String),
+    resetsAtMs: switch (json['resets_at_ms']) {
+      null => null,
+      final Object v => (v as num).toInt(),
+    },
+    message: (_required(json, 'message', 'UsageLimit') as String),
+    suggestions: switch (json['suggestions']) {
+      null => null,
+      final Object v => [
+        for (final e in v as List<Object?>)
+          UsageLimitSuggestion.fromJson(e as Map<String, Object?>),
+      ],
+    },
+    credits: switch (json['credits']) {
+      null => null,
+      final Object v => UsageLimitCredits.fromJson(v as Map<String, Object?>),
+    },
+    currentModel: switch (json['current_model']) {
+      null => '',
+      final Object v => (v as String),
+    },
+  );
+
+  final String gaugeId;
+
+  final String scope;
+
+  final String limitName;
+
+  final int? resetsAtMs;
+
+  final String message;
+
+  final List<UsageLimitSuggestion>? suggestions;
+
+  final UsageLimitCredits? credits;
+
+  final String currentModel;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'gauge_id': gaugeId,
+    'scope': scope,
+    'limit_name': limitName,
+    if (resetsAtMs != null) 'resets_at_ms': resetsAtMs,
+    'message': message,
+    if (suggestions != null)
+      'suggestions': [for (final e in suggestions!) e.toJson()],
+    if (credits != null) 'credits': credits!.toJson(),
+    'current_model': currentModel,
+  };
+}
+
+/// ``agent/plan_limits.py::CreditsOption`` — ``use_credits`` (turn on Keep going), ``add_credits``, or
+/// ``add_credits_and_keep_going`` (both: Keep going is off and there is no balance).
+final class UsageLimitCredits implements JsonObject {
+  const UsageLimitCredits({required this.action});
+
+  factory UsageLimitCredits.fromJson(Map<String, Object?> json) =>
+      UsageLimitCredits(
+        action: (_required(json, 'action', 'UsageLimitCredits') as String),
+      );
+
+  final String action;
+
+  @override
+  Map<String, Object?> toJson() => {'action': action};
+}
+
+/// ``agent/plan_limits.py::ModelSuggestion`` — a recommended model that still works past the limit.
+final class UsageLimitSuggestion implements JsonObject {
+  const UsageLimitSuggestion({
+    required this.model,
+    required this.label,
+    required this.note,
+    this.provider = 'nous',
+  });
+
+  factory UsageLimitSuggestion.fromJson(Map<String, Object?> json) =>
+      UsageLimitSuggestion(
+        model: (_required(json, 'model', 'UsageLimitSuggestion') as String),
+        label: (_required(json, 'label', 'UsageLimitSuggestion') as String),
+        note: (_required(json, 'note', 'UsageLimitSuggestion') as String),
+        provider: switch (json['provider']) {
+          null => 'nous',
+          final Object v => (v as String),
+        },
+      );
+
+  final String model;
+
+  final String label;
+
+  final String note;
+
+  final String provider;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'model': model,
+    'label': label,
+    'note': note,
+    'provider': provider,
+  };
 }
 
 /// ``_serialize_usage_model`` — also embedded as ``usage`` in the billing / subscription states,
@@ -29627,6 +41806,7 @@ final class VaultItem implements JsonObject {
     this.identifier,
     this.identifierType,
     this.hasOtp,
+    this.allowedOrigins,
     required this.backend,
   });
 
@@ -29654,6 +41834,10 @@ final class VaultItem implements JsonObject {
       null => null,
       final Object v => (v as bool),
     },
+    allowedOrigins: switch (json['allowed_origins']) {
+      null => null,
+      final Object v => (v as List<Object?>).cast<String>(),
+    },
     backend: (_required(json, 'backend', 'VaultItem') as String),
   );
 
@@ -29673,6 +41857,8 @@ final class VaultItem implements JsonObject {
 
   final bool? hasOtp;
 
+  final List<String>? allowedOrigins;
+
   final String backend;
 
   @override
@@ -29685,6 +41871,7 @@ final class VaultItem implements JsonObject {
     if (identifier != null) 'identifier': identifier,
     if (identifierType != null) 'identifier_type': identifierType,
     if (hasOtp != null) 'has_otp': hasOtp,
+    if (allowedOrigins != null) 'allowed_origins': allowedOrigins,
     'backend': backend,
   };
 }
@@ -29770,6 +41957,89 @@ final class VaultLockResult implements JsonObject {
 
   @override
   Map<String, Object?> toJson() => {'locked': locked};
+}
+
+/// ``target`` is the opaque binding the renderer minted for one in-app browser tab.
+final class VaultPreviewFillParams implements JsonObject {
+  const VaultPreviewFillParams({
+    this.profile,
+    required this.handle,
+    required this.target,
+  });
+
+  factory VaultPreviewFillParams.fromJson(Map<String, Object?> json) =>
+      VaultPreviewFillParams(
+        profile: switch (json['profile']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        handle: (_required(json, 'handle', 'VaultPreviewFillParams') as String),
+        target: (_required(json, 'target', 'VaultPreviewFillParams') as String),
+      );
+
+  final String? profile;
+
+  final String handle;
+
+  final String target;
+
+  @override
+  Map<String, Object?> toJson() => {
+    if (profile != null) 'profile': profile,
+    'handle': handle,
+    'target': target,
+  };
+}
+
+/// Counts and the page origin only: never a secret.
+final class VaultPreviewFillResult implements JsonObject {
+  const VaultPreviewFillResult({
+    required this.success,
+    this.filledFields,
+    this.origin,
+    this.error,
+    this.errorType,
+  });
+
+  factory VaultPreviewFillResult.fromJson(Map<String, Object?> json) =>
+      VaultPreviewFillResult(
+        success: (_required(json, 'success', 'VaultPreviewFillResult') as bool),
+        filledFields: switch (json['filled_fields']) {
+          null => null,
+          final Object v => (v as num).toInt(),
+        },
+        origin: switch (json['origin']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        error: switch (json['error']) {
+          null => null,
+          final Object v => (v as String),
+        },
+        errorType: switch (json['error_type']) {
+          null => null,
+          final Object v => (v as String),
+        },
+      );
+
+  final bool success;
+
+  final int? filledFields;
+
+  final String? origin;
+
+  final String? error;
+
+  final String? errorType;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'success': success,
+    if (filledFields != null) 'filled_fields': filledFields,
+    if (origin != null) 'origin': origin,
+    if (error != null) 'error': error,
+    if (errorType != null) 'error_type': errorType,
+  };
 }
 
 final class VaultRemoveParams implements JsonObject {
@@ -30271,6 +42541,21 @@ final class VerificationStatusResult implements JsonObject {
   Map<String, Object?> toJson() => {'verification': verification.toJson()};
 }
 
+/// ``methods_voice`` voice.record ``on_partial`` — live STT text so far (``stt.streaming``).
+final class VoicePartialPayload implements JsonObject {
+  const VoicePartialPayload({required this.text});
+
+  factory VoicePartialPayload.fromJson(Map<String, Object?> json) =>
+      VoicePartialPayload(
+        text: (_required(json, 'text', 'VoicePartialPayload') as String),
+      );
+
+  final String text;
+
+  @override
+  Map<String, Object?> toJson() => {'text': text};
+}
+
 enum VoiceRecordAction {
   start('start'),
   stop('stop'),
@@ -30761,7 +43046,7 @@ final class WakeFeedResult implements JsonObject {
   };
 }
 
-/// ``tools/wake_word.py::_describe_input_device`` — PortAudio diagnostics for the configured mic.
+/// ``speech/wake_word/listener.py::_describe_input_device`` — PortAudio diagnostics for the configured mic.
 final class WakeInputDevice implements JsonObject {
   const WakeInputDevice({
     this.selector,
@@ -31215,6 +43500,256 @@ final class WakeStopResult implements JsonObject {
   };
 }
 
+/// A ``worker_executions`` row without its adoption digest.
+final class WorkerExecution implements JsonObject {
+  const WorkerExecution({
+    required this.executionId,
+    required this.sessionId,
+    required this.kind,
+    required this.ownerEpoch,
+    required this.generation,
+    required this.status,
+    required this.lastSequence,
+  });
+
+  factory WorkerExecution.fromJson(
+    Map<String, Object?> json,
+  ) => WorkerExecution(
+    executionId: (_required(json, 'execution_id', 'WorkerExecution') as String),
+    sessionId: (_required(json, 'session_id', 'WorkerExecution') as String),
+    kind: (_required(json, 'kind', 'WorkerExecution') as String),
+    ownerEpoch: (_required(json, 'owner_epoch', 'WorkerExecution') as num)
+        .toInt(),
+    generation: (_required(json, 'generation', 'WorkerExecution') as num)
+        .toInt(),
+    status: (_required(json, 'status', 'WorkerExecution') as String),
+    lastSequence: (_required(json, 'last_sequence', 'WorkerExecution') as num)
+        .toInt(),
+  );
+
+  final String executionId;
+
+  final String sessionId;
+
+  final String kind;
+
+  final int ownerEpoch;
+
+  final int generation;
+
+  final String status;
+
+  final int lastSequence;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'execution_id': executionId,
+    'session_id': sessionId,
+    'kind': kind,
+    'owner_epoch': ownerEpoch,
+    'generation': generation,
+    'status': status,
+    'last_sequence': lastSequence,
+  };
+}
+
+final class WorkerPersistParams implements JsonObject {
+  const WorkerPersistParams({
+    required this.profileId,
+    required this.sessionId,
+    required this.executionId,
+    required this.generation,
+    required this.pid,
+    required this.birth,
+    required this.secret,
+    required this.epoch,
+    required this.sequence,
+    required this.operation,
+    required this.payload,
+  });
+
+  factory WorkerPersistParams.fromJson(
+    Map<String, Object?> json,
+  ) => WorkerPersistParams(
+    profileId: (_required(json, 'profile_id', 'WorkerPersistParams') as String),
+    sessionId: (_required(json, 'session_id', 'WorkerPersistParams') as String),
+    executionId:
+        (_required(json, 'execution_id', 'WorkerPersistParams') as String),
+    generation: (_required(json, 'generation', 'WorkerPersistParams') as num)
+        .toInt(),
+    pid: (_required(json, 'pid', 'WorkerPersistParams') as num).toInt(),
+    birth: (_required(json, 'birth', 'WorkerPersistParams') as num).toDouble(),
+    secret: (_required(json, 'secret', 'WorkerPersistParams') as String),
+    epoch: (_required(json, 'epoch', 'WorkerPersistParams') as num).toInt(),
+    sequence: (_required(json, 'sequence', 'WorkerPersistParams') as num)
+        .toInt(),
+    operation: (_required(json, 'operation', 'WorkerPersistParams') as String),
+    payload: (_required(
+      json,
+      'payload',
+      'WorkerPersistParams',
+    ) as Map<String, Object?>),
+  );
+
+  final String profileId;
+
+  final String sessionId;
+
+  final String executionId;
+
+  final int generation;
+
+  final int pid;
+
+  final double birth;
+
+  final String secret;
+
+  final int epoch;
+
+  final int sequence;
+
+  final String operation;
+
+  final Map<String, Object?> payload;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'profile_id': profileId,
+    'session_id': sessionId,
+    'execution_id': executionId,
+    'generation': generation,
+    'pid': pid,
+    'birth': birth,
+    'secret': secret,
+    'epoch': epoch,
+    'sequence': sequence,
+    'operation': operation,
+    'payload': payload,
+  };
+}
+
+/// The operation's durable receipt (``message_id`` for an append, delegation results, …).
+final class WorkerPersistResult implements JsonObject {
+  const WorkerPersistResult();
+
+  factory WorkerPersistResult.fromJson(Map<String, Object?> json) =>
+      const WorkerPersistResult();
+
+  @override
+  Map<String, Object?> toJson() => {};
+}
+
+final class WorkerRegisterParams implements JsonObject {
+  const WorkerRegisterParams({
+    required this.profileId,
+    required this.sessionId,
+    required this.executionId,
+    required this.generation,
+    required this.pid,
+    required this.birth,
+    required this.secret,
+    required this.kind,
+  });
+
+  factory WorkerRegisterParams.fromJson(
+    Map<String, Object?> json,
+  ) => WorkerRegisterParams(
+    profileId:
+        (_required(json, 'profile_id', 'WorkerRegisterParams') as String),
+    sessionId:
+        (_required(json, 'session_id', 'WorkerRegisterParams') as String),
+    executionId:
+        (_required(json, 'execution_id', 'WorkerRegisterParams') as String),
+    generation: (_required(json, 'generation', 'WorkerRegisterParams') as num)
+        .toInt(),
+    pid: (_required(json, 'pid', 'WorkerRegisterParams') as num).toInt(),
+    birth: (_required(json, 'birth', 'WorkerRegisterParams') as num).toDouble(),
+    secret: (_required(json, 'secret', 'WorkerRegisterParams') as String),
+    kind: (_required(json, 'kind', 'WorkerRegisterParams') as String),
+  );
+
+  final String profileId;
+
+  final String sessionId;
+
+  final String executionId;
+
+  final int generation;
+
+  final int pid;
+
+  final double birth;
+
+  final String secret;
+
+  final String kind;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'profile_id': profileId,
+    'session_id': sessionId,
+    'execution_id': executionId,
+    'generation': generation,
+    'pid': pid,
+    'birth': birth,
+    'secret': secret,
+    'kind': kind,
+  };
+}
+
+/// The producer claim every worker verb proves (``gateway/session_worker.py::_SCOPE``).
+final class WorkerScopeParams implements JsonObject {
+  const WorkerScopeParams({
+    required this.profileId,
+    required this.sessionId,
+    required this.executionId,
+    required this.generation,
+    required this.pid,
+    required this.birth,
+    required this.secret,
+  });
+
+  factory WorkerScopeParams.fromJson(
+    Map<String, Object?> json,
+  ) => WorkerScopeParams(
+    profileId: (_required(json, 'profile_id', 'WorkerScopeParams') as String),
+    sessionId: (_required(json, 'session_id', 'WorkerScopeParams') as String),
+    executionId:
+        (_required(json, 'execution_id', 'WorkerScopeParams') as String),
+    generation: (_required(json, 'generation', 'WorkerScopeParams') as num)
+        .toInt(),
+    pid: (_required(json, 'pid', 'WorkerScopeParams') as num).toInt(),
+    birth: (_required(json, 'birth', 'WorkerScopeParams') as num).toDouble(),
+    secret: (_required(json, 'secret', 'WorkerScopeParams') as String),
+  );
+
+  final String profileId;
+
+  final String sessionId;
+
+  final String executionId;
+
+  final int generation;
+
+  final int pid;
+
+  final double birth;
+
+  final String secret;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'profile_id': profileId,
+    'session_id': sessionId,
+    'execution_id': executionId,
+    'generation': generation,
+    'pid': pid,
+    'birth': birth,
+    'secret': secret,
+  };
+}
+
 /// Handlers that look a live session up with ``_sessions.get(params.get("session_id"))``: an
 /// absent / unknown id falls back to the launch profile's config, so it is never required.
 final class SessionScoped implements JsonObject {
@@ -31259,6 +43794,7 @@ enum ConnectorErrorReason {
   orgRequired('ORG_REQUIRED'),
   orgAccessDenied('ORG_ACCESS_DENIED'),
   invalidPolicy('INVALID_POLICY'),
+  aliasTaken('ALIAS_TAKEN'),
 
   /// A value this client version does not know.
   $unknown('');
@@ -31323,6 +43859,13 @@ abstract final class HermesMethods {
         BillingChargeStatusResult.fromJson,
       );
 
+  /// Window plans: turn 'Keep going on credits' on/off (billing:manage).
+  static const billingKeepGoingOnCredits =
+      HermesMethod<BillingKeepGoingOnCreditsParams, BillingMutationResult>(
+        'billing.keep_going_on_credits',
+        BillingMutationResult.fromJson,
+      );
+
   /// Read-only billing view (no scope); the Nous free tier is answered locally without a portal call.
   static const billingState = HermesMethod<ProfileParams, BillingStateResult>(
     'billing.state',
@@ -31336,7 +43879,14 @@ abstract final class HermesMethods {
         BillingStepUpResult.fromJson,
       );
 
-  /// Deliver a relayed DM into a Bot Chat on this gateway and return the one-turn reply (blocking).
+  /// Read-only: this bot's unsettled message_agent deliveries to local teammates, newest first.
+  static const botDeliveryList =
+      HermesMethod<BotDeliveryListParams, BotDeliveryListResult>(
+        'bot_delivery.list',
+        BotDeliveryListResult.fromJson,
+      );
+
+  /// Forward an identified DM to the target profile's authority and return its delivery receipt.
   static const botRelayDeliver =
       HermesMethod<BotRelayDeliverParams, BotRelayDeliverResult>(
         'bot_relay.deliver',
@@ -31363,37 +43913,6 @@ abstract final class HermesMethods {
         BotRelayRosterSyncResult.fromJson,
       );
 
-  /// Hard-detach only the controller owned by this authenticated transport.
-  static const browserControllerDetach =
-      HermesMethod<BrowserControllerParams, BrowserControllerDetachResult>(
-        'browser.controller.detach',
-        BrowserControllerDetachResult.fromJson,
-      );
-
-  /// Acknowledge a heartbeat only for this transport's own attached controller.
-  static const browserControllerHeartbeat =
-      HermesMethod<BrowserControllerParams, OkResult>(
-        'browser.controller.heartbeat',
-        OkResult.fromJson,
-      );
-
-  /// Attach this connection as the browser controller for one session; fails closed (4403).
-  static const browserControllerRegister =
-      HermesMethod<
-        BrowserControllerRegisterParams,
-        BrowserControllerRegisterResult
-      >(
-        'browser.controller.register',
-        BrowserControllerRegisterResult.fromJson,
-      );
-
-  /// Deliver one command result to the broker; accepted is false for unknown or settled command ids.
-  static const browserControllerResult =
-      HermesMethod<
-        BrowserControllerResultParams,
-        BrowserControllerResultResult
-      >('browser.controller.result', BrowserControllerResultResult.fromJson);
-
   /// Inspect, attach to, or drop the CDP browser the tools use; ``messages`` narrate a connect.
   static const browserManage =
       HermesMethod<BrowserManageParams, BrowserManageResult>(
@@ -31411,6 +43930,12 @@ abstract final class HermesMethods {
   static const cliExec = HermesMethod<CliExecParams, CliExecResult>(
     'cli.exec',
     CliExecResult.fromJson,
+  );
+
+  /// Whether the user is at this client, sent only when ``client.capabilities`` answered ``client_activity: true``; each report replaces the connection's last one, is kept in memory per connection and session, and grants nothing.
+  static const clientActivity = HermesMethod<ClientActivityParams, EmptyResult>(
+    'client.activity',
+    EmptyResult.fromJson,
   );
 
   /// What the calling client handles, sent once per connection (after gateway.ready); returns the server→client request methods this backend may send.
@@ -31500,6 +44025,13 @@ abstract final class HermesMethods {
         ConnectorAccountsRemoveParams,
         ConnectorAccountsRemoveResult
       >('connectors.accounts.remove', ConnectorAccountsRemoveResult.fromJson);
+
+  /// Name or rename one hosted connector account owned by the scoped member.
+  static const connectorsAccountsRename =
+      HermesMethod<ConnectorAccountsRenameParams, ConnectorAccountRow>(
+        'connectors.accounts.rename',
+        ConnectorAccountRow.fromJson,
+      );
 
   /// The hosted connector catalog available to the scoped member.
   static const connectorsCatalog =
@@ -31630,6 +44162,13 @@ abstract final class HermesMethods {
     DisplayStopResult.fromJson,
   );
 
+  /// Decide the pending default sandbox image switch for this profile; refused when none is pending.
+  static const displaySwitchSandboxImage =
+      HermesMethod<
+        DisplaySwitchSandboxImageParams,
+        DisplaySwitchSandboxImageResult
+      >('display.switchSandboxImage', DisplaySwitchSandboxImageResult.fromJson);
+
   /// One JPEG grab of the bot's screen; read-only, never changes the lease.
   static const displayThumbnail =
       HermesMethod<ProfileParams, DisplayThumbnailResult>(
@@ -31648,6 +44187,20 @@ abstract final class HermesMethods {
       HermesMethod<ProfileParams, FreeTierAckNoticeResult>(
         'free_tier.ack_notice',
         FreeTierAckNoticeResult.fromJson,
+      );
+
+  /// Report a browser window outcome for the matching pending attempt; mint remains authoritative.
+  static const freeTierChallengeResult =
+      HermesMethod<FreeTierChallengeResultParams, FreeTierChallengeResult>(
+        'free_tier.challenge_result',
+        FreeTierChallengeResult.fromJson,
+      );
+
+  /// Claim the due sign-in offer; true for exactly one caller each time an offer comes due.
+  static const freeTierClaimNudge =
+      HermesMethod<FreeTierClaimNudgeParams, FreeTierClaimNudgeResult>(
+        'free_tier.claim_nudge',
+        FreeTierClaimNudgeResult.fromJson,
       );
 
   /// Explicit retry of the free-tier identity mint when the boot bootstrap could not create it.
@@ -31678,11 +44231,39 @@ abstract final class HermesMethods {
         GroupsApproveResult.fromJson,
       );
 
+  /// Read one committed attachment for a live room viewer.
+  static const groupsAttachmentDownload =
+      HermesMethod<GroupsAttachmentDownloadParams, RoomAttachmentBytes>(
+        'groups.attachment.download',
+        RoomAttachmentBytes.fromJson,
+      );
+
+  /// Store one attachment for a later groups.send manifest (idempotent per upload_id).
+  static const groupsAttachmentUpload =
+      HermesMethod<GroupsAttachmentUploadParams, RoomAttachment>(
+        'groups.attachment.upload',
+        RoomAttachment.fromJson,
+      );
+
   /// Describe the hosted-room protocol implemented by this gateway.
   static const groupsCapabilities =
       HermesMethod<GroupsCapabilitiesParams, GroupsCapabilitiesResult>(
         'groups.capabilities',
         GroupsCapabilitiesResult.fromJson,
+      );
+
+  /// Set one hosted room's purpose and shared notes; members see them from the next message.
+  static const groupsContext =
+      HermesMethod<GroupsContextParams, GroupsContextResult>(
+        'groups.context',
+        GroupsContextResult.fromJson,
+      );
+
+  /// Grant a discussion paused at its cap (room.activity bounded) one more budget; writes room.continued.
+  static const groupsContinue =
+      HermesMethod<GroupsContinueParams, GroupsContinueResult>(
+        'groups.continue',
+        GroupsContinueResult.fromJson,
       );
 
   /// Create a hosted room idempotently; authority is this gateway's stable install identity.
@@ -31704,6 +44285,13 @@ abstract final class HermesMethods {
       HermesMethod<GroupsDisbandParams, GroupsDisbandResult>(
         'groups.disband',
         GroupsDisbandResult.fromJson,
+      );
+
+  /// Discard one indeterminate room task after explicit user confirmation.
+  static const groupsDiscard =
+      HermesMethod<GroupsDiscardParams, GroupsDiscardResult>(
+        'groups.discard',
+        GroupsDiscardResult.fromJson,
       );
 
   /// List rooms hosted by this gateway, most recently changed first.
@@ -31810,6 +44398,18 @@ abstract final class HermesMethods {
     HandoffStateResult.fromJson,
   );
 
+  /// Pack + overlay messages for one language and surface; the renderer merges them over its bundled catalog.
+  static const i18nCatalog = HermesMethod<I18nCatalogParams, I18nCatalogResult>(
+    'i18n.catalog',
+    I18nCatalogResult.fromJson,
+  );
+
+  /// Every language some layer supplies (bundled ∪ user overlay ∪ plugin packs), en first.
+  static const i18nLanguages = HermesMethod<ProfileParams, I18nLanguagesResult>(
+    'i18n.languages',
+    I18nLanguagesResult.fromJson,
+  );
+
   /// Queue a gateway-visible image file for the next turn.
   static const imageAttach =
       HermesMethod<ImageAttachParams, AttachedImageResult>(
@@ -31836,6 +44436,12 @@ abstract final class HermesMethods {
         'image.generate',
         ImageGenerateResult.fromJson,
       );
+
+  /// Lay out a local image for an inline terminal preview (kitty placeholders or half-blocks).
+  static const imageRender = HermesMethod<ImageRenderParams, ImageRenderResult>(
+    'image.render',
+    ImageRenderResult.fromJson,
+  );
 
   /// Recognise a terminal file drop pasted into the composer and turn it into an attachment.
   static const inputDetectDrop =
@@ -31882,6 +44488,12 @@ abstract final class HermesMethods {
   static const llmOneshot = HermesMethod<LlmOneshotParams, LlmOneshotResult>(
     'llm.oneshot',
     LlmOneshotResult.fromJson,
+  );
+
+  /// Facts about the machine running this backend and its OS account, for the desktop first run.
+  static const machineFacts = HermesMethod<Params, MachineFactsResult>(
+    'machine.facts',
+    MachineFactsResult.fromJson,
   );
 
   /// Curated MCP presets with per-profile installed/enabled state and the env keys each needs.
@@ -31988,18 +44600,32 @@ abstract final class HermesMethods {
         ModelSaveKeyResult.fromJson,
       );
 
-  /// Create-or-read the backend-owned setup profile; the backend picks the name and finds it by role.
-  static const onboardingEnsureSetupProfile =
-      HermesMethod<Params, OnboardingEnsureSetupProfileResult>(
-        'onboarding.ensure_setup_profile',
-        OnboardingEnsureSetupProfileResult.fromJson,
+  /// Write onboarding.run in the root profile's config.yaml; answers the new state.
+  static const onboardingSetRun =
+      HermesMethod<OnboardingSetRunParams, OnboardingRunStateResult>(
+        'onboarding.set_run',
+        OnboardingRunStateResult.fromJson,
       );
 
-  /// Restore the setup profile to its created state in place (soul, memories, skills, sessions).
-  static const onboardingResetSetupProfile =
-      HermesMethod<Params, OnboardingResetSetupProfileResult>(
-        'onboarding.reset_setup_profile',
-        OnboardingResetSetupProfileResult.fromJson,
+  /// Skip setup: end the session's onboarding run and close the card that waits.
+  static const onboardingSkip =
+      HermesMethod<OnboardingSkipParams, OnboardingSkipResult>(
+        'onboarding.skip',
+        OnboardingSkipResult.fromJson,
+      );
+
+  /// Open the onboarding chat in the default profile: create it, write its run record and play the opening.
+  static const onboardingStart =
+      HermesMethod<OnboardingStartParams, OnboardingStartResult>(
+        'onboarding.start',
+        OnboardingStartResult.fromJson,
+      );
+
+  /// Whether desktop first-run onboarding is due, and the chat in progress; reads the root profile's config.
+  static const onboardingState =
+      HermesMethod<OnboardingStateParams, OnboardingRunStateResult>(
+        'onboarding.state',
+        OnboardingRunStateResult.fromJson,
       );
 
   /// Spill a large paste to a file and hand back the inline placeholder.
@@ -32112,6 +44738,13 @@ abstract final class HermesMethods {
     PingResult.fromJson,
   );
 
+  /// One curated plugin-catalog entry by name, from the backend's live catalog (cached, with the in-tree fallback and kill list); backs hermes://plugin/install?catalog= deep links.
+  static const pluginsCatalogLookup =
+      HermesMethod<PluginCatalogLookupParams, PluginCatalogLookupResult>(
+        'plugins.catalog.lookup',
+        PluginCatalogLookupResult.fromJson,
+      );
+
   /// Loaded plugin manager entries (legacy flat view); the Plugins Hub uses plugins.manage list.
   static const pluginsList = HermesMethod<PluginsListParams, PluginsListResult>(
     'plugins.list',
@@ -32144,7 +44777,7 @@ abstract final class HermesMethods {
     ProcessListResult.fromJson,
   );
 
-  /// Kill every background process in the registry (``/stop``), answering the count killed.
+  /// ``/stop``: on the shared owner, kill the background processes ``session_id`` owns (required); a standalone sidecar kills every process it holds. Answers the count killed.
   static const processStop = HermesMethod<ProcessStopParams, ProcessStopResult>(
     'process.stop',
     ProcessStopResult.fromJson,
@@ -32183,16 +44816,6 @@ abstract final class HermesMethods {
       HermesMethod<ProfilesListParams, ProfilesListResult>(
         'profiles.list',
         ProfilesListResult.fromJson,
-      );
-
-  /// Write the onboarding facts into the default profile's user memory and confirm they landed.
-  static const profilesRememberOnboarding =
-      HermesMethod<
-        ProfilesRememberOnboardingParams,
-        ProfilesRememberOnboardingResult
-      >(
-        'profiles.remember_onboarding',
-        ProfilesRememberOnboardingResult.fromJson,
       );
 
   /// Store or clear a profile asset (avatar) atomically.
@@ -32382,6 +45005,13 @@ abstract final class HermesMethods {
       HermesMethod<SessionActiveListParams, SessionActiveListResult>(
         'session.active_list',
         SessionActiveListResult.fromJson,
+      );
+
+  /// Set/clear archived (soft-hide, messages kept) on a session + lineage; Desktop PATCH parity.
+  static const sessionArchive =
+      HermesMethod<SessionArchiveParams, SessionArchiveResult>(
+        'session.archive',
+        SessionArchiveResult.fromJson,
       );
 
   /// Fork a live session into a new stored child that shares the parent's history so far.
@@ -32604,6 +45234,95 @@ abstract final class HermesMethods {
     SetupStatusResult.fromJson,
   );
 
+  /// Record one finished Desktop day (mode use + button presses); recorded=false keeps it for a retry.
+  static const sharedMetricsDesktopDaily =
+      HermesMethod<
+        SharedMetricsDesktopDailyParams,
+        SharedMetricsDesktopDailyResult
+      >(
+        'shared_metrics.desktop_daily',
+        SharedMetricsDesktopDailyResult.fromJson,
+      );
+
+  /// Count one Desktop dislike signal (fire-and-forget; capped per signal per day; a no-op unless on).
+  static const sharedMetricsDesktopDislike =
+      HermesMethod<SharedMetricsDesktopDislikeParams, OkResult>(
+        'shared_metrics.desktop_dislike',
+        OkResult.fromJson,
+      );
+
+  /// Count one Desktop area used today (fire-and-forget; once per area per UTC day; a no-op unless on).
+  static const sharedMetricsDesktopFeatureUse =
+      HermesMethod<SharedMetricsDesktopFeatureUseParams, OkResult>(
+        'shared_metrics.desktop_feature_use',
+        OkResult.fromJson,
+      );
+
+  /// Count one Desktop friction event (fire-and-forget; capped per day; a no-op unless on).
+  static const sharedMetricsDesktopFriction =
+      HermesMethod<SharedMetricsDesktopFrictionParams, OkResult>(
+        'shared_metrics.desktop_friction',
+        OkResult.fromJson,
+      );
+
+  /// Record one finished Desktop day's long-frame histogram (uncapped); recorded=false keeps it for a retry.
+  static const sharedMetricsDesktopLongFrames =
+      HermesMethod<
+        SharedMetricsDesktopLongFramesParams,
+        SharedMetricsDesktopDailyResult
+      >(
+        'shared_metrics.desktop_long_frames',
+        SharedMetricsDesktopDailyResult.fromJson,
+      );
+
+  /// Count one Desktop first-run step transition (fire-and-forget; once per step+event; a no-op unless on).
+  static const sharedMetricsDesktopOnboarding =
+      HermesMethod<SharedMetricsDesktopOnboardingParams, OkResult>(
+        'shared_metrics.desktop_onboarding',
+        OkResult.fromJson,
+      );
+
+  /// Write both shared-metrics opt-ins at once (send requires collection) and reconcile consent windows.
+  static const sharedMetricsSet =
+      HermesMethod<SharedMetricsSetParams, SharedMetricsConsentResult>(
+        'shared_metrics.set',
+        SharedMetricsConsentResult.fromJson,
+      );
+
+  /// Count one user-typed slash command (fire-and-forget; a no-op unless shared metrics are on).
+  static const sharedMetricsSlashCommand =
+      HermesMethod<
+        SharedMetricsSlashCommandParams,
+        SharedMetricsSlashCommandResult
+      >(
+        'shared_metrics.slash_command',
+        SharedMetricsSlashCommandResult.fromJson,
+      );
+
+  /// Record one client launch-to-ready latency (fire-and-forget; a no-op unless shared metrics are on).
+  static const sharedMetricsStartupLatency =
+      HermesMethod<
+        SharedMetricsStartupLatencyParams,
+        SharedMetricsStartupLatencyResult
+      >(
+        'shared_metrics.startup_latency',
+        SharedMetricsStartupLatencyResult.fromJson,
+      );
+
+  /// Pure read of the focused profile's shared-metrics opt-ins (collection, upload, answered).
+  static const sharedMetricsStatus =
+      HermesMethod<ProfileParams, SharedMetricsConsentResult>(
+        'shared_metrics.status',
+        SharedMetricsConsentResult.fromJson,
+      );
+
+  /// Count one Desktop packaged self-update outcome (fire-and-forget; a no-op unless shared metrics are on).
+  static const sharedMetricsUpdateRun =
+      HermesMethod<SharedMetricsUpdateRunParams, SharedMetricsUpdateRunResult>(
+        'shared_metrics.update_run',
+        SharedMetricsUpdateRunResult.fromJson,
+      );
+
   /// Run a safe (non-dangerous) shell command captured for ``!cmd`` / inline substitution.
   static const shellExec = HermesMethod<ShellExecParams, ShellExecResult>(
     'shell.exec',
@@ -32617,7 +45336,7 @@ abstract final class HermesMethods {
         SkillsManageResult.fromJson,
       );
 
-  /// Re-scan skill dirs; the pre-rendered ``output`` is what /reload-skills prints.
+  /// Re-scan skill dirs; the pre-rendered ``output`` is what /reload skills prints.
   static const skillsReload =
       HermesMethod<SkillsReloadParams, SkillsReloadResult>(
         'skills.reload',
@@ -32663,6 +45382,13 @@ abstract final class HermesMethods {
     'subagent.list',
     SubagentListResult.fromJson,
   );
+
+  /// Per-conversation counts of live delegated children and running background processes, limited to conversations stored in the named profile (launch profile when omitted). Needs no attached session.
+  static const subagentRoster =
+      HermesMethod<ProfileParams, SubagentRosterResult>(
+        'subagent.roster',
+        SubagentRosterResult.fromJson,
+      );
 
   /// Queue steering text into a live delegated child owned by this session.
   static const subagentSteer =
@@ -32776,6 +45502,13 @@ abstract final class HermesMethods {
     VaultLockResult.fromJson,
   );
 
+  /// Fill a saved login into the in-app browser tab the renderer pinned (never submits).
+  static const vaultPreviewFill =
+      HermesMethod<VaultPreviewFillParams, VaultPreviewFillResult>(
+        'vault.preview.fill',
+        VaultPreviewFillResult.fromJson,
+      );
+
   /// Remove a local vault item by id.
   static const vaultRemove = HermesMethod<VaultRemoveParams, VaultRemoveResult>(
     'vault.remove',
@@ -32871,19 +45604,18 @@ abstract final class HermesMethods {
     'billing.auto_reload': billingAutoReload,
     'billing.charge': billingCharge,
     'billing.charge_status': billingChargeStatus,
+    'billing.keep_going_on_credits': billingKeepGoingOnCredits,
     'billing.state': billingState,
     'billing.step_up': billingStepUp,
+    'bot_delivery.list': botDeliveryList,
     'bot_relay.deliver': botRelayDeliver,
     'bot_relay.outbox.drain': botRelayOutboxDrain,
     'bot_relay.reply': botRelayReply,
     'bot_relay.roster.sync': botRelayRosterSync,
-    'browser.controller.detach': browserControllerDetach,
-    'browser.controller.heartbeat': browserControllerHeartbeat,
-    'browser.controller.register': browserControllerRegister,
-    'browser.controller.result': browserControllerResult,
     'browser.manage': browserManage,
     'clarify.lock': clarifyLock,
     'cli.exec': cliExec,
+    'client.activity': clientActivity,
     'client.capabilities': clientCapabilities,
     'clipboard.paste': clipboardPaste,
     'command.dispatch': commandDispatch,
@@ -32897,6 +45629,7 @@ abstract final class HermesMethods {
     'connection.respond': connectionRespond,
     'connectors.accounts': connectorsAccounts,
     'connectors.accounts.remove': connectorsAccountsRemove,
+    'connectors.accounts.rename': connectorsAccountsRename,
     'connectors.catalog': connectorsCatalog,
     'connectors.connect': connectorsConnect,
     'connectors.list': connectorsList,
@@ -32916,17 +45649,25 @@ abstract final class HermesMethods {
     'display.start': displayStart,
     'display.status': displayStatus,
     'display.stop': displayStop,
+    'display.switchSandboxImage': displaySwitchSandboxImage,
     'display.thumbnail': displayThumbnail,
     'file.attach': fileAttach,
     'free_tier.ack_notice': freeTierAckNotice,
+    'free_tier.challenge_result': freeTierChallengeResult,
+    'free_tier.claim_nudge': freeTierClaimNudge,
     'free_tier.provision': freeTierProvision,
     'free_tier.status': freeTierStatus,
     'gateway.capabilities': gatewayCapabilities,
     'groups.approve': groupsApprove,
+    'groups.attachment.download': groupsAttachmentDownload,
+    'groups.attachment.upload': groupsAttachmentUpload,
     'groups.capabilities': groupsCapabilities,
+    'groups.context': groupsContext,
+    'groups.continue': groupsContinue,
     'groups.create': groupsCreate,
     'groups.demote': groupsDemote,
     'groups.disband': groupsDisband,
+    'groups.discard': groupsDiscard,
     'groups.list': groupsList,
     'groups.log': groupsLog,
     'groups.peer.invite': groupsPeerInvite,
@@ -32943,10 +45684,13 @@ abstract final class HermesMethods {
     'handoff.fail': handoffFail,
     'handoff.request': handoffRequest,
     'handoff.state': handoffState,
+    'i18n.catalog': i18nCatalog,
+    'i18n.languages': i18nLanguages,
     'image.attach': imageAttach,
     'image.attach_bytes': imageAttachBytes,
     'image.detach': imageDetach,
     'image.generate': imageGenerate,
+    'image.render': imageRender,
     'input.detect_drop': inputDetectDrop,
     'insights.get': insightsGet,
     'learning.delete': learningDelete,
@@ -32954,6 +45698,7 @@ abstract final class HermesMethods {
     'learning.edit': learningEdit,
     'learning.frames': learningFrames,
     'llm.oneshot': llmOneshot,
+    'machine.facts': machineFacts,
     'mcp.catalog': mcpCatalog,
     'mcp.servers.add': mcpServersAdd,
     'mcp.servers.list': mcpServersList,
@@ -32969,8 +45714,10 @@ abstract final class HermesMethods {
     'model.disconnect': modelDisconnect,
     'model.options': modelOptions,
     'model.save_key': modelSaveKey,
-    'onboarding.ensure_setup_profile': onboardingEnsureSetupProfile,
-    'onboarding.reset_setup_profile': onboardingResetSetupProfile,
+    'onboarding.set_run': onboardingSetRun,
+    'onboarding.skip': onboardingSkip,
+    'onboarding.start': onboardingStart,
+    'onboarding.state': onboardingState,
     'paste.collapse': pasteCollapse,
     'pdf.attach': pdfAttach,
     'pet.cancel': petCancel,
@@ -32989,6 +45736,7 @@ abstract final class HermesMethods {
     'pet.select': petSelect,
     'pet.thumb': petThumb,
     'ping': ping,
+    'plugins.catalog.lookup': pluginsCatalogLookup,
     'plugins.list': pluginsList,
     'plugins.manage': pluginsManage,
     'preview.restart': previewRestart,
@@ -33000,7 +45748,6 @@ abstract final class HermesMethods {
     'profiles.describe': profilesDescribe,
     'profiles.get_asset': profilesGetAsset,
     'profiles.list': profilesList,
-    'profiles.remember_onboarding': profilesRememberOnboarding,
     'profiles.set_asset': profilesSetAsset,
     'project.facts': projectFacts,
     'projects.add_folder': projectsAddFolder,
@@ -33029,6 +45776,7 @@ abstract final class HermesMethods {
     'rollback.restore': rollbackRestore,
     'session.activate': sessionActivate,
     'session.active_list': sessionActiveList,
+    'session.archive': sessionArchive,
     'session.branch': sessionBranch,
     'session.branch_stored': sessionBranchStored,
     'session.branch_whole': sessionBranchWhole,
@@ -33061,6 +45809,17 @@ abstract final class HermesMethods {
     'session.workspace.move': sessionWorkspaceMove,
     'setup.runtime_check': setupRuntimeCheck,
     'setup.status': setupStatus,
+    'shared_metrics.desktop_daily': sharedMetricsDesktopDaily,
+    'shared_metrics.desktop_dislike': sharedMetricsDesktopDislike,
+    'shared_metrics.desktop_feature_use': sharedMetricsDesktopFeatureUse,
+    'shared_metrics.desktop_friction': sharedMetricsDesktopFriction,
+    'shared_metrics.desktop_long_frames': sharedMetricsDesktopLongFrames,
+    'shared_metrics.desktop_onboarding': sharedMetricsDesktopOnboarding,
+    'shared_metrics.set': sharedMetricsSet,
+    'shared_metrics.slash_command': sharedMetricsSlashCommand,
+    'shared_metrics.startup_latency': sharedMetricsStartupLatency,
+    'shared_metrics.status': sharedMetricsStatus,
+    'shared_metrics.update_run': sharedMetricsUpdateRun,
     'shell.exec': shellExec,
     'skills.manage': skillsManage,
     'skills.reload': skillsReload,
@@ -33070,6 +45829,7 @@ abstract final class HermesMethods {
     'spawn_tree.save': spawnTreeSave,
     'subagent.interrupt': subagentInterrupt,
     'subagent.list': subagentList,
+    'subagent.roster': subagentRoster,
     'subagent.steer': subagentSteer,
     'subagent.tail': subagentTail,
     'subscription.change': subscriptionChange,
@@ -33087,6 +45847,7 @@ abstract final class HermesMethods {
     'vault.add': vaultAdd,
     'vault.list': vaultList,
     'vault.lock': vaultLock,
+    'vault.preview.fill': vaultPreviewFill,
     'vault.remove': vaultRemove,
     'vault.source.set': vaultSourceSet,
     'vault.sources': vaultSources,
@@ -33126,10 +45887,20 @@ sealed class HermesEvent {
         ? payload
         : const <String, Object?>{};
     return switch (params['type']) {
+      'agent.print' => AgentPrintEvent(
+        sessionId: sessionId,
+        seq: seq,
+        payload: AgentPrintPayload.fromJson(body),
+      ),
       'agent.terminal.output' => AgentTerminalOutputEvent(
         sessionId: sessionId,
         seq: seq,
         payload: TerminalOutputPayload.fromJson(body),
+      ),
+      'approval.cancelled' => ApprovalCancelledEvent(
+        sessionId: sessionId,
+        seq: seq,
+        payload: ApprovalCancelledPayload.fromJson(body),
       ),
       'background.complete' => BackgroundCompleteEvent(
         sessionId: sessionId,
@@ -33145,16 +45916,6 @@ sealed class HermesEvent {
         sessionId: sessionId,
         seq: seq,
         payload: ChangeSignalPayload.fromJson(body),
-      ),
-      'browser.controller.cancel' => BrowserControllerCancelEvent(
-        sessionId: sessionId,
-        seq: seq,
-        payload: BrowserControllerCancelPayload.fromJson(body),
-      ),
-      'browser.controller.command' => BrowserControllerCommandEvent(
-        sessionId: sessionId,
-        seq: seq,
-        payload: BrowserControllerCommandPayload.fromJson(body),
       ),
       'browser.progress' => BrowserProgressEvent(
         sessionId: sessionId,
@@ -33206,15 +45967,20 @@ sealed class HermesEvent {
         seq: seq,
         payload: ErrorPayload.fromJson(body),
       ),
+      'free_tier.challenge' => FreeTierChallengeEvent(
+        sessionId: sessionId,
+        seq: seq,
+        payload: FreeTierChallengePayload.fromJson(body),
+      ),
       'gateway.ready' => GatewayReadyEvent(
         sessionId: sessionId,
         seq: seq,
         payload: GatewayReadyPayload.fromJson(body),
       ),
-      'layout.apply' => LayoutApplyEvent(
+      'groups.changed' => GroupsChangedEvent(
         sessionId: sessionId,
         seq: seq,
-        payload: LayoutApplyPayload.fromJson(body),
+        payload: GroupsChangedPayload.fromJson(body),
       ),
       'message.complete' => MessageCompleteEvent(
         sessionId: sessionId,
@@ -33224,7 +45990,7 @@ sealed class HermesEvent {
       'message.delta' => MessageDeltaEvent(
         sessionId: sessionId,
         seq: seq,
-        payload: StreamDeltaPayload.fromJson(body),
+        payload: MessageDeltaPayload.fromJson(body),
       ),
       'message.interim' => MessageInterimEvent(
         sessionId: sessionId,
@@ -33236,7 +46002,11 @@ sealed class HermesEvent {
         seq: seq,
         payload: MessageReactionPayload.fromJson(body),
       ),
-      'message.start' => MessageStartEvent(sessionId: sessionId, seq: seq),
+      'message.start' => MessageStartEvent(
+        sessionId: sessionId,
+        seq: seq,
+        payload: MessageStartPayload.fromJson(body),
+      ),
       'moa.aggregating' => MoaAggregatingEvent(
         sessionId: sessionId,
         seq: seq,
@@ -33272,6 +46042,11 @@ sealed class HermesEvent {
         seq: seq,
         payload: NotificationShowPayload.fromJson(body),
       ),
+      'onboarding.ended' => OnboardingEndedEvent(
+        sessionId: sessionId,
+        seq: seq,
+        payload: OnboardingEndedPayload.fromJson(body),
+      ),
       'pairing.changed' => PairingChangedEvent(
         sessionId: sessionId,
         seq: seq,
@@ -33302,6 +46077,11 @@ sealed class HermesEvent {
         seq: seq,
         payload: ChangeSignalPayload.fromJson(body),
       ),
+      'plugin.card' => PluginCardEvent(
+        sessionId: sessionId,
+        seq: seq,
+        payload: PluginCardPayload.fromJson(body),
+      ),
       'preview.close' => PreviewCloseEvent(
         sessionId: sessionId,
         seq: seq,
@@ -33321,6 +46101,11 @@ sealed class HermesEvent {
         sessionId: sessionId,
         seq: seq,
         payload: PreviewRestartProgressPayload.fromJson(body),
+      ),
+      'projects.changed' => ProjectsChangedEvent(
+        sessionId: sessionId,
+        seq: seq,
+        payload: ChangeSignalPayload.fromJson(body),
       ),
       'reaction' => ReactionEvent(
         sessionId: sessionId,
@@ -33386,6 +46171,11 @@ sealed class HermesEvent {
         sessionId: sessionId,
         seq: seq,
         payload: SetupReadyPayload.fromJson(body),
+      ),
+      'skills.changed' => SkillsChangedEvent(
+        sessionId: sessionId,
+        seq: seq,
+        payload: ChangeSignalPayload.fromJson(body),
       ),
       'skin.changed' => SkinChangedEvent(
         sessionId: sessionId,
@@ -33462,6 +46252,11 @@ sealed class HermesEvent {
         seq: seq,
         payload: ToolOutputRiskPayload.fromJson(body),
       ),
+      'tool.progress' => ToolProgressEvent(
+        sessionId: sessionId,
+        seq: seq,
+        payload: ToolProgressPayload.fromJson(body),
+      ),
       'tool.start' => ToolStartEvent(
         sessionId: sessionId,
         seq: seq,
@@ -33470,6 +46265,11 @@ sealed class HermesEvent {
       'voice.interrupted' => VoiceInterruptedEvent(
         sessionId: sessionId,
         seq: seq,
+      ),
+      'voice.partial' => VoicePartialEvent(
+        sessionId: sessionId,
+        seq: seq,
+        payload: VoicePartialPayload.fromJson(body),
       ),
       'voice.status' => VoiceStatusEvent(
         sessionId: sessionId,
@@ -33512,6 +46312,17 @@ final class UnknownHermesEvent extends HermesEvent {
   final Object? payload;
 }
 
+/// A status line the agent printed during a local viewer's turn.
+final class AgentPrintEvent extends HermesEvent {
+  const AgentPrintEvent({super.sessionId, super.seq, required this.payload});
+
+  @override
+  String get type => 'agent.print';
+
+  /// Event body.
+  final AgentPrintPayload payload;
+}
+
 /// Output chunk from an agent-owned background process.
 final class AgentTerminalOutputEvent extends HermesEvent {
   const AgentTerminalOutputEvent({
@@ -33525,6 +46336,21 @@ final class AgentTerminalOutputEvent extends HermesEvent {
 
   /// Event body.
   final TerminalOutputPayload payload;
+}
+
+/// Pending gateway approvals were dropped by interrupt/reap/teardown; the wait resolved as deny (not a user refusal).
+final class ApprovalCancelledEvent extends HermesEvent {
+  const ApprovalCancelledEvent({
+    super.sessionId,
+    super.seq,
+    required this.payload,
+  });
+
+  @override
+  String get type => 'approval.cancelled';
+
+  /// Event body.
+  final ApprovalCancelledPayload payload;
 }
 
 /// A /background side agent finished.
@@ -33570,36 +46396,6 @@ final class BotRelayOutboxPendingEvent extends HermesEvent {
 
   /// Event body.
   final ChangeSignalPayload payload;
-}
-
-/// Withdraw a pending controller command.
-final class BrowserControllerCancelEvent extends HermesEvent {
-  const BrowserControllerCancelEvent({
-    super.sessionId,
-    super.seq,
-    required this.payload,
-  });
-
-  @override
-  String get type => 'browser.controller.cancel';
-
-  /// Event body.
-  final BrowserControllerCancelPayload payload;
-}
-
-/// Dispatch one browser action to the attached controller.
-final class BrowserControllerCommandEvent extends HermesEvent {
-  const BrowserControllerCommandEvent({
-    super.sessionId,
-    super.seq,
-    required this.payload,
-  });
-
-  @override
-  String get type => 'browser.controller.command';
-
-  /// Event body.
-  final BrowserControllerCommandPayload payload;
 }
 
 /// Browser (CDP) connect / install progress line.
@@ -33732,6 +46528,21 @@ final class HermesErrorEvent extends HermesEvent {
   final ErrorPayload payload;
 }
 
+/// The account service wants a browser challenge cleared before the free-tier token exchange (broadcast); the desktop loads ``url`` in a hidden window.
+final class FreeTierChallengeEvent extends HermesEvent {
+  const FreeTierChallengeEvent({
+    super.sessionId,
+    super.seq,
+    required this.payload,
+  });
+
+  @override
+  String get type => 'free_tier.challenge';
+
+  /// Event body.
+  final FreeTierChallengePayload payload;
+}
+
 /// First frame of a connection: the resolved skin, the change-event capability and the replay epoch.
 final class GatewayReadyEvent extends HermesEvent {
   const GatewayReadyEvent({super.sessionId, super.seq, required this.payload});
@@ -33743,15 +46554,15 @@ final class GatewayReadyEvent extends HermesEvent {
   final GatewayReadyPayload payload;
 }
 
-/// Apply a named desktop layout preset.
-final class LayoutApplyEvent extends HermesEvent {
-  const LayoutApplyEvent({super.sessionId, super.seq, required this.payload});
+/// A Group Chat log, task or live status moved; an open room re-reads its log delta and groups.state.
+final class GroupsChangedEvent extends HermesEvent {
+  const GroupsChangedEvent({super.sessionId, super.seq, required this.payload});
 
   @override
-  String get type => 'layout.apply';
+  String get type => 'groups.changed';
 
   /// Event body.
-  final LayoutApplyPayload payload;
+  final GroupsChangedPayload payload;
 }
 
 /// The turn ended: final text, usage and outcome.
@@ -33769,7 +46580,7 @@ final class MessageCompleteEvent extends HermesEvent {
   final MessageCompletePayload payload;
 }
 
-/// One streamed chunk of the assistant reply.
+/// One streamed chunk of the assistant reply (null text: segment boundary).
 final class MessageDeltaEvent extends HermesEvent {
   const MessageDeltaEvent({super.sessionId, super.seq, required this.payload});
 
@@ -33777,7 +46588,7 @@ final class MessageDeltaEvent extends HermesEvent {
   String get type => 'message.delta';
 
   /// Event body.
-  final StreamDeltaPayload payload;
+  final MessageDeltaPayload payload;
 }
 
 /// Interim assistant commentary (text beside tool calls) sealed as its own segment.
@@ -33810,12 +46621,15 @@ final class MessageReactionEvent extends HermesEvent {
   final MessageReactionPayload payload;
 }
 
-/// A turn began streaming; no payload.
+/// A turn began streaming; an automation turn carries its async-result card.
 final class MessageStartEvent extends HermesEvent {
-  const MessageStartEvent({super.sessionId, super.seq});
+  const MessageStartEvent({super.sessionId, super.seq, required this.payload});
 
   @override
   String get type => 'message.start';
+
+  /// Event body.
+  final MessageStartPayload payload;
 }
 
 /// The MoA aggregator started.
@@ -33907,6 +46721,21 @@ final class NotificationShowEvent extends HermesEvent {
   final NotificationShowPayload payload;
 }
 
+/// A first-run onboarding run ended; sent to every connected window.
+final class OnboardingEndedEvent extends HermesEvent {
+  const OnboardingEndedEvent({
+    super.sessionId,
+    super.seq,
+    required this.payload,
+  });
+
+  @override
+  String get type => 'onboarding.ended';
+
+  /// Event body.
+  final OnboardingEndedPayload payload;
+}
+
 /// Pairing state moved; refetch pairing.
 final class PairingChangedEvent extends HermesEvent {
   const PairingChangedEvent({
@@ -33989,6 +46818,17 @@ final class PlatformsChangedEvent extends HermesEvent {
   final ChangeSignalPayload payload;
 }
 
+/// A plugin posted a card into the session (a note, no model turn).
+final class PluginCardEvent extends HermesEvent {
+  const PluginCardEvent({super.sessionId, super.seq, required this.payload});
+
+  @override
+  String get type => 'plugin.card';
+
+  /// Event body.
+  final PluginCardPayload payload;
+}
+
 /// Close the preview pane or one tab.
 final class PreviewCloseEvent extends HermesEvent {
   const PreviewCloseEvent({super.sessionId, super.seq, required this.payload});
@@ -34039,6 +46879,21 @@ final class PreviewRestartProgressEvent extends HermesEvent {
 
   /// Event body.
   final PreviewRestartProgressPayload payload;
+}
+
+/// projects.db moved; refetch the project list + tree.
+final class ProjectsChangedEvent extends HermesEvent {
+  const ProjectsChangedEvent({
+    super.sessionId,
+    super.seq,
+    required this.payload,
+  });
+
+  @override
+  String get type => 'projects.changed';
+
+  /// Event body.
+  final ChangeSignalPayload payload;
 }
 
 /// Affection reaction detected in the user's message (hearts etc.).
@@ -34206,6 +47061,17 @@ final class SetupReadyEvent extends HermesEvent {
 
   /// Event body.
   final SetupReadyPayload payload;
+}
+
+/// A skill root moved (installed/removed elsewhere); refetch commands.catalog from the gateway.
+final class SkillsChangedEvent extends HermesEvent {
+  const SkillsChangedEvent({super.sessionId, super.seq, required this.payload});
+
+  @override
+  String get type => 'skills.changed';
+
+  /// Event body.
+  final ChangeSignalPayload payload;
 }
 
 /// The active skin moved (name switch or live colour edit); repaint from this palette.
@@ -34397,6 +47263,17 @@ final class ToolOutputRiskEvent extends HermesEvent {
   final ToolOutputRiskPayload payload;
 }
 
+/// Live progress of a running tool call (MCP notifications/progress).
+final class ToolProgressEvent extends HermesEvent {
+  const ToolProgressEvent({super.sessionId, super.seq, required this.payload});
+
+  @override
+  String get type => 'tool.progress';
+
+  /// Event body.
+  final ToolProgressPayload payload;
+}
+
 /// A tool call began (stable id + full args).
 final class ToolStartEvent extends HermesEvent {
   const ToolStartEvent({super.sessionId, super.seq, required this.payload});
@@ -34414,6 +47291,17 @@ final class VoiceInterruptedEvent extends HermesEvent {
 
   @override
   String get type => 'voice.interrupted';
+}
+
+/// Live STT text so far while the user is still speaking.
+final class VoicePartialEvent extends HermesEvent {
+  const VoicePartialEvent({super.sessionId, super.seq, required this.payload});
+
+  @override
+  String get type => 'voice.partial';
+
+  /// Event body.
+  final VoicePartialPayload payload;
 }
 
 /// Voice recorder state changed.
@@ -34504,6 +47392,11 @@ sealed class HermesServerRequest<R extends JsonObject> {
         sessionId: sessionId,
         params: SecretRequestParams.fromJson(params),
       ),
+      'setup_beat' => SetupBeatServerRequest(
+        id: id,
+        sessionId: sessionId,
+        params: SetupBeatRequestParams.fromJson(params),
+      ),
       'sudo' => SudoServerRequest(
         id: id,
         sessionId: sessionId,
@@ -34513,6 +47406,16 @@ sealed class HermesServerRequest<R extends JsonObject> {
         id: id,
         sessionId: sessionId,
         params: ReadRangeRequestParams.fromJson(params),
+      ),
+      'theme.apply' => ThemeApplyServerRequest(
+        id: id,
+        sessionId: sessionId,
+        params: ThemeApplyRequestParams.fromJson(params),
+      ),
+      'theme.pick' => ThemePickServerRequest(
+        id: id,
+        sessionId: sessionId,
+        params: ThemePickRequestParams.fromJson(params),
       ),
       'tour' => TourServerRequest(
         id: id,
@@ -34544,7 +47447,7 @@ sealed class HermesServerRequest<R extends JsonObject> {
   }
 }
 
-/// A dangerous command awaits the user's decision.
+/// A dangerous command, or a sandbox's folder or site request, awaits the user's decision.
 final class ApprovalServerRequest extends HermesServerRequest<ApprovalResult> {
   const ApprovalServerRequest({
     required super.id,
@@ -34559,7 +47462,7 @@ final class ApprovalServerRequest extends HermesServerRequest<ApprovalResult> {
   final ApprovalRequestParams params;
 }
 
-/// The clarify tool: ask the user one question or a batch.
+/// The clarify tool: ask the user 1-5 questions.
 final class ClarifyServerRequest extends HermesServerRequest<ClarifyResult> {
   const ClarifyServerRequest({
     required super.id,
@@ -34635,6 +47538,22 @@ final class SecretServerRequest extends HermesServerRequest<ValueResult> {
   final SecretRequestParams params;
 }
 
+/// The onboarding chat's card for one beat; blocks setup_beat until answered (300 s).
+final class SetupBeatServerRequest
+    extends HermesServerRequest<SetupBeatResult> {
+  const SetupBeatServerRequest({
+    required super.id,
+    required super.sessionId,
+    required this.params,
+  });
+
+  @override
+  String get method => 'setup_beat';
+
+  /// Request body.
+  final SetupBeatRequestParams params;
+}
+
 /// Masked sudo password for the terminal tool.
 final class SudoServerRequest extends HermesServerRequest<ValueResult> {
   const SudoServerRequest({
@@ -34663,6 +47582,37 @@ final class TerminalReadServerRequest extends HermesServerRequest<ValueResult> {
 
   /// Request body.
   final ReadRangeRequestParams params;
+}
+
+/// Apply set_theme values in the window showing the session (JSON text answer).
+final class ThemeApplyServerRequest extends HermesServerRequest<ValueResult> {
+  const ThemeApplyServerRequest({
+    required super.id,
+    required super.sessionId,
+    required this.params,
+  });
+
+  @override
+  String get method => 'theme.apply';
+
+  /// Request body.
+  final ThemeApplyRequestParams params;
+}
+
+/// Show an accent or layout picker card in the chat and wait for the pick.
+final class ThemePickServerRequest
+    extends HermesServerRequest<ThemePickResult> {
+  const ThemePickServerRequest({
+    required super.id,
+    required super.sessionId,
+    required this.params,
+  });
+
+  @override
+  String get method => 'theme.pick';
+
+  /// Request body.
+  final ThemePickRequestParams params;
 }
 
 /// Drive a guided tour highlight in the desktop renderer.
@@ -34745,6 +47695,370 @@ final class WindowReadServerRequest extends HermesServerRequest<ValueResult> {
 Object _required(Map<String, Object?> json, String key, String owner) =>
     json[key] ?? (throw FormatException('$owner: missing "$key"'));
 
+enum A2aForwardResultStatus {
+  queued('queued'),
+  started('started'),
+  unknown('unknown'),
+  terminal('terminal'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const A2aForwardResultStatus(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static A2aForwardResultStatus fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum AdmissionStatusStatus {
+  queued('queued'),
+  started('started'),
+  unknown('unknown'),
+  terminal('terminal'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const AdmissionStatusStatus(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static AdmissionStatusStatus fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum BotRelayDeliverResultTargetState {
+  idle('idle'),
+  working('working'),
+  waitingApproval('waiting_approval'),
+  waitingClarify('waiting_clarify'),
+  paused('paused'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const BotRelayDeliverResultTargetState(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static BotRelayDeliverResultTargetState fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum CanonicalBotCancelResultStatus {
+  cancelled('cancelled'),
+  stopping('stopping'),
+  finished('finished'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const CanonicalBotCancelResultStatus(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static CanonicalBotCancelResultStatus fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum CanonicalConfigGetResultOptions {
+  normal('normal'),
+  fast('fast'),
+  auto('auto'),
+  cold('cold'),
+  ultrafast('ultrafast'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const CanonicalConfigGetResultOptions(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static CanonicalConfigGetResultOptions fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum CanonicalConfigSetParamsScope {
+  session('session'),
+  global('global'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const CanonicalConfigSetParamsScope(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static CanonicalConfigSetParamsScope fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum CanonicalCorrectionAckStatus {
+  queued('queued'),
+  redirected('redirected'),
+  rejected('rejected'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const CanonicalCorrectionAckStatus(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static CanonicalCorrectionAckStatus fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum CanonicalCreateParamsSource {
+  cli('cli'),
+  tui('tui'),
+  gui('gui'),
+  acp('acp'),
+  tool('tool'),
+  oneshot('oneshot'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const CanonicalCreateParamsSource(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static CanonicalCreateParamsSource fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum CanonicalListParamsScope {
+  live('live'),
+  stored('stored'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const CanonicalListParamsScope(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static CanonicalListParamsScope fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum CanonicalListResultScope {
+  stored('stored'),
+  live('live'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const CanonicalListResultScope(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static CanonicalListResultScope fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum CanonicalPendingAdmissionStatus {
+  queued('queued'),
+  started('started'),
+  unknown('unknown'),
+  terminal('terminal'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const CanonicalPendingAdmissionStatus(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static CanonicalPendingAdmissionStatus fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum CanonicalPendingAdmissionControls {
+  steer('steer'),
+  replace('replace'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const CanonicalPendingAdmissionControls(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static CanonicalPendingAdmissionControls fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum CanonicalPendingPromptKind {
+  approval('approval'),
+  clarify('clarify'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const CanonicalPendingPromptKind(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static CanonicalPendingPromptKind fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum CanonicalResumeParamsLatest {
+  cli('cli'),
+  tui('tui'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const CanonicalResumeParamsLatest(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static CanonicalResumeParamsLatest fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum CanonicalRoomApproveParamsChoice {
+  once('once'),
+  deny('deny'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const CanonicalRoomApproveParamsChoice(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static CanonicalRoomApproveParamsChoice fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum CanonicalSessionHandleExecutionState {
+  idle('idle'),
+  running('running'),
+  waiting('waiting'),
+  unknown('unknown'),
+  terminal('terminal'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const CanonicalSessionHandleExecutionState(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static CanonicalSessionHandleExecutionState fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum CanonicalSessionInfoEditApprovalPolicy {
+  ask('ask'),
+  workspaceSession('workspace_session'),
+  session('session'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const CanonicalSessionInfoEditApprovalPolicy(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static CanonicalSessionInfoEditApprovalPolicy fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum CanonicalSnapshotInfoEditApprovalPolicy {
+  ask('ask'),
+  workspaceSession('workspace_session'),
+  session('session'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const CanonicalSnapshotInfoEditApprovalPolicy(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static CanonicalSnapshotInfoEditApprovalPolicy fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum ClarifyResultOutcome {
+  submitted('submitted'),
+  timedOut('timed_out'),
+  cancelled('cancelled'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const ClarifyResultOutcome(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static ClarifyResultOutcome fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum ClientActivityParamsBasis {
+  system('system'),
+  page('page'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const ClientActivityParamsBasis(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static ClientActivityParamsBasis fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
 enum ConnectorRowConnectionStatus {
   pending('pending'),
   active('active'),
@@ -34780,6 +48094,417 @@ enum ConnectorsConnectResultStatus {
 
   /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
   static ConnectorsConnectResultStatus fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum FreeTierChallengeResultParamsOutcome {
+  done('done'),
+  failed('failed'),
+  closed('closed'),
+  timeout('timeout'),
+  refused('refused'),
+  error('error'),
+  unsupported('unsupported'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const FreeTierChallengeResultParamsOutcome(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static FreeTierChallengeResultParamsOutcome fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum FreeTierClaimNudgeParamsKind {
+  trial('trial'),
+  connector('connector'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const FreeTierClaimNudgeParamsKind(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static FreeTierClaimNudgeParamsKind fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum GroupsContextParamsRouting {
+  everyone('everyone'),
+  lead('lead'),
+  auto('auto'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const GroupsContextParamsRouting(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static GroupsContextParamsRouting fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum ImageRenderParamsTerminal {
+  kitty('kitty'),
+  unicode('unicode'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const ImageRenderParamsTerminal(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static ImageRenderParamsTerminal fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum ImageRenderResultMode {
+  kitty('kitty'),
+  unicode('unicode'),
+  off('off'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const ImageRenderResultMode(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static ImageRenderResultMode fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum MachineFactsResultNvidiaPlatform {
+  rtxSpark('rtx_spark'),
+  dgxSpark('dgx_spark'),
+  discrete('discrete'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const MachineFactsResultNvidiaPlatform(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static MachineFactsResultNvidiaPlatform fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum NotificationClearPayloadScope {
+  session('session'),
+  account('account'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const NotificationClearPayloadScope(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static NotificationClearPayloadScope fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum NousUsageBarKind {
+  plan('plan'),
+  topup('topup'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const NousUsageBarKind(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static NousUsageBarKind fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum PetCellsParamsTerminal {
+  kitty('kitty'),
+  unicode('unicode'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const PetCellsParamsTerminal(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static PetCellsParamsTerminal fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum PreviewVaultOperationOperation {
+  open('open'),
+  evaluate('evaluate'),
+  close('close'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const PreviewVaultOperationOperation(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static PreviewVaultOperationOperation fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum PromptReceiptResultStatus {
+  queued('queued'),
+  started('started'),
+  unknown('unknown'),
+  terminal('terminal'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const PromptReceiptResultStatus(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static PromptReceiptResultStatus fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum PromptResponseResultStatus {
+  resolved('resolved'),
+  alreadyResolved('already_resolved'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const PromptResponseResultStatus(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static PromptResponseResultStatus fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum ProviderLimitScope {
+  account('account'),
+  models('models'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const ProviderLimitScope(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static ProviderLimitScope fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum ProviderUsageAccountState {
+  ready('ready'),
+  limited('limited'),
+  unknown('unknown'),
+  unavailable('unavailable'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const ProviderUsageAccountState(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static ProviderUsageAccountState fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum ProviderUsageWindowScope {
+  account('account'),
+  model('model'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const ProviderUsageWindowScope(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static ProviderUsageWindowScope fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum RoomContextRouting {
+  everyone('everyone'),
+  lead('lead'),
+  auto('auto'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const RoomContextRouting(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static RoomContextRouting fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum SessionAutomationParamsKind {
+  goal('goal'),
+  loop('loop'),
+  heartbeat('heartbeat'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const SessionAutomationParamsKind(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static SessionAutomationParamsKind fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum SharedMetricsDesktopActionDayVia {
+  click('click'),
+  menu('menu'),
+  palette('palette'),
+  shortcut('shortcut'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const SharedMetricsDesktopActionDayVia(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static SharedMetricsDesktopActionDayVia fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum SharedMetricsDesktopLongFrameCountBucket {
+  v50msTo100ms('50ms_to_100ms'),
+  v100msTo250ms('100ms_to_250ms'),
+  v250msTo1s('250ms_to_1s'),
+  v1sTo5s('1s_to_5s'),
+  gte5s('gte_5s'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const SharedMetricsDesktopLongFrameCountBucket(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static SharedMetricsDesktopLongFrameCountBucket fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum SharedMetricsDesktopModeDayMode {
+  bots('bots'),
+  sessions('sessions'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const SharedMetricsDesktopModeDayMode(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static SharedMetricsDesktopModeDayMode fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum SharedMetricsStartupLatencyParamsSurface {
+  desktopAttach('desktop_attach'),
+  tui('tui'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const SharedMetricsStartupLatencyParamsSurface(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static SharedMetricsStartupLatencyParamsSurface fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum StoredTranscriptParamsOrder {
+  oldest('oldest'),
+  latest('latest'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const StoredTranscriptParamsOrder(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static StoredTranscriptParamsOrder fromWire(String wire) =>
+      values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
+}
+
+enum StoredTranscriptRowRowKind {
+  message('message'),
+  compaction('compaction'),
+
+  /// A value this client version does not know.
+  $unknown('');
+
+  const StoredTranscriptRowRowKind(this.wire);
+
+  /// The JSON value.
+  final String wire;
+
+  /// Decodes [wire]; unknown values map to [$unknown] so newer servers stay readable.
+  static StoredTranscriptRowRowKind fromWire(String wire) =>
       values.firstWhere((e) => e.wire == wire, orElse: () => $unknown);
 }
 

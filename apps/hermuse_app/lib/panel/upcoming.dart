@@ -8,6 +8,7 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../shell/screens.dart' show YsDialogError;
 import 'panel_parts.dart';
 
@@ -67,12 +68,16 @@ final class _UpcomingTabState extends ConsumerState<UpcomingTab> {
   Widget _loadError(Object error) => ListView(
     padding: const EdgeInsets.only(top: YsSpace.sm),
     children: [
-      YsDialogError("Couldn't load upcoming items: ${_reason(error)}"),
+      YsDialogError(
+        context.tr("Couldn't load upcoming items: {error}", {
+          'error': _reason(error),
+        }),
+      ),
       const SizedBox(height: YsSpace.sm),
       Align(
         alignment: Alignment.centerLeft,
         child: YsButton.neutral(
-          label: 'Retry',
+          label: context.tr('Retry'),
           onPressed: () => ref.invalidate(
             automationsProvider(widget.instanceId, profile: widget.profile),
           ),
@@ -96,13 +101,13 @@ final class _UpcomingTabState extends ConsumerState<UpcomingTab> {
             child: notice,
           ),
         if (board.automations.isEmpty)
-          const PanelEmptyState(
+          PanelEmptyState(
             tab: PanelTab.upcoming,
-            help: 'Ask your agent: "Every morning at 8, send me…"',
+            help: context.tr('Ask your agent: "Every morning at 8, send me…"'),
           )
         else
           for (final section in board.sections) ...[
-            PanelHeading(section.group.label),
+            PanelHeading(context.tr(section.group.label)),
             for (final automation in section.automations)
               Padding(
                 padding: const EdgeInsets.only(bottom: YsSpace.xxs),
@@ -112,7 +117,10 @@ final class _UpcomingTabState extends ConsumerState<UpcomingTab> {
                   onPressed: () => _open(automation),
                   body: PanelRowText(
                     title: automation.name,
-                    summary: upcomingSubtitle(automation),
+                    summary: upcomingSubtitle(
+                      automation,
+                      pausedLabel: context.tr('Paused'),
+                    ),
                   ),
                 ),
               ),
@@ -134,13 +142,16 @@ YsIcon upcomingIcon(Automation automation) =>
     : YsIcon.upcoming;
 
 /// A row's line: a reminder's date ("Oct 4, 9:15 AM"), else its schedule in
-/// words; "Paused" appended.
-String upcomingSubtitle(Automation automation) {
+/// words; [pausedLabel] appended when the job is paused.
+String upcomingSubtitle(
+  Automation automation, {
+  String pausedLabel = 'Paused',
+}) {
   final next = automation.nextRunAt;
   final when = automation.group == UpcomingGroup.reminders && next != null
       ? formatShortDate(next)
       : automation.schedule;
-  return automation.paused ? '$when · Paused' : when;
+  return automation.paused ? '$when · $pausedLabel' : when;
 }
 
 /// The scheduler on the server does not tick: jobs only run by hand.
@@ -158,8 +169,10 @@ final class SchedulerStoppedNotice extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(YsSpace.md),
         child: Text(
-          "The scheduler isn't running on this server: scheduled items "
-          'only run when started here until it runs again.',
+          context.tr(
+            "The scheduler isn't running on this server: scheduled items "
+            'only run when started here until it runs again.',
+          ),
           style: YsType.small.flutter.copyWith(
             color: palette.contentMutedColor,
           ),
@@ -192,18 +205,18 @@ final class UpcomingSheet extends ConsumerStatefulWidget {
 final class _UpcomingSheetState extends ConsumerState<UpcomingSheet> {
   bool _confirmingDelete = false;
 
-  static String _label(AutomationAction action) => switch (action) {
-    AutomationAction.pause => 'Pause',
-    AutomationAction.resume => 'Resume',
-    AutomationAction.runNow => 'Run now',
-    AutomationAction.delete => 'Delete',
+  String _label(AutomationAction action) => switch (action) {
+    AutomationAction.pause => context.tr('Pause'),
+    AutomationAction.resume => context.tr('Resume'),
+    AutomationAction.runNow => context.tr('Run now'),
+    AutomationAction.delete => context.tr('Delete'),
   };
 
-  static String _inFlight(AutomationAction action) => switch (action) {
-    AutomationAction.pause => 'Pausing…',
-    AutomationAction.resume => 'Resuming…',
-    AutomationAction.runNow => 'Running…',
-    AutomationAction.delete => 'Deleting…',
+  String _inFlight(AutomationAction action) => switch (action) {
+    AutomationAction.pause => context.tr('Pausing…'),
+    AutomationAction.resume => context.tr('Resuming…'),
+    AutomationAction.runNow => context.tr('Running…'),
+    AutomationAction.delete => context.tr('Deleting…'),
   };
 
   static YsIcon _icon(AutomationAction action) => switch (action) {
@@ -242,10 +255,15 @@ final class _UpcomingSheetState extends ConsumerState<UpcomingSheet> {
     if (board == null || automation == null) {
       // Deleted (or gone from the server): nothing left to show.
       return YsDialog(
-        title: 'Scheduled item',
+        title: context.tr('Scheduled item'),
         onClose: widget.onClose,
-        actions: [YsButton.neutral(label: 'Close', onPressed: widget.onClose)],
-        child: _muted(context, 'This item is no longer scheduled.'),
+        actions: [
+          YsButton.neutral(
+            label: context.tr('Close'),
+            onPressed: widget.onClose,
+          ),
+        ],
+        child: _muted(context, context.tr('This item is no longer scheduled.')),
       );
     }
     if (_confirmingDelete) return _deleteConfirmation(context, automation);
@@ -277,14 +295,14 @@ final class _UpcomingSheetState extends ConsumerState<UpcomingSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          _fact(context, 'Schedule', automation.schedule),
+          _fact(context, context.tr('Schedule'), automation.schedule),
           _fact(
             context,
-            'Next run',
+            context.tr('Next run'),
             automation.paused
-                ? 'Paused'
+                ? context.tr('Paused')
                 : next == null
-                ? 'Not scheduled'
+                ? context.tr('Not scheduled')
                 : formatAutomationTime(next),
           ),
           if (busy != null)
@@ -297,7 +315,7 @@ final class _UpcomingSheetState extends ConsumerState<UpcomingSheet> {
             YsDialogError(error),
           ],
           const SizedBox(height: YsSpace.lg),
-          const PanelHeading('Run history'),
+          PanelHeading(context.tr('Run history')),
           const SizedBox(height: YsSpace.xs),
           _RunHistory(
             instanceId: widget.instanceId,
@@ -312,12 +330,12 @@ final class _UpcomingSheetState extends ConsumerState<UpcomingSheet> {
   Widget _deleteConfirmation(BuildContext context, Automation automation) {
     void cancel() => setState(() => _confirmingDelete = false);
     return YsDialog(
-      title: 'Delete this item?',
+      title: context.tr('Delete this item?'),
       onClose: cancel,
       actions: [
-        YsButton.neutral(label: 'Cancel', onPressed: cancel),
+        YsButton.neutral(label: context.tr('Cancel'), onPressed: cancel),
         YsButton.destructive(
-          label: 'Delete',
+          label: context.tr('Delete'),
           onPressed: () {
             // The sheet goes away first: perform on the tab's notifier.
             final automations = _automations;
@@ -327,8 +345,11 @@ final class _UpcomingSheetState extends ConsumerState<UpcomingSheet> {
         ),
       ],
       child: Text(
-        '“${automation.name}” stops running and is removed from this '
-        "Hermes. This can't be undone.",
+        context.tr(
+          '“{name}” stops running and is removed from this '
+          "Hermes. This can't be undone.",
+          {'name': automation.name},
+        ),
         style: YsType.small.flutter.copyWith(
           color: YsTheme.of(context).contentColor,
         ),
@@ -387,7 +408,7 @@ final class _RunHistory extends ConsumerWidget {
     );
     return switch (ref.watch(provider)) {
       AsyncValue(value: final List<AutomationRun> runs) when runs.isEmpty =>
-        _muted(context, 'Has not run yet'),
+        _muted(context, context.tr('Has not run yet')),
       AsyncValue(value: final List<AutomationRun> runs) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -401,10 +422,14 @@ final class _RunHistory extends ConsumerWidget {
       AsyncValue(:final error?) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          YsDialogError("Couldn't load the run history: ${_reason(error)}"),
+          YsDialogError(
+            context.tr("Couldn't load the run history: {error}", {
+              'error': _reason(error),
+            }),
+          ),
           const SizedBox(height: YsSpace.xs),
           YsButton.neutral(
-            label: 'Retry',
+            label: context.tr('Retry'),
             onPressed: () => ref.invalidate(provider),
           ),
         ],
@@ -414,7 +439,7 @@ final class _RunHistory extends ConsumerWidget {
           const YsSpinner(),
           const SizedBox(width: YsSpace.sm),
           Text(
-            'Loading runs…',
+            context.tr('Loading runs…'),
             style: YsType.small.flutter.copyWith(
               color: palette.contentMutedColor,
             ),
@@ -437,9 +462,12 @@ final class _RunRow extends StatelessWidget {
       color: palette.contentMutedColor,
     );
     final (status, color) = switch (run.status) {
-      AutomationRunStatus.running => ('Running', palette.contentMutedColor),
-      AutomationRunStatus.ok => ('Done', palette.successColor),
-      AutomationRunStatus.failed => ('Failed', palette.errorColor),
+      AutomationRunStatus.running => (
+        context.tr('Running'),
+        palette.contentMutedColor,
+      ),
+      AutomationRunStatus.ok => (context.tr('Done'), palette.successColor),
+      AutomationRunStatus.failed => (context.tr('Failed'), palette.errorColor),
     };
     return MergeSemantics(
       child: Column(
@@ -477,7 +505,7 @@ final class _UpcomingSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => YsSkeleton(
-    semanticLabel: 'Loading upcoming items…',
+    semanticLabel: context.tr('Loading upcoming items…'),
     child: Column(
       children: [
         for (var i = 0; i < 2; i++)

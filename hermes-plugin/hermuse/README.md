@@ -8,7 +8,7 @@ browser + desktop the user can watch and take over from Hermuse) and
 the user runs). Data lives as human-readable Markdown + JSON under
 `HERMES_HOME/hermuse/` so the user can read and edit it with any tool.
 
-Requires Hermes `>=0.21.5,<0.22` (see `requires_hermes` in `plugin.yaml`).
+Requires Hermes `>=0.23.6,<0.24` (see `requires_hermes` in `plugin.yaml`).
 
 Dashboard HTTP routes and computer WebSockets accept a `profile` query
 parameter. Hermes resolves it to the profile's home; the plugin scopes its
@@ -331,7 +331,7 @@ Five specs in `cron_specs.py`, authored through the real `cron.jobs` API
 
 | Key | Schedule | Deliver | What |
 | --- | --- | --- | --- |
-| `feed` | `0 8 * * *` | `local` | daily feed edition from `FEED_PROMPT.md` + web/news; every post has `why` and sources with the main article first (its share image becomes the card image) |
+| `feed` | `0 8,18 * * *` | `local` | feed edition each morning and evening from `FEED_PROMPT.md` + web/news; every post has a `why` and its sources with the main article first (its share image becomes the card image); an empty feed or a day with nothing published yet gets at least one post |
 | `ideas` | `0 9 * * 1` | `local` | weekly ideas refresh |
 | `goals` | `0 9 * * 0` | `local` | weekly goal check-ins + `HEARTBEAT.md` watches |
 | `reflection` | `0 2 * * *` | `local` | nightly reflection journal + memory pass |
@@ -349,8 +349,8 @@ is always an explicit `hermes hermuse enable` (or `POST /cron/enable`).
 ## Restarting the dashboard
 
 A dashboard serves the plugin routes it imported when it started, so an
-updated plugin runs only once it restarts, and Hermes 0.21 has no API for
-that. `POST /dashboard/restart` (`dashboard_restart.py`) answers `202`, then
+updated plugin runs only once it restarts, and Hermes has no API for that.
+`POST /dashboard/restart` (`dashboard_restart.py`) answers `202`, then
 about a second later:
 
 1. runs Hermes' own exit teardown of its chat sessions (open transcripts are

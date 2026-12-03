@@ -176,7 +176,7 @@ restart the app.
 
 Open Hermuse Agent and choose **Install Hermes on this computer**.
 
-On every system the installer is the official script of Hermes Agent 0.21.5
+On every system the installer is the official script of Hermes Agent 0.23.6
 (`install.sh`, or `install.ps1` on Windows). Hermuse Agent downloads it from
 GitHub (`raw.githubusercontent.com`, else `api.github.com`), tries again for
 about a minute and a half while GitHub is busy, and runs it only if its SHA-256
@@ -200,7 +200,7 @@ below. A new installation asks for administrator authorization and runs a
 release-bound helper with the bundled plugin; it does not execute a script
 supplied by the desktop. The shared installer prepares only its owned resources:
 
-- missing system build packages and the pinned Hermes Agent **0.21.5** runtime;
+- missing system build packages and the pinned Hermes Agent **0.23.6** runtime;
 - the dedicated account, plugin, its background jobs and the heartbeat;
 - the system Docker service and the agent's computer;
 - the loopback dashboard service, the scheduler service and authenticated

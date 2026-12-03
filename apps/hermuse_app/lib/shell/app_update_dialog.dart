@@ -5,6 +5,7 @@ import 'package:hermuse_update/hermuse_update.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../platform/open_url.dart';
 
 /// Update prompt over the releases feed: what is new, which file to fetch,
@@ -27,16 +28,22 @@ final class AppUpdateDialog extends StatelessWidget {
   /// "Skip this version": persisted per tag, never shown again.
   final VoidCallback onDismissVersion;
 
-  String get _installHint => switch (platform) {
-    AppPlatform.android => 'Install it from the store listing.',
-    AppPlatform.ios => 'Install it from the App Store listing.',
-    AppPlatform.linuxDeb => 'Install the newer .deb the same way (`sudo apt-get install ./file.deb`).',
-    AppPlatform.linuxAppImage =>
+  String _installHint(BuildContext context) => switch (platform) {
+    AppPlatform.android => context.tr('Install it from the store listing.'),
+    AppPlatform.ios => context.tr('Install it from the App Store listing.'),
+    AppPlatform.linuxDeb => context.tr(
+      'Install the newer .deb the same way '
+      '(`sudo apt-get install ./file.deb`).',
+    ),
+    AppPlatform.linuxAppImage => context.tr(
       'Replace the AppImage file with the newer one.',
-    AppPlatform.macos =>
+    ),
+    AppPlatform.macos => context.tr(
       'Open the .dmg and drag Hermuse Agent to Applications.',
-    AppPlatform.windows =>
+    ),
+    AppPlatform.windows => context.tr(
       'Run the Setup.exe; it installs for the current user.',
+    ),
   };
 
   String get _size {
@@ -52,13 +59,16 @@ final class AppUpdateDialog extends StatelessWidget {
     final release = check.release!;
     final asset = check.asset!;
     final size = _size;
+    final file = '${asset.name}${size.isEmpty ? '' : ' ($size)'}';
     return YsDialog(
-      title: 'Hermuse Agent ${release.version} available',
+      title: context.tr('Hermuse Agent {version} available', {
+        'version': release.version,
+      }),
       onClose: onClose,
       actions: [
-        YsButton.neutral(label: 'Later', onPressed: onClose),
+        YsButton.neutral(label: context.tr('Later'), onPressed: onClose),
         YsButton.primary(
-          label: 'Download',
+          label: context.tr('Download'),
           onPressed: () => unawaited(openExternalUrl(asset.downloadUrl)),
         ),
       ],
@@ -67,13 +77,16 @@ final class AppUpdateDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'You run ${check.current} on ${platform.label}; '
-            '${asset.name}${size.isEmpty ? '' : ' ($size)'} is ready.',
+            context.tr('You run {current} on {platform}; {file} is ready.', {
+              'current': check.current,
+              'platform': platform.label,
+              'file': file,
+            }),
             style: YsType.small.flutter.copyWith(color: palette.contentColor),
           ),
           const SizedBox(height: 8),
           Text(
-            _installHint,
+            _installHint(context),
             style: YsType.small.flutter.copyWith(
               color: palette.contentMutedColor,
             ),
@@ -103,7 +116,7 @@ final class AppUpdateDialog extends StatelessWidget {
               onClose();
             },
             child: Text(
-              'Skip this version',
+              context.tr('Skip this version'),
               style: YsType.small.flutter.copyWith(
                 color: palette.contentMutedColor,
                 decoration: TextDecoration.underline,

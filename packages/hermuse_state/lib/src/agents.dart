@@ -171,6 +171,28 @@ class AgentProfiles extends _$AgentProfiles {
     }
   }
 
+  /// Changes only [agent]'s portrait, leaving its name and SOUL prompt
+  /// untouched — an agent may carry no SOUL yet, which [saveAgent] refuses.
+  Future<void> saveAvatar({
+    required AgentProfile agent,
+    required String avatarId,
+  }) async {
+    if (avatarId != AgentAvatar.customId &&
+        !AgentAvatar.available.any((avatar) => avatar.id == avatarId)) {
+      throw ArgumentError('Choose an available avatar.');
+    }
+    final link = ref.keepAlive();
+    try {
+      await future;
+      final connection = await ref.read(connectionProvider(instanceId).future);
+      await _configure(connection, agent, agent.displayName, avatarId, null);
+    } finally {
+      ref.invalidate(agentDetailsProvider(instanceId, agent.profile));
+      await reload();
+      link.close();
+    }
+  }
+
   /// Saves [profile]'s SOUL.md (the Identity tab's SOUL editor; read it
   /// with [agentDetailsProvider], which reloads afterwards).
   Future<void> saveSoul(String profile, String soul) async {

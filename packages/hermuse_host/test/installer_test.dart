@@ -9,7 +9,7 @@ import 'package:test/test.dart';
 // Fixtures in the exact shapes the real scripts emit: install.sh
 // `emit_manifest` / `emit_stage_json`, install.ps1 `Invoke-Stage` frames.
 const posixManifest = '''
-{"protocol_version":1,"stages":[{"name":"prerequisites","title":"System prerequisites","category":"runtime","needs_user_input":false},{"name":"repository","title":"Download Hermes Agent","category":"runtime","needs_user_input":false},{"name":"venv","title":"Create Python virtual environment","category":"runtime","needs_user_input":false},{"name":"python-deps","title":"Install Python dependencies","category":"runtime","needs_user_input":false},{"name":"node-deps","title":"Install browser-tool dependencies","category":"runtime","needs_user_input":false},{"name":"path","title":"Install hermes command","category":"runtime","needs_user_input":false},{"name":"config","title":"Prepare config and skills","category":"configuration","needs_user_input":false},{"name":"setup","title":"Configure API keys and settings","category":"configuration","needs_user_input":true},{"name":"gateway","title":"Configure gateway service","category":"configuration","needs_user_input":true},{"name":"complete","title":"Finish install","category":"runtime","needs_user_input":false}]}
+{"protocol_version":1,"stages":[{"name":"prerequisites","title":"System prerequisites","category":"runtime","needs_user_input":false},{"name":"repository","title":"Download Hermes Agent","category":"runtime","needs_user_input":false},{"name":"venv","title":"Create Python environment","category":"runtime","needs_user_input":false},{"name":"python-deps","title":"Install Python dependencies","category":"runtime","needs_user_input":false},{"name":"config","title":"Prepare config and skills","category":"configuration","needs_user_input":false},{"name":"products","title":"Install command and app","category":"runtime","needs_user_input":false},{"name":"setup","title":"Configure API keys and settings","category":"configuration","needs_user_input":true},{"name":"gateway","title":"Configure gateway service","category":"configuration","needs_user_input":true},{"name":"complete","title":"Finish install","category":"runtime","needs_user_input":false}]}
 ''';
 
 const psManifestWithBanner = '''
@@ -19,7 +19,7 @@ Hermes Agent Installer
 
 /// `install.ps1 -Manifest` at the pinned commit, as it prints it.
 const windowsManifest = '''
-{"protocol_version":1,"stages":[{"needs_user_input":false,"title":"Installing uv package manager","category":"prereqs","name":"uv"},{"needs_user_input":false,"title":"Installing Git","category":"prereqs","name":"git"},{"needs_user_input":false,"title":"Detecting Node.js","category":"prereqs","name":"node"},{"needs_user_input":false,"title":"Installing ripgrep and ffmpeg","category":"prereqs","name":"system-packages"},{"needs_user_input":false,"title":"Cloning Hermes repository","category":"install","name":"repository"},{"needs_user_input":false,"title":"Verifying Python 3.11","category":"prereqs","name":"python"},{"needs_user_input":false,"title":"Creating Python virtual environment","category":"install","name":"venv"},{"needs_user_input":false,"title":"Installing Python dependencies","category":"install","name":"dependencies"},{"needs_user_input":false,"title":"Installing Node.js dependencies","category":"install","name":"node-deps"},{"needs_user_input":false,"title":"Adding Hermes to PATH","category":"finalize","name":"path"},{"needs_user_input":false,"title":"Writing configuration templates","category":"finalize","name":"config-templates"},{"needs_user_input":false,"title":"Installing messaging platform SDKs","category":"finalize","name":"platform-sdks"},{"needs_user_input":false,"title":"Marking install complete","category":"finalize","name":"bootstrap-marker"},{"needs_user_input":true,"title":"Configuring API keys and models","category":"post-install","name":"configure"},{"needs_user_input":true,"title":"Starting messaging gateway","category":"post-install","name":"gateway"}]}
+{"protocol_version":1,"stages":[{"needs_user_input":false,"title":"System prerequisites","category":"runtime","name":"prerequisites"},{"needs_user_input":false,"title":"Download Hermes Agent","category":"runtime","name":"repository"},{"needs_user_input":false,"title":"Create Python environment","category":"runtime","name":"venv"},{"needs_user_input":false,"title":"Install Python dependencies","category":"runtime","name":"python-deps"},{"needs_user_input":false,"title":"Prepare config and skills","category":"configuration","name":"config"},{"needs_user_input":false,"title":"Install command and app","category":"runtime","name":"products"},{"needs_user_input":true,"title":"Configure API keys and settings","category":"configuration","name":"setup"},{"needs_user_input":true,"title":"Configure gateway service","category":"configuration","name":"gateway"},{"needs_user_input":false,"title":"Finish install","category":"runtime","name":"complete"}]}
 ''';
 
 void main() {
@@ -32,9 +32,8 @@ void main() {
         'repository',
         'venv',
         'python-deps',
-        'node-deps',
-        'path',
         'config',
+        'products',
         'setup',
         'gateway',
         'complete',
@@ -122,7 +121,7 @@ void main() {
 
     test('manifest() reads stages without side effects', () async {
       final manifest = await script.installer().manifest();
-      expect(manifest.stages, hasLength(10));
+      expect(manifest.stages, hasLength(9));
       expect(script.stagesRun, isEmpty);
     });
 
@@ -160,7 +159,7 @@ void main() {
       expect(finished['setup']!.skipped, isTrue);
       expect(finished['gateway']!.skipped, isTrue);
       expect(finished['complete']!.ok, isTrue);
-      expect(finished, hasLength(10));
+      expect(finished, hasLength(9));
       expect(script.stagesRun, isNot(contains('setup')));
       expect(script.stagesRun, isNot(contains('gateway')));
     });
@@ -262,7 +261,10 @@ void main() {
       expect(atFirstStage!.completedStages, isEmpty);
       expect(atFirstStage!.commit, hermesReleaseCommit);
       expect(atFirstStage!.runtimeHome, '${script.hermesHome}/runtime');
-      expect(script.stageCalls['repository']!.$1, contains('--force-commit'));
+      expect(
+        script.stageCalls['repository']!.$1,
+        isNot(contains('--force-commit')),
+      );
       final closed = (await InstallJournal.read(script.journalPath))!;
       expect(closed.finished, isTrue);
     });
@@ -278,7 +280,7 @@ void main() {
         runtimeHome: '${script.hermesHome}/runtime',
         commit: hermesReleaseCommit,
         startedAt: DateTime.utc(2026, 9, 29),
-        completedStages: const ['prerequisites', 'repository', 'venv', 'path'],
+        completedStages: const ['prerequisites', 'repository', 'venv'],
         currentStage: 'python-deps',
       ).write(script.journalPath);
 
@@ -286,15 +288,15 @@ void main() {
 
       expect(script.stagesRun, [
         'python-deps',
-        'node-deps',
         'config',
+        'products',
         'complete',
       ]);
       final resumed = events
           .whereType<InstallStageFinished>()
           .where((f) => f.previouslyCompleted)
           .map((f) => f.stage.name);
-      expect(resumed, ['prerequisites', 'repository', 'venv', 'path']);
+      expect(resumed, ['prerequisites', 'repository', 'venv']);
       expect((await InstallJournal.read(script.journalPath))!.finished, isTrue);
     });
 
@@ -331,7 +333,9 @@ void main() {
         script.launcherAnswers = false;
         await expectLater(
           drain(script.installer()),
-          throwsA(isA<InstallFailed>().having((e) => e.stage, 'stage', 'path')),
+          throwsA(
+            isA<InstallFailed>().having((e) => e.stage, 'stage', 'products'),
+          ),
         );
         expect(
           (await InstallJournal.read(script.journalPath))!.finished,
@@ -391,21 +395,21 @@ void main() {
           'LOCALAPPDATA': r'C:\Users\t\AppData\Local',
         };
         await drain(script.installer(windows: true, environment: environment));
-        final (args, stageEnvironment) = script.stageCalls['dependencies']!;
+        final (args, stageEnvironment) = script.stageCalls['python-deps']!;
         expect(
           args,
           containsAllInOrder([
             '-File',
             script.windowsScript,
             '-Stage',
-            'dependencies',
+            'python-deps',
             '-Commit',
             hermesReleaseCommit,
-            '-ForceCommit',
             '-HermesHome',
             script.hermesHome,
             '-InstallDir',
             script.installDir,
+            '-SkipBrowser',
             '-SkipComputerUse',
             '-NonInteractive',
             '-Json',
@@ -419,9 +423,9 @@ void main() {
           'GIT_CONFIG_PARAMETERS': "'core.autocrlf'='false'",
         });
         // The setup wizard and the gateway belong to the app's onboarding.
-        expect(script.stagesRun, isNot(contains('configure')));
+        expect(script.stagesRun, isNot(contains('setup')));
         expect(script.stagesRun, isNot(contains('gateway')));
-        expect(script.stagesRun.last, 'bootstrap-marker');
+        expect(script.stagesRun.last, 'complete');
         final closed = (await InstallJournal.read(script.journalPath))!;
         expect(closed.finished, isTrue);
         expect(closed.runtimeHome, isNull);
@@ -442,34 +446,27 @@ void main() {
         );
       });
 
-      test(
-        'a missing bootstrap marker reopens bootstrap-marker only',
-        () async {
-          script.writesMarker = false;
-          await expectLater(
-            drain(script.installer(windows: true)),
-            throwsA(
-              isA<InstallFailed>().having(
-                (e) => e.stage,
-                'stage',
-                'bootstrap-marker',
-              ),
-            ),
-          );
-          final open = (await InstallJournal.read(script.journalPath))!;
-          expect(open.finished, isFalse);
-          expect(open.currentStage, 'bootstrap-marker');
+      test('a missing bootstrap marker reopens complete only', () async {
+        script.writesMarker = false;
+        await expectLater(
+          drain(script.installer(windows: true)),
+          throwsA(
+            isA<InstallFailed>().having((e) => e.stage, 'stage', 'complete'),
+          ),
+        );
+        final open = (await InstallJournal.read(script.journalPath))!;
+        expect(open.finished, isFalse);
+        expect(open.currentStage, 'complete');
 
-          script.writesMarker = true;
-          script.stagesRun.clear();
-          await drain(script.installer(windows: true));
-          expect(script.stagesRun, ['bootstrap-marker']);
-          expect(
-            (await InstallJournal.read(script.journalPath))!.finished,
-            isTrue,
-          );
-        },
-      );
+        script.writesMarker = true;
+        script.stagesRun.clear();
+        await drain(script.installer(windows: true));
+        expect(script.stagesRun, ['complete']);
+        expect(
+          (await InstallJournal.read(script.journalPath))!.finished,
+          isTrue,
+        );
+      });
 
       test('the hermes.cmd launcher of a relocatable venv validates', () async {
         script.windowsLaunchers = {'hermes.cmd'};
@@ -622,7 +619,7 @@ void main() {
               ? throw const ScriptDownloadError('HTTP 429', transient: true)
               : genuine,
         ).manifest();
-        expect(manifest.stages, hasLength(10));
+        expect(manifest.stages, hasLength(9));
         expect(downloads, [raw, api]);
         expect(waits, isEmpty);
         expect(ran, [cached]);
@@ -781,7 +778,7 @@ final class FakeInstallerScript {
   bool launcherAnswers = true;
   bool writesMarker = true;
 
-  /// The launchers the Windows `path` stage stages in [windowsBin].
+  /// The launchers the Windows `products` stage stages in [windowsBin].
   Set<String> windowsLaunchers = {'hermes.exe'};
 
   HermesInstaller installer({
@@ -821,7 +818,7 @@ final class FakeInstallerScript {
     if (executable == launcher || executable.startsWith('$windowsBin\\')) {
       versionCalls.add(executable);
       return launcherAnswers
-          ? ProcessResult(0, 0, 'Hermes Agent v0.21.5 (2026.9.24)\n', '')
+          ? ProcessResult(0, 0, 'Hermes Agent v0.23.6 (2026.9.24)\n', '')
           : ProcessResult(0, 1, '', 'No such file or directory');
     }
     if (args.contains('--manifest')) {
@@ -843,15 +840,17 @@ final class FakeInstallerScript {
       case 'repository':
         await Directory('$installDir/.git').create(recursive: true);
         await File('$installDir/.git/HEAD').writeAsString('$head\n');
-      case 'complete' || 'bootstrap-marker' when writesMarker:
-        await File('$installDir/.hermes-bootstrap-complete').writeAsString(
-          jsonEncode({
-            'schemaVersion': 1,
-            'pinnedCommit': argument('--commit', '-Commit'),
-            'pinnedBranch': 'main',
-            'completedAt': '2026-09-29T08:00:00.000Z',
-          }),
-        );
+      case 'complete' when writesMarker:
+        // `Set-Content -Encoding UTF8` in Windows PowerShell 5.1 writes a BOM.
+        final bom = windows ? '\uFEFF' : '';
+        final marker = jsonEncode({
+          'schemaVersion': 1,
+          'pinnedCommit': argument('--commit', '-Commit'),
+          'pinnedBranch': 'main',
+          'completedAt': '2026-09-29T08:00:00.000Z',
+        });
+        await File('$installDir/.hermes-bootstrap-complete')
+            .writeAsString('$bom$marker');
     }
     final frame = frames[name] ?? '{"ok":true,"stage":"$name","skipped":false}';
     return ProcessResult(0, 0, '…\n$frame\n', '');

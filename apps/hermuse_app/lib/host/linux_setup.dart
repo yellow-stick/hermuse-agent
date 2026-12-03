@@ -91,6 +91,8 @@ final class SetupIdle extends SetupPhase {
   const SetupIdle();
 }
 
+/// A progress line. The controller has no [BuildContext], so [message] is an
+/// English source string the view renders through `context.tr`.
 final class SetupWorking extends SetupPhase {
   const SetupWorking(this.message);
   final String message;

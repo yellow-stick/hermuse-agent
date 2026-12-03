@@ -1095,13 +1095,13 @@ final class _RemoteAttempt {
       );
     }
     for (final stage in manifest.stages) {
-      if (const {'setup', 'configure', 'gateway'}.contains(stage.name)) {
+      if (const {'setup', 'gateway'}.contains(stage.name)) {
         continue;
       }
       _log(stage.title);
       final command =
           'bash ${shellQuote(script)} --stage ${shellQuote(stage.name)} '
-          '--commit ${source.commit} --force-commit --dir $remoteCheckout '
+          '--commit ${source.commit} --dir $remoteCheckout '
           '--skip-browser --skip-computer-use --non-interactive --json';
       final result = await _run(
         asHermes(command),

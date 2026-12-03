@@ -8,6 +8,7 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../shell/agents.dart' show nativeAgentProfileProvider;
 import 'plugin_gate.dart';
 import 'route.dart';
@@ -17,30 +18,39 @@ import 'widgets.dart';
 /// each a checklist with its subgoals nested under it and a "…" menu
 /// (Complete, Add subgoal, Rename, Delete); completing a goal moves it to
 /// the folded "Completed goals", where its box (or "Mark not done")
-/// reactivates it; "Create a goal" categories; a detail dialog with the
+/// reactivates it; "Create a goal" categories plus the "Let Hermuse create
+/// it" row that hands the request to the main chat; a detail dialog with the
 /// summary and dated timeline.
 final class GoalsScreen extends StatelessWidget {
-  const GoalsScreen({required this.instance, super.key});
+  const GoalsScreen({
+    required this.instance,
+    required this.onAskAgent,
+    super.key,
+  });
 
   final HermesInstance instance;
+
+  /// Seeds the main chat so the agent can create the goal itself.
+  final ValueChanged<String> onAskAgent;
 
   @override
   Widget build(BuildContext context) => PluginGate(
     instance: instance,
-    title: 'Goals',
-    child: _Goals(instanceId: instance.id),
+    title: context.tr('Goals'),
+    child: _Goals(instanceId: instance.id, onAskAgent: onAskAgent),
   );
 }
 
-String goalCategoryLabel(String category) => switch (category) {
-  'health' => 'Health',
-  'relationships' => 'Relationships',
-  'finance' => 'Finance',
-  'career' => 'Career',
-  'interests' => 'Interests',
-  'productivity' => 'Productivity',
-  _ => 'Something else',
-};
+String goalCategoryLabel(String category, BuildContext context) =>
+    switch (category) {
+      'health' => context.tr('Health'),
+      'relationships' => context.tr('Relationships'),
+      'finance' => context.tr('Finance'),
+      'career' => context.tr('Career'),
+      'interests' => context.tr('Interests'),
+      'productivity' => context.tr('Productivity'),
+      _ => context.tr('Something else'),
+    };
 
 /// The dialog open over the Goals page.
 sealed class _GoalDialog {
@@ -57,6 +67,10 @@ final class _CreateDialog extends _GoalDialog {
   const _CreateDialog(this.category);
 
   final String category;
+}
+
+final class _IntentDialog extends _GoalDialog {
+  const _IntentDialog();
 }
 
 final class _SubgoalDialog extends _GoalDialog {
@@ -78,9 +92,10 @@ final class _DeleteDialog extends _GoalDialog {
 }
 
 final class _Goals extends ConsumerStatefulWidget {
-  const _Goals({required this.instanceId});
+  const _Goals({required this.instanceId, required this.onAskAgent});
 
   final String instanceId;
+  final ValueChanged<String> onAskAgent;
 
   @override
   ConsumerState<_Goals> createState() => _GoalsState();
@@ -122,8 +137,21 @@ final class _GoalsState extends ConsumerState<_Goals> {
       ),
       null => const SizedBox.shrink(),
     },
+    _IntentDialog() => YsDialog(
+      title: context.tr('Let Hermuse create a goal'),
+      onClose: _close,
+      child: _GoalIntent(
+        onCancel: _close,
+        onSubmit: (description) {
+          _close();
+          widget.onAskAgent(goalIntentSeed(description));
+        },
+      ),
+    ),
     _CreateDialog(:final category) => YsDialog(
-      title: 'New ${goalCategoryLabel(category).toLowerCase()} goal',
+      title: context.tr('New {category} goal', {
+        'category': goalCategoryLabel(category, context).toLowerCase(),
+      }),
       onClose: _close,
       child: _GoalCreate(
         instanceId: widget.instanceId,
@@ -132,12 +160,12 @@ final class _GoalsState extends ConsumerState<_Goals> {
       ),
     ),
     _SubgoalDialog(:final parent) => YsDialog(
-      title: 'Add subgoal',
+      title: context.tr('Add subgoal'),
       onClose: _close,
       child: _GoalPrompt(
-        placeholder: 'Subgoal title',
-        action: 'Add',
-        busyAction: 'Adding…',
+        placeholder: context.tr('Subgoal title'),
+        action: context.tr('Add'),
+        busyAction: context.tr('Adding…'),
         onCancel: _close,
         onSubmit: (title) async {
           await _goals.addSubgoal(parent: parent, title: title);
@@ -146,13 +174,13 @@ final class _GoalsState extends ConsumerState<_Goals> {
       ),
     ),
     _RenameDialog(:final goal) => YsDialog(
-      title: 'Rename goal',
+      title: context.tr('Rename goal'),
       onClose: _close,
       child: _GoalPrompt(
         initial: goal.title,
-        placeholder: 'Goal title',
-        action: 'Rename',
-        busyAction: 'Renaming…',
+        placeholder: context.tr('Goal title'),
+        action: context.tr('Rename'),
+        busyAction: context.tr('Renaming…'),
         onCancel: _close,
         onSubmit: (title) async {
           await _goals.rename(goal.id, title);
@@ -161,7 +189,7 @@ final class _GoalsState extends ConsumerState<_Goals> {
       ),
     ),
     _DeleteDialog(:final goal) => YsDialog(
-      title: 'Delete this goal?',
+      title: context.tr('Delete this goal?'),
       onClose: _close,
       child: _GoalDelete(
         onCancel: _close,
@@ -206,16 +234,18 @@ final class _GoalsState extends ConsumerState<_Goals> {
       controller: _dialog,
       overlayChildBuilder: (context) => _overlay(all),
       child: HermuseRoute(
-        title: 'Goals',
+        title: context.tr('Goals'),
         children: [
           if (goals.isLoading && goals.value == null)
-            const HermuseRouteSub('Loading goals…')
+            HermuseRouteSub(context.tr('Loading goals…'))
           else if (goals.hasError && goals.value == null)
-            HermuseRouteError('Goals failed: ${goals.error}')
+            HermuseRouteError(
+              context.tr('Goals failed: {error}', {'error': goals.error}),
+            )
           else ...[
             if (sections.tracking.isNotEmpty)
               HermuseRouteSection(
-                head: 'Tracking',
+                head: context.tr('Tracking'),
                 accent: true,
                 children: [
                   for (final goal in sections.tracking)
@@ -223,15 +253,17 @@ final class _GoalsState extends ConsumerState<_Goals> {
                 ],
               ),
             HermuseRouteSection(
-              head: 'Goals',
+              head: context.tr('Goals'),
               children: [
                 if (sections.goals.isEmpty)
                   HermuseRouteEmpty(
                     art: YsArt.goals,
                     size: YsLayout.artCompact,
                     top: 0,
-                    title: 'No goals yet',
-                    body: 'Pick a category below to set your first goal.',
+                    title: context.tr('No goals yet'),
+                    body: context.tr(
+                      'Pick a category below to set your first goal.',
+                    ),
                   )
                 else
                   for (final goal in sections.goals)
@@ -240,8 +272,12 @@ final class _GoalsState extends ConsumerState<_Goals> {
             ),
             if (sections.completed.isNotEmpty)
               YsDisclosure(
-                label: 'Completed goals (${sections.completed.length})',
-                openLabel: 'Completed goals (${sections.completed.length})',
+                label: context.tr('Completed goals ({count})', {
+                  'count': sections.completed.length,
+                }),
+                openLabel: context.tr('Completed goals ({count})', {
+                  'count': sections.completed.length,
+                }),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
@@ -254,11 +290,17 @@ final class _GoalsState extends ConsumerState<_Goals> {
                 ),
               ),
             HermuseRouteSection(
-              head: 'Create a goal',
+              head: context.tr('Create a goal'),
               children: [
+                _CategoryRow(
+                  label: context.tr('Let Hermuse create it'),
+                  semanticLabel: context.tr('Ask Hermuse to create a goal'),
+                  icon: YsIcon.sparkles,
+                  onPressed: () => _open(const _IntentDialog()),
+                ),
                 for (final category in hermuseGoalCategories)
                   _CategoryRow(
-                    label: goalCategoryLabel(category),
+                    label: goalCategoryLabel(category, context),
                     onPressed: () => _open(_CreateDialog(category)),
                   ),
               ],
@@ -271,17 +313,25 @@ final class _GoalsState extends ConsumerState<_Goals> {
 }
 
 final class _CategoryRow extends StatelessWidget {
-  const _CategoryRow({required this.label, required this.onPressed});
+  const _CategoryRow({
+    required this.label,
+    required this.onPressed,
+    this.semanticLabel,
+    this.icon = YsIcon.chevronDown,
+  });
 
   final String label;
   final VoidCallback onPressed;
+  final String? semanticLabel;
+  final YsIcon icon;
 
   @override
   Widget build(BuildContext context) {
     final palette = YsTheme.of(context);
     return YsPressable(
       onPressed: onPressed,
-      semanticLabel: 'Create a $label goal',
+      semanticLabel:
+          semanticLabel ?? context.tr('Create a {name} goal', {'name': label}),
       builder: (context, state) => YsLift(
         lifted: state.hovered,
         pressed: state.pressed,
@@ -311,7 +361,7 @@ final class _CategoryRow extends StatelessWidget {
                 ),
               ),
               YsIconWidget(
-                YsIcon.chevronDown,
+                icon,
                 size: 18,
                 color: state.hovered
                     ? palette.primaryInkColor
@@ -415,8 +465,12 @@ final class _GoalRowState extends ConsumerState<_GoalRow> {
                       YsPressable(
                         onPressed: busy ? null : () => unawaited(_toggle()),
                         semanticLabel: done
-                            ? 'Mark ${goal.title} not done'
-                            : 'Mark ${goal.title} complete',
+                            ? context.tr('Mark {name} not done', {
+                                'name': goal.title,
+                              })
+                            : context.tr('Mark {name} complete', {
+                                'name': goal.title,
+                              }),
                         builder: (context, state) => Padding(
                           padding: const EdgeInsets.only(top: 1),
                           child: YsDoneBox(done: done, hovered: state.hovered),
@@ -426,7 +480,9 @@ final class _GoalRowState extends ConsumerState<_GoalRow> {
                       Expanded(
                         child: YsPressable(
                           onPressed: widget.onOpen,
-                          semanticLabel: 'Open ${goal.title}',
+                          semanticLabel: context.tr('Open {name}', {
+                            'name': goal.title,
+                          }),
                           builder: (context, state) => Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -451,27 +507,29 @@ final class _GoalRowState extends ConsumerState<_GoalRow> {
                       ),
                       const SizedBox(width: YsSpace.sm),
                       YsMenuAnchor(
-                        semanticLabel: 'Goal actions',
+                        semanticLabel: context.tr('Goal actions'),
                         onOpenChanged: (open) =>
                             setState(() => _menuOpen = open),
                         items: [
                           YsMenuItem(
-                            label: done ? 'Mark not done' : 'Complete',
+                            label: done
+                                ? context.tr('Mark not done')
+                                : context.tr('Complete'),
                             icon: YsIcon.check,
                             onSelected: () => unawaited(_toggle()),
                           ),
                           YsMenuItem(
-                            label: 'Add subgoal',
+                            label: context.tr('Add subgoal'),
                             icon: YsIcon.plus,
                             onSelected: widget.onAddSubgoal,
                           ),
                           YsMenuItem(
-                            label: 'Rename',
+                            label: context.tr('Rename'),
                             icon: YsIcon.pencil,
                             onSelected: widget.onRename,
                           ),
                           YsMenuItem(
-                            label: 'Delete',
+                            label: context.tr('Delete'),
                             icon: YsIcon.trash,
                             destructive: true,
                             onSelected: widget.onDelete,
@@ -480,8 +538,10 @@ final class _GoalRowState extends ConsumerState<_GoalRow> {
                         builder: (context, menu) => YsButton.icon(
                           icon: YsIcon.more,
                           onPressed: busy ? null : () => menu.open(),
-                          semanticLabel: 'More actions for ${goal.title}',
-                          tooltip: 'More',
+                          semanticLabel: context.tr('More actions for {name}', {
+                            'name': goal.title,
+                          }),
+                          tooltip: context.tr('More'),
                           iconSize: YsLayout.inlineIcon,
                         ),
                       ),
@@ -571,7 +631,7 @@ final class _GoalPromptState extends State<_GoalPrompt> {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             YsButton.neutral(
-              label: 'Cancel',
+              label: context.tr('Cancel'),
               onPressed: _busy ? null : widget.onCancel,
             ),
             const SizedBox(width: YsSpace.md),
@@ -622,7 +682,9 @@ final class _GoalDeleteState extends State<_GoalDelete> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          "This can't be undone. The goal and its history will be removed.",
+          context.tr(
+            "This can't be undone. The goal and its history will be removed.",
+          ),
           style: YsType.small.flutter.copyWith(color: palette.contentColor),
         ),
         if (_error case final error?) HermuseRouteError(error),
@@ -631,12 +693,12 @@ final class _GoalDeleteState extends State<_GoalDelete> {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             YsButton.neutral(
-              label: 'Cancel',
+              label: context.tr('Cancel'),
               onPressed: _busy ? null : widget.onCancel,
             ),
             const SizedBox(width: YsSpace.md),
             YsButton.destructive(
-              label: _busy ? 'Deleting…' : 'Delete',
+              label: _busy ? context.tr('Deleting…') : context.tr('Delete'),
               onPressed: _busy ? null : () => unawaited(_delete()),
             ),
           ],
@@ -709,7 +771,10 @@ final class _GoalDetailState extends ConsumerState<_GoalDetail> {
           ),
         if (goal.targetDate.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Text('Target: ${goal.targetDate}', style: subtle),
+          Text(
+            context.tr('Target: {date}', {'date': goal.targetDate}),
+            style: subtle,
+          ),
         ],
         for (final event in goal.timeline) ...[
           const SizedBox(height: 12),
@@ -728,8 +793,8 @@ final class _GoalDetailState extends ConsumerState<_GoalDetail> {
         const SizedBox(height: 16),
         ProductInputRow(
           controller: _note,
-          placeholder: 'Add an update…',
-          action: 'Add',
+          placeholder: context.tr('Add an update…'),
+          action: context.tr('Add'),
           busy: _busy,
           onSubmit: () => unawaited(_append()),
         ),
@@ -800,39 +865,39 @@ final class _GoalCreateState extends ConsumerState<_GoalCreate> {
     listenable: Listenable.merge([_title, _why]),
     builder: (context, _) {
       final palette = YsTheme.of(context);
-      // Create stays off until the title and the why are filled; the line
-      // beside it says which one is missing.
-      final hint = goalCreateHint(title: _title.text, why: _why.text);
+      // Create stays off until the title is filled; the line beside it says
+      // what is missing. The why and the date can stay empty.
+      final hint = goalCreateHint(title: _title.text);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
           YsField(
-            label: 'Title',
+            label: context.tr('Title'),
             child: YsInputBox(
               controller: _title,
-              placeholder: 'What do you want to track?',
-              semanticLabel: 'Goal title',
+              placeholder: context.tr('What do you want to track?'),
+              semanticLabel: context.tr('Goal title'),
             ),
           ),
           const SizedBox(height: 12),
           YsField(
-            label: 'Why',
+            label: context.tr('Why (optional)'),
             child: YsTextBox(
               controller: _why,
-              placeholder: 'Why does it matter?',
-              semanticLabel: 'Goal why',
+              placeholder: context.tr('Why does it matter?'),
+              semanticLabel: context.tr('Goal why'),
               minHeight: 80,
               maxHeight: 200,
             ),
           ),
           const SizedBox(height: 12),
           YsField(
-            label: 'Target date (optional)',
+            label: context.tr('Target date (optional)'),
             child: YsInputBox(
               controller: _target,
               placeholder: '2026-12-31',
-              semanticLabel: 'Goal target date',
+              semanticLabel: context.tr('Goal target date'),
             ),
           ),
           if (_error case final error?) HermuseRouteError(error),
@@ -845,7 +910,7 @@ final class _GoalCreateState extends ConsumerState<_GoalCreate> {
                     : Semantics(
                         liveRegion: true,
                         child: Text(
-                          hint,
+                          context.tr(hint),
                           style: YsType.small.flutter.copyWith(
                             color: palette.contentMutedColor,
                           ),
@@ -854,10 +919,77 @@ final class _GoalCreateState extends ConsumerState<_GoalCreate> {
               ),
               const SizedBox(width: YsSpace.md),
               YsButton.primary(
-                label: _busy ? 'Creating…' : 'Create goal',
+                label: _busy
+                    ? context.tr('Creating…')
+                    : context.tr('Create goal'),
                 onPressed: _busy || hint != null
                     ? null
                     : () => unawaited(_create()),
+              ),
+            ],
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// "Let Hermuse create it": the user describes the goal in their own words
+/// and the main chat gets a seed asking the agent to track it.
+final class _GoalIntent extends StatefulWidget {
+  const _GoalIntent({required this.onCancel, required this.onSubmit});
+
+  final VoidCallback onCancel;
+  final ValueChanged<String> onSubmit;
+
+  @override
+  State<_GoalIntent> createState() => _GoalIntentState();
+}
+
+final class _GoalIntentState extends State<_GoalIntent> {
+  final _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _text,
+    builder: (context, _) {
+      final ready = _text.text.trim().isNotEmpty;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          YsField(
+            label: context.tr('Goal'),
+            child: YsTextBox(
+              controller: _text,
+              placeholder: context.tr(
+                'A goal in a sentence or two: what, and by when.',
+              ),
+              semanticLabel: context.tr('Describe your goal'),
+              minHeight: 100,
+              maxHeight: 220,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              YsButton.neutral(
+                label: context.tr('Cancel'),
+                onPressed: widget.onCancel,
+              ),
+              const SizedBox(width: YsSpace.md),
+              YsButton.primary(
+                label: context.tr('Ask Hermuse'),
+                onPressed: ready
+                    ? () => widget.onSubmit(_text.text.trim())
+                    : null,
               ),
             ],
           ),

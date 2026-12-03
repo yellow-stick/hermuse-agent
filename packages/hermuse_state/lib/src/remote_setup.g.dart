@@ -148,7 +148,7 @@ final class RemoteSetupProvider
   }
 }
 
-String _$remoteSetupHash() => r'8b5fd399940dc948234b051552dde26efddc0249';
+String _$remoteSetupHash() => r'1cd5eb4a4b68257097cf8f0278d897eccc7176cb';
 
 /// The component checklist of the Hermes [instanceId] reaches over the
 /// network: each part Hermuse needs there, found in place, or installed

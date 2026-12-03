@@ -82,17 +82,21 @@ SPECS: tuple[CronSpec, ...] = (
     CronSpec(
         key="feed",
         name="Hermuse feed (daily)",
-        schedule="0 8 * * *",
+        schedule="0 8,18 * * *",
         skill_ref=SKILL_REF,
         prompt=_prompt(
             "Write today's feed edition.",
             "Read HERMES_HOME/hermuse/FEED_PROMPT.md for the user's feed brief, "
-            "then use web_search and recent conversation context to publish 1-5 "
-            "posts with feed_post. Every post needs why and sources: put the main "
-            "article or page the post is about first in sources (the card's image "
-            "is that page's share image; a search results page has none). Keep the "
-            "tone clear and direct, quick to skim, no clickbait. Skip publishing when "
-            "nothing genuinely new turned up.",
+            "check the recent feed posts, then use web_search and recent "
+            "conversation context to publish 1-5 posts with feed_post. Every post "
+            "needs a why; link the sources it draws on, the main article or page "
+            "first in sources (the card's image is that page's share image; a "
+            "search results page has none). A post drawn from conversation or "
+            "memory may have no external source. Keep the tone clear and direct, "
+            "quick to skim, no clickbait. When the feed is still empty or nothing "
+            "was published today, publish at least one genuinely useful post from "
+            "what you already know instead of staying silent; skip only when "
+            "today's edition already exists and nothing worth adding turned up.",
         ),
     ),
     CronSpec(
@@ -117,7 +121,12 @@ SPECS: tuple[CronSpec, ...] = (
             "Check in on tracked goals.",
             "Read every goal under HERMES_HOME/hermuse/goals/ and, for each one "
             "where you have something real to report, append a timeline entry "
-            "with goal_update. Also read HERMES_HOME/hermuse/HEARTBEAT.md: each "
+            "with goal_update. Then look over memory and recent sessions for "
+            "commitments worth tracking that have no goal yet (a trip, a course, "
+            "a habit the user is working on) and create each one with goal_track, "
+            "source \"agent\" and a first status_line in the user's language; skip "
+            "anything already tracked and never invent goals the user never "
+            "mentioned. Also read HERMES_HOME/hermuse/HEARTBEAT.md: each "
             "checklist line is a recurring watch — investigate it and report via "
             "goal_update when there is news, otherwise stay quiet.",
         ),

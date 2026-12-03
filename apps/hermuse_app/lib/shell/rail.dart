@@ -5,6 +5,7 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../product/destination.dart';
 import 'settings.dart';
 
@@ -50,7 +51,7 @@ final class HermuseRail extends ConsumerWidget {
                             for (final item in HermuseDestination.values)
                               _RailItem(
                                 icon: item.icon,
-                                label: item.label,
+                                label: context.tr(item.label),
                                 active: item == destination,
                                 onPressed: () => onDestination(item),
                               ),
@@ -115,7 +116,7 @@ final class HermuseRail extends ConsumerWidget {
                 onInstances: onInstances,
                 builder: (context, menu) => _RailItem(
                   icon: YsIcon.menu,
-                  label: 'Settings',
+                  label: context.tr('Settings'),
                   onPressed: menu.open,
                 ),
               ),
@@ -155,7 +156,7 @@ final class _InstanceItem extends StatelessWidget {
       message: instance.label,
       child: YsPressable(
         onPressed: onPressed,
-        semanticLabel: 'Open ${instance.label}',
+        semanticLabel: context.tr('Open {name}', {'name': instance.label}),
         builder: (context, state) => SizedBox(
           height: YsLayout.railItemHeight,
           child: Center(

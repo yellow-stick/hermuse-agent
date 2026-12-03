@@ -316,8 +316,11 @@ class IdeaFeedbackBody(BaseModel):
 
 
 @router.get("/ideas")
-def list_ideas(limit: int = Query(default=200, ge=1, le=500)):
-    return {"ideas": store.list_ideas(_root(), limit)}
+def list_ideas(
+    limit: int = Query(default=200, ge=1, le=500),
+    lang: str = Query(default="en", max_length=16),
+):
+    return {"ideas": store.list_ideas(_root(), limit, lang=lang)}
 
 
 @router.get("/ideas/{idea_id}")
@@ -364,7 +367,8 @@ def dismiss_idea(idea_id: str):
 class GoalBody(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     category: str = Field(pattern="^(health|relationships|finance|career|interests|productivity|something_else)$")
-    why: str = Field(min_length=1, max_length=8000)
+    # Optional: a goal set by hand can start as a title alone.
+    why: str = Field(default="", max_length=8000)
     target_date: str = Field(default="", max_length=40)
     source: str = Field(default="user", pattern="^(user|agent)$")
     parent_id: Optional[str] = Field(default=None, max_length=64)

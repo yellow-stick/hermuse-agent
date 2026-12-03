@@ -9,6 +9,7 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../platform/open_url.dart';
 import '../shell/agents.dart' show nativeAgentProfileProvider;
 import '../thread/markdown_view.dart';
@@ -33,7 +34,7 @@ final class FeedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PluginGate(
     instance: instance,
-    title: 'Feed',
+    title: context.tr('Feed'),
     child: _Feed(instance: instance, onDiscuss: onDiscuss),
   );
 }
@@ -58,8 +59,12 @@ final class _FeedState extends ConsumerState<_Feed> {
   String? _generated;
   String? _error;
 
+  /// Re-reads the list while the started edition is being written.
+  Timer? _refresh;
+
   @override
   void dispose() {
+    _refresh?.cancel();
     _prompt.dispose();
     super.dispose();
   }
@@ -92,19 +97,22 @@ final class _FeedState extends ConsumerState<_Feed> {
       _generating = true;
       _generated = null;
     });
+    _refresh?.cancel();
+    final profile = ref.read(nativeAgentProfileProvider);
+    final provider = feedProvider(widget.instance.id, profile: profile);
+    final before = ref.read(provider).value?.length ?? 0;
+    // Localized before the call: the context must not be used across an
+    // await.
+    final started = context.tr('Generating… new posts appear in a few minutes');
+    final scheduledOff = context.tr('Scheduled feed is off');
     String note;
+    var running = false;
     try {
-      await ref
-          .read(
-            feedProvider(
-              widget.instance.id,
-              profile: ref.read(nativeAgentProfileProvider),
-            ).notifier,
-          )
-          .generate();
-      note = 'Generating… new posts appear in a few minutes';
+      await ref.read(provider.notifier).generate();
+      note = started;
+      running = true;
     } on HermesHttpError catch (e) {
-      note = e.statusCode == 409 ? 'Scheduled feed is off' : '$e';
+      note = e.statusCode == 409 ? scheduledOff : '$e';
     } on Object catch (e) {
       note = '$e';
     }
@@ -112,6 +120,43 @@ final class _FeedState extends ConsumerState<_Feed> {
     setState(() {
       _generating = false;
       _generated = note;
+    });
+    if (running) _watchForEdition(provider, before);
+  }
+
+  /// Re-reads the list until the edition's posts show up and stop arriving
+  /// (or the window closes), so the page fills in without a manual reload.
+  /// An edition carries several posts: the first one landing does not end
+  /// the watch, [feedEditionStableReads] unchanged reads after it do.
+  void _watchForEdition(FeedProvider provider, int before) {
+    _refresh?.cancel();
+    var reads = 0;
+    var last = before;
+    var quiet = 0;
+    void stop() {
+      _refresh?.cancel();
+      _refresh = null;
+      if (_generated != null) setState(() => _generated = null);
+    }
+
+    _refresh = Timer.periodic(feedEditionRefreshEvery, (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      final count = ref.read(provider).value?.length ?? 0;
+      quiet = count == last ? quiet + 1 : 0;
+      last = count;
+      if (count > before && quiet >= feedEditionStableReads) {
+        stop();
+        return;
+      }
+      if (++reads >= feedEditionRefreshReads) {
+        timer.cancel();
+        _refresh = null;
+        return;
+      }
+      ref.invalidate(provider);
     });
   }
 
@@ -134,12 +179,12 @@ final class _FeedState extends ConsumerState<_Feed> {
     final posts = feed.value ?? const <FeedPost>[];
     final promptFile = prompt.value;
     return HermuseRoute(
-      title: 'Feed',
+      title: context.tr('Feed'),
       children: [
         ProductCard(
           children: [
             Text(
-              'YOUR FEED PROMPT',
+              context.tr('YOUR FEED PROMPT'),
               style: YsType.caption.flutter.copyWith(
                 color: palette.contentSubtleColor,
               ),
@@ -147,7 +192,7 @@ final class _FeedState extends ConsumerState<_Feed> {
             if (_editing) ...[
               YsTextBox(
                 controller: _prompt,
-                semanticLabel: 'Feed prompt',
+                semanticLabel: context.tr('Feed prompt'),
                 minHeight: 96,
                 maxHeight: 240,
               ),
@@ -155,21 +200,25 @@ final class _FeedState extends ConsumerState<_Feed> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   YsButton.neutral(
-                    label: 'Cancel',
+                    label: context.tr('Cancel'),
                     onPressed: _saving
                         ? null
                         : () => setState(() => _editing = false),
                   ),
                   const SizedBox(width: YsSpace.sm),
                   YsButton.primary(
-                    label: _saving ? 'Saving…' : 'Save',
+                    label: _saving ? context.tr('Saving…') : context.tr('Save'),
                     onPressed: _saving ? null : () => unawaited(_save()),
                   ),
                 ],
               ),
             ] else ...[
               if (prompt.hasError && promptFile == null)
-                HermuseRouteError('Feed prompt failed: ${prompt.error}')
+                HermuseRouteError(
+                  context.tr('Feed prompt failed: {error}', {
+                    'error': prompt.error,
+                  }),
+                )
               else
                 Text(
                   promptFile?.content ?? '',
@@ -181,7 +230,7 @@ final class _FeedState extends ConsumerState<_Feed> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   YsButton.neutral(
-                    label: 'Edit',
+                    label: context.tr('Edit'),
                     icon: YsIcon.pencil,
                     onPressed: promptFile == null
                         ? null
@@ -192,7 +241,9 @@ final class _FeedState extends ConsumerState<_Feed> {
                   ),
                   const SizedBox(width: YsSpace.sm),
                   YsButton.primary(
-                    label: _generating ? 'Generating…' : 'Generate',
+                    label: _generating
+                        ? context.tr('Generating…')
+                        : context.tr('Generate'),
                     icon: YsIcon.sparkles,
                     onPressed: _generating
                         ? null
@@ -213,16 +264,26 @@ final class _FeedState extends ConsumerState<_Feed> {
           ],
         ),
         if (feed.isLoading && feed.value == null)
-          const HermuseRouteSkeleton(label: 'Loading feed…')
+          HermuseRouteSkeleton(label: context.tr('Loading feed…'))
         else if (feed.hasError && feed.value == null)
-          HermuseRouteError('Feed failed: ${feed.error}')
+          HermuseRouteError(
+            context.tr('Feed failed: {error}', {'error': feed.error}),
+          )
         else if (posts.isEmpty)
           HermuseRouteEmpty(
             art: YsArt.feed,
-            title: 'Your feed is empty',
-            body:
-                'Posts show up here as your Hermes gets to know you. Edit the '
-                'prompt above to steer it.',
+            title: context.tr('Your feed is empty'),
+            body: context.tr(
+              'Posts show up here as your Hermes gets to know you. Generate '
+              'an edition now, or edit the prompt above to steer it.',
+            ),
+            action: YsButton.primary(
+              label: _generating
+                  ? context.tr('Generating…')
+                  : context.tr('Generate an edition'),
+              icon: YsIcon.sparkles,
+              onPressed: _generating ? null : () => unawaited(_generate()),
+            ),
           )
         else
           for (final post in posts)
@@ -254,14 +315,19 @@ const _monthNames = [
 
 /// A post's `created_at` in full ("September 27, 2026 at 14:05", the time
 /// left out for a bare date); text that is not a timestamp comes back as is.
-String feedExactDate(String stamp) {
+String feedExactDate(String stamp, BuildContext context) {
   final at = DateTime.tryParse(stamp);
   if (at == null) return stamp;
   final local = at.toLocal();
-  final day = '${_monthNames[local.month - 1]} ${local.day}, ${local.year}';
+  final day = context.tr('{month} {day}, {year}', {
+    'month': context.tr(_monthNames[local.month - 1]),
+    'day': local.day,
+    'year': local.year,
+  });
   if (!stamp.contains(':')) return day;
   String two(int n) => n.toString().padLeft(2, '0');
-  return '$day at ${two(local.hour)}:${two(local.minute)}';
+  final time = '${two(local.hour)}:${two(local.minute)}';
+  return context.tr('{date} at {time}', {'date': day, 'time': time});
 }
 
 final class _PostCard extends ConsumerStatefulWidget {
@@ -316,11 +382,17 @@ final class _PostCardState extends ConsumerState<_PostCard> {
 
   Future<void> _discuss() async {
     final post = widget.post;
+    // Localized before the call: the context must not be used across an
+    // await.
+    final seed = context.tr("Let's discuss: {title}\n\n{body}", {
+      'title': post.title,
+      'body': post.body,
+    });
     if (!post.reacted(FeedReaction.discuss) &&
         !await _react(FeedReaction.discuss)) {
       return;
     }
-    widget.onDiscuss("Let's discuss: ${post.title}\n\n${post.body}");
+    widget.onDiscuss(seed);
   }
 
   @override
@@ -336,7 +408,7 @@ final class _PostCardState extends ConsumerState<_PostCard> {
     return OverlayPortal(
       controller: _why,
       overlayChildBuilder: (context) => YsDialog(
-        title: 'Why I created this',
+        title: context.tr('Why I created this'),
         onClose: _why.hide,
         child: Text(
           post.why,
@@ -372,26 +444,26 @@ final class _PostCardState extends ConsumerState<_PostCard> {
                 ),
                 const SizedBox(width: YsSpace.sm),
                 YsMenuAnchor(
-                  semanticLabel: 'Post actions',
+                  semanticLabel: context.tr('Post actions'),
                   onOpenChanged: (open) => setState(() => _menuOpen = open),
                   items: [
                     // The exact date: a label, picking it only closes the
                     // menu (the kit menu has no disabled entry).
                     if (post.createdAt.isNotEmpty)
                       YsMenuItem(
-                        label: feedExactDate(post.createdAt),
+                        label: feedExactDate(post.createdAt, context),
                         icon: YsIcon.upcoming,
                         onSelected: () {},
                         enabled: false,
                       ),
                     if (post.why.isNotEmpty)
                       YsMenuItem(
-                        label: 'Why I created this',
+                        label: context.tr('Why I created this'),
                         icon: YsIcon.ideas,
                         onSelected: _why.show,
                       ),
                     YsMenuItem(
-                      label: 'Delete',
+                      label: context.tr('Delete'),
                       icon: YsIcon.trash,
                       destructive: true,
                       onSelected: () =>
@@ -401,8 +473,10 @@ final class _PostCardState extends ConsumerState<_PostCard> {
                   builder: (context, menu) => YsButton.icon(
                     icon: YsIcon.more,
                     onPressed: _busy ? null : () => menu.open(),
-                    semanticLabel: 'More actions for ${post.title}',
-                    tooltip: 'More',
+                    semanticLabel: context.tr('More actions for {name}', {
+                      'name': post.title,
+                    }),
+                    tooltip: context.tr('More'),
                     iconSize: YsLayout.inlineIcon,
                   ),
                 ),
@@ -428,8 +502,8 @@ final class _PostCardState extends ConsumerState<_PostCard> {
             Row(
               children: [
                 ProductPill(
-                  label: 'Love',
-                  semanticLabel: 'Love this post',
+                  label: context.tr('Love'),
+                  semanticLabel: context.tr('Love this post'),
                   on: post.reacted(FeedReaction.love),
                   onPressed: _busy
                       ? null
@@ -437,8 +511,8 @@ final class _PostCardState extends ConsumerState<_PostCard> {
                 ),
                 const SizedBox(width: YsSpace.md),
                 ProductPill(
-                  label: 'Discuss',
-                  semanticLabel: 'Discuss this post',
+                  label: context.tr('Discuss'),
+                  semanticLabel: context.tr('Discuss this post'),
                   on: post.reacted(FeedReaction.discuss),
                   onPressed: _busy ? null : () => unawaited(_discuss()),
                 ),
@@ -500,7 +574,7 @@ final class _PostImageState extends ConsumerState<_PostImage> {
   Widget _failed(BuildContext context) {
     final palette = YsTheme.of(context);
     return Text(
-      'Image unavailable',
+      context.tr('Image unavailable'),
       style: YsType.caption.flutter.copyWith(color: palette.contentSubtleColor),
     );
   }
@@ -522,7 +596,7 @@ final class _PostImageState extends ConsumerState<_PostImage> {
           widget.url,
           width: double.infinity,
           fit: BoxFit.cover,
-          semanticLabel: 'Post image',
+          semanticLabel: context.tr('Post image'),
           errorBuilder: (context, _, _) => _failed(context),
         ),
       );
@@ -535,7 +609,7 @@ final class _PostImageState extends ConsumerState<_PostImage> {
             data,
             width: double.infinity,
             fit: BoxFit.cover,
-            semanticLabel: 'Post image',
+            semanticLabel: context.tr('Post image'),
             errorBuilder: (context, _, _) => _failed(context),
           ),
         ),

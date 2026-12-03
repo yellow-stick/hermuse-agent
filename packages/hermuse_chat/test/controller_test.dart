@@ -540,13 +540,20 @@ void main() {
         )
         ..emitRequest('srq-c', 'clarify', {
           'session_id': 'live-1',
-          'question': 'When?',
-          'choices': ['Now (Recommended)', 'Tomorrow'],
+          'questions': [
+            {
+              'qid': 'when',
+              'question': 'When?',
+              'choices': ['Now (Recommended)', 'Tomorrow'],
+            },
+          ],
         });
       await pumpEventQueue();
       chat.choose('request-srq-c', 'Now (Recommended)');
       await pumpEventQueue();
-      expect(fake.replies['srq-c']?['result'], {'answer': 'Now (Recommended)'});
+      expect(fake.replies['srq-c']?['result'], {
+        'answers': {'when': 'Now (Recommended)'},
+      });
       fake
         ..emitEvent(
           'tool.complete',
@@ -1588,7 +1595,7 @@ void main() {
       );
     });
 
-    // Hermes 0.21.5 (tui_gateway/user_messages.py::busy_message).
+    // Hermes 0.23.6 (tui_gateway/user_messages.py::busy_message).
     String busy(String command) =>
         'session busy — Hermes is still replying. Stop the current reply '
         'first (Stop button, or Ctrl+C in a terminal), then run /$command.';
@@ -1972,7 +1979,9 @@ void main() {
     final chat = await open();
     fake.emitRequest('srq-q', 'clarify', {
       'session_id': 'live-1',
-      'question': 'Which city?',
+      'questions': [
+        {'qid': 'city', 'question': 'Which city?'},
+      ],
     });
     await pumpEventQueue();
     expect(chat.state.approvals, isEmpty);

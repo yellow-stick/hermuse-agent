@@ -190,18 +190,18 @@ final class InstallStageFinished extends InstallProgress {
   final bool previouslyCompleted;
 }
 
-/// The git commit of hermes-agent v0.21.5 that [HermesInstaller] pins:
+/// The git commit of hermes-agent v0.23.6 that [HermesInstaller] pins:
 /// the upstream `HEAD` the reference checkout reports for the release.
-const hermesReleaseCommit = '130b8f2c5dbca93a81aa396dd2ba44420d78f6f0';
+const hermesReleaseCommit = 'a6d60eda2aa6d0bf59189a79647ca8e35600a141';
 
 /// SHA-256 of `scripts/install.sh` at [hermesReleaseCommit]: the only bytes
 /// the app runs as the POSIX installer, whichever source served them.
 const hermesInstallShSha256 =
-    '2017ddf0cc7bc6cfb70d40dc9fba1d916f47dbcccf5fe73bdee2cf93a11262af';
+    '8d965a522cc93defb2690c3928591fb0a2a8b85e8ed727efe385cf868a89068a';
 
 /// SHA-256 of `scripts/install.ps1` at [hermesReleaseCommit].
 const hermesInstallPs1Sha256 =
-    '0a80dfeb7434229933bac32e73140d10086dff81bd84b156e71be9abc87cddf2';
+    '956ffc4d1268ea470bfbbd610666fa3190caaeb7ccd1395a05ee33832775dca5';
 
 /// One download attempt of the installer script that returned no usable
 /// bytes. [transient] failures (rate limits, server errors) may succeed
@@ -343,20 +343,21 @@ const _powerShellPrefix = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File'];
 /// lands in the user's `~/.local` and no shell rc file of theirs is edited.
 ///
 /// Windows stages (`install.ps1`) get the same pin and skips in its own
-/// syntax: `-Commit`, `-HermesHome`, `-InstallDir` and `-SkipComputerUse`
-/// (the script has no browser skip). They run in the host environment:
+/// syntax: `-Commit`, `-HermesHome`, `-InstallDir`, `-SkipBrowser` and
+/// `-SkipComputerUse`. They run in the host environment:
 /// `install.ps1` keeps everything under `HERMES_HOME` (uv, PortableGit, Node,
 /// the `bin\hermes.exe` launcher) and records its PATH additions in the
 /// user's environment itself.
 ///
 /// With a [journalPath] the install is the app's own: an [InstallJournal]
 /// is written before the first stage, a fresh install refuses an existing
-/// [installDir] the app does not own, stages also get `--force-commit` /
-/// `-ForceCommit` (a re-run `repository` stage re-pins the app's own
-/// checkout), [run] skips the stages that already succeeded and re-runs the
-/// interrupted one, and the journal only closes once the result validates:
-/// the checkout's `HEAD` and `<installDir>/.hermes-bootstrap-complete` name
-/// the pinned commit and the installed launcher answers `--version`.
+/// [installDir] the app does not own, [run] skips the stages that already
+/// succeeded and re-runs the interrupted one, and the journal only closes
+/// once the result validates: the checkout's `HEAD` and
+/// `<installDir>/.hermes-bootstrap-complete` name the pinned commit and the
+/// installed launcher answers `--version`. A re-run `repository` stage pins
+/// the app's own checkout at `--commit` / `-Commit`: the installer applies
+/// the pin itself (it takes no force flag).
 final class HermesInstaller {
   HermesInstaller({
     required this.hermesHome,
@@ -429,8 +430,8 @@ final class HermesInstaller {
   /// the [commandLineTools] are installed (running it opens Apple's
   /// installer), so git counts as present only when `xcode-select -p` names
   /// a developer directory holding it; the app can start that install
-  /// ([PrerequisiteCheck.installable]). The Windows script self-provisions
-  /// via winget, so it always passes there.
+  /// ([PrerequisiteCheck.installable]). The Windows script provisions its
+  /// own pinned tools, so it always passes there.
   Future<PrerequisiteCheck> checkPrerequisites() async {
     if (_isWindows) return const PrerequisiteCheck(missing: []);
     final which = _which ?? _whichOnPath;
@@ -530,11 +531,10 @@ final class HermesInstaller {
   /// Runs every manifest stage in order, streaming [InstallProgress]; the
   /// [InstallLog] lines of a stage arrive while it runs.
   ///
-  /// Stages in [skip] are not invoked at all (default `setup` and
-  /// `configure`, the POSIX and Windows setup wizards, and `gateway`, whose
-  /// interactive concerns the app's own onboarding owns); they are
-  /// reported as [InstallStageFinished] with a synthetic skipped frame, like
-  /// the stages the journal records as done
+  /// Stages in [skip] are not invoked at all (default `setup` and `gateway`,
+  /// the installer's interactive wizards, whose concerns the app's own
+  /// onboarding owns); they are reported as [InstallStageFinished] with a
+  /// synthetic skipped frame, like the stages the journal records as done
   /// ([InstallStageFinished.previouslyCompleted]). Stages flagged
   /// `needs_user_input` outside [skip] ARE invoked so the script emits its
   /// own `skipped: true` frame. Stops after the first failing stage by
@@ -542,7 +542,7 @@ final class HermesInstaller {
   /// the stage to run again. A stage already running when the listener
   /// cancels still completes (and is journaled); no later stage starts.
   Stream<InstallProgress> run({
-    Set<String> skip = const {'setup', 'configure', 'gateway'},
+    Set<String> skip = const {'setup', 'gateway'},
   }) async* {
     final check = await checkPrerequisites();
     if (!check.ok) {
@@ -617,7 +617,7 @@ final class HermesInstaller {
     await current?.write(journalPath!);
     final result = await _runScript(
       _shell,
-      _stageArguments(script, name, owned: journal != null),
+      _stageArguments(script, name),
       environment: environment,
       onLine: onLine == null
           ? null
@@ -638,11 +638,7 @@ final class HermesInstaller {
     return (frame, current);
   }
 
-  List<String> _stageArguments(
-    String script,
-    String name, {
-    required bool owned,
-  }) => _isWindows
+  List<String> _stageArguments(String script, String name) => _isWindows
       ? [
           ..._powerShellPrefix,
           script,
@@ -650,11 +646,11 @@ final class HermesInstaller {
           name,
           '-Commit',
           source.commit,
-          if (owned) '-ForceCommit',
           '-HermesHome',
           hermesHome,
           '-InstallDir',
           installDir,
+          '-SkipBrowser',
           '-SkipComputerUse',
           '-NonInteractive',
           '-Json',
@@ -665,7 +661,6 @@ final class HermesInstaller {
           name,
           '--commit',
           source.commit,
-          if (owned) '--force-commit',
           '--dir',
           installDir,
           '--skip-browser',
@@ -758,14 +753,11 @@ final class HermesInstaller {
 
   /// The launchers a validated install may answer `--version` with, in
   /// lookup order: the [ManagedRuntime] one on POSIX; on Windows the
-  /// `path` stage's `<hermesHome>\bin\hermes.exe`, or `hermes.cmd` for a
-  /// relocatable venv (`Install-HermesCommandLaunchers`).
+  /// `products` stage's `<hermesHome>\bin\hermes.exe`, or `hermes.cmd` for
+  /// a relocatable venv (`hermes_cli/_launchers.py`).
   List<String> get _launchers => _isWindows
       ? ['$hermesHome\\bin\\hermes.exe', '$hermesHome\\bin\\hermes.cmd']
       : [_runtime.launcher];
-
-  /// The stage writing `<installDir>/.hermes-bootstrap-complete`.
-  String get _markerStage => _isWindows ? 'bootstrap-marker' : 'complete';
 
   /// Validates the finished install and closes [journal], or reopens the
   /// stage a defect traces back to and throws [InstallFailed] for it.
@@ -783,13 +775,16 @@ final class HermesInstaller {
           )
         : marker != commit
         ? (
-            _markerStage,
+            'complete',
             '$installDir/.hermes-bootstrap-complete '
                 '${marker == null ? 'is missing or malformed' : 'pins $marker'}'
                 ', not $commit',
           )
         : !await _answersVersion(launcher)
-        ? ('path', 'the installed launcher $launcher does not answer --version')
+        ? (
+            'products',
+            'the installed launcher $launcher does not answer --version',
+          )
         : null;
     if (defect case (final stage, final message)?) {
       await journal.withStageReopened(stage).write(path);
@@ -798,8 +793,8 @@ final class HermesInstaller {
     await journal.asFinished().write(path);
   }
 
-  /// `pinnedCommit` of the bootstrap marker the marker stage writes
-  /// (`write_bootstrap_marker` / `Write-BootstrapMarker`, schema 1), or null.
+  /// `pinnedCommit` of the bootstrap marker the `complete` stage writes
+  /// (`stage_complete` / `Stage-Complete`, schema 1), or null.
   Future<String?> _markerCommit() async {
     final content = await _readTrimmed(
       '$installDir/.hermes-bootstrap-complete',
@@ -846,7 +841,10 @@ final class HermesInstaller {
 
   static Future<String?> _readTrimmed(String path) async {
     try {
-      return (await File(path).readAsString()).trim();
+      final text = await File(path).readAsString();
+      // Windows PowerShell 5.1 writes `Set-Content -Encoding UTF8` with a BOM,
+      // which is not whitespace: strip it or the JSON marker never decodes.
+      return text.replaceFirst('\uFEFF', '').trim();
     } on FileSystemException {
       return null;
     }

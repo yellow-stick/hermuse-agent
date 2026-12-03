@@ -7,9 +7,11 @@ import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
 /// Title of a browser task on the card and the viewer: its thread's title,
-/// or `Browser session` while the thread has none.
-String browserTaskTitle(String threadTitle) =>
-    threadTitle.isEmpty ? 'Browser session' : threadTitle;
+/// or [session] (localized by the caller) while the thread has none.
+String browserTaskTitle(
+  String threadTitle, {
+  String session = 'Browser session',
+}) => threadTitle.isEmpty ? session : threadTitle;
 
 /// Muse's action blue: Take control of the browser, the working globe.
 const browserBlue = YsColor(0xFF1793FF);

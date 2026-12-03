@@ -53,10 +53,21 @@ def test_heartbeat_spec_delivers_to_bot_chat_every_30_minutes(cron_home):
     # The heartbeat keeps goal status lines current, one goal_update per tool_call.
     for needle in ("status_line current", "goal_update", "one entry per call"):
         assert needle in spec.prompt, needle
-    # The feed job names the main page first so the card gets its image.
-    feed = cron_specs.spec_by_key("feed").prompt
-    assert "feed_post" in feed and "why and sources" in feed
-    assert "main article or page the post is about first in sources" in feed
+    # The feed runs morning and evening, names the main page first so the card
+    # gets its image, and never leaves a day without a post.
+    feed_spec = cron_specs.spec_by_key("feed")
+    assert feed_spec.schedule == "0 8,18 * * *"
+    feed = feed_spec.prompt
+    assert "feed_post" in feed and "needs a why" in feed
+    assert "main article or page first in sources" in feed
+    for needle in ("feed is still empty", "nothing was published today",
+                   "publish at least one genuinely useful post"):
+        assert needle in feed, needle
+    # The goals job also tracks new commitments itself, never inventing any.
+    goals = cron_specs.spec_by_key("goals").prompt
+    for needle in ("goal_track", 'source "agent"', "already tracked",
+                   "never invent"):
+        assert needle in goals, needle
     for key in ("feed", "ideas", "goals", "reflection"):
         assert cron_specs.spec_by_key(key).deliver == "local"
         assert cron_specs.spec_by_key(key).hidden is True

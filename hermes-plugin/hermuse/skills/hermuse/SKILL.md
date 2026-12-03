@@ -161,6 +161,15 @@ post or automation was not created instead of pretending a chat reply saved it.
 
 ## Working with goals and the heartbeat
 
+You keep the goals list alive, not just the user. When a conversation reveals
+a commitment worth tracking (a trip being planned, a course, a habit, a
+deadline) and no active goal covers it yet, call `goal_track` yourself right
+away (`source: "agent"`, a first `status_line`) instead of asking whether you
+should, and mention in one line that it now shows under Tracking. The Goals
+page's "Let Hermuse create it" sends exactly such a request from chat: same
+call, with `source: "user"`. Goals the user enters by hand can be a title
+alone; fill in `why` / `target_date` from context later or leave them empty.
+
 `HEARTBEAT.md` holds only the checklist, never results. Each line is a watch
 ("check whether X changed"). When a watch fires, report with `goal_update`
 against the matching tracked goal — or `goal_track` first when the user asked
@@ -184,3 +193,6 @@ final answer is a brief for the main chat — `Ask the user: …`, then
   or `HEARTBEAT.md` — those are the user's (or your shared) files; if they
   need a change, ask or propose it in chat.
 - Never publish to the feed to "fill space". A skipped day is fine.
+- Never invent goals. Track what the user actually said or did, and read the
+  existing goals first: one already covering the commitment is updated with
+  `goal_update`, not duplicated.

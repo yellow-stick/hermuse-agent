@@ -17,7 +17,7 @@ void main() {
       final client = MockClient((request) async {
         expect(request.url.queryParameters, isNot(contains('profile')));
         expect(request.headers['x-hermes-session-token'], 'shared-token');
-        return http.Response(jsonEncode({'version': '0.21.5'}), 200);
+        return http.Response(jsonEncode({'version': '0.23.6'}), 200);
       });
       final transports = <DashboardTransport>[];
       addTearDown(() async {
@@ -88,7 +88,7 @@ void main() {
         calls
             .where((c) => c['method'] == 'client.capabilities')
             .map((c) => c['params']),
-        everyElement({'server_requests': true}),
+        everyElement({'server_requests': true, 'desktop_local': false}),
       );
       expect(
         calls

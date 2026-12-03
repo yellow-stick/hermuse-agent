@@ -4,6 +4,7 @@ import 'package:hermuse_host/hermuse_host.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../shell/instances.dart';
 import 'linux_setup.dart';
 import 'setup_view.dart';
@@ -53,57 +54,93 @@ final class LinuxSetupView extends StatelessWidget {
         : null;
     return SetupCard(
       title: connecting
-          ? 'Connect to the existing service'
+          ? context.tr('Connect to the existing service')
           : migration != null
-          ? 'Review legacy migration'
-          : 'Set up this computer',
+          ? context.tr('Review legacy migration')
+          : context.tr('Set up this computer'),
       status: switch (phase) {
-        SetupWorking(:final message) => message,
+        SetupWorking(:final message) => context.tr(message),
         SetupReview() =>
           connecting
-              ? 'Authorize private desktop access'
-              : 'One private, system-managed installation',
-        SetupKeyringReview() => 'The desktop keyring needs attention',
-        SetupFailed() => 'Setup did not finish',
-        SetupStopped() => 'Setup stopped',
+              ? context.tr('Authorize private desktop access')
+              : context.tr('One private, system-managed installation'),
+        SetupKeyringReview() => context.tr(
+          'The desktop keyring needs attention',
+        ),
+        SetupFailed() => context.tr('Setup did not finish'),
+        SetupStopped() => context.tr('Setup stopped'),
         SetupFinished() =>
-          connecting ? 'Desktop access is ready' : 'This computer is ready',
-        _ => connecting ? 'Preparing desktop access' : 'Preparing the service',
+          connecting
+              ? context.tr('Desktop access is ready')
+              : context.tr('This computer is ready'),
+        _ =>
+          connecting
+              ? context.tr('Preparing desktop access')
+              : context.tr('Preparing the service'),
       },
       busy: setup.busy,
       notices: [
         if (dashboardLogin)
-          const SetupNotice(
-            'Desktop access uses the existing dashboard login. No administrator authorization, service restart, plugin adoption or installation was performed. Existing public access, password settings and legacy data are unchanged.',
+          SetupNotice(
+            context.tr(
+              'Desktop access uses the existing dashboard login. '
+              'No administrator authorization, service restart, plugin '
+              'adoption or installation was performed. Existing public '
+              'access, password settings and legacy data are unchanged.',
+            ),
           )
         else if (connecting)
-          const SetupNotice(
-            'Authorize access to the existing system service at http://127.0.0.1:9119. If a private desktop credential is missing, authorization prepares it and may restart the dashboard once. This does not reinstall or adopt the plugin, check or repair the runtime or computer, or change public access or password settings. Closing the app does not stop the service.',
+          SetupNotice(
+            context.tr(
+              'Authorize access to the existing system service at '
+              'http://127.0.0.1:9119. If a private desktop credential is '
+              'missing, authorization prepares it and may restart the '
+              'dashboard once. This does not reinstall or adopt the plugin, '
+              'check or repair the runtime or computer, or change public '
+              'access or password settings. Closing the app does not stop '
+              'the service.',
+            ),
           )
         else
-          const SetupNotice(
-            'Hermes runs as the dedicated hermes account in /home/hermes/.hermes. The desktop connects privately at http://127.0.0.1:9119. No firewall, Caddy, public IP or web publication is configured. Closing the app does not stop the service.',
+          SetupNotice(
+            context.tr(
+              'Hermes runs as the dedicated hermes account in '
+              '/home/hermes/.hermes. The desktop connects privately at '
+              'http://127.0.0.1:9119. No firewall, Caddy, public IP or web '
+              'publication is configured. Closing the app does not stop the '
+              'service.',
+            ),
           ),
-        if (migration != null) migrationNotice(migration),
+        if (migration != null) migrationNotice(context, migration),
         if (review?.inspection.canonicalPresent == true &&
             (review!.inspection.legacyPresent ||
                 review.inspection.legacy != null))
-          const SetupNotice(
-            'Legacy per-user data was also found. Reusing the canonical service leaves that data untouched; no migration or merge will run.',
+          SetupNotice(
+            context.tr(
+              'Legacy per-user data was also found. Reusing the canonical '
+              'service leaves that data untouched; no migration or merge '
+              'will run.',
+            ),
           ),
         if (phase case SetupKeyringReview(:final message, :final plan)) ...[
-          SetupNotice(message, alert: true),
+          SetupNotice(context.tr(message), alert: true),
           if (plan != null)
             for (final blocker in plan.blockers)
               SetupNotice(blocker.explanation, alert: true),
         ],
         if (phase case SetupFailed(:final message))
-          SetupNotice(message, alert: true),
+          SetupNotice(context.tr(message), alert: true),
         if (setup.busy)
           SetupNotice(
             connecting
-                ? 'Cancelling stops before the next safe stage. Desktop access already prepared remains available for retry.'
-                : 'Cancelling stops before the next safe stage. Changes already installed remain available for retry.',
+                ? context.tr(
+                    'Cancelling stops before the next safe stage. Desktop '
+                    'access already prepared remains available for retry.',
+                  )
+                : context.tr(
+                    'Cancelling stops before the next safe stage. Changes '
+                    'already installed remain available for retry.',
+                  ),
           ),
       ],
       log: setup.log,
@@ -111,21 +148,23 @@ final class LinuxSetupView extends StatelessWidget {
         YsChecklistItem(
           id: 'keyring',
           icon: YsIcon.keyRound,
-          title: 'Desktop keyring',
+          title: context.tr('Desktop keyring'),
           state: setup.keystoreVerified
               ? YsStepState.found
               : YsStepState.pending,
           status: setup.keystoreVerified
-              ? 'Verified'
-              : 'Required for saved credentials',
+              ? context.tr('Verified')
+              : context.tr('Required for saved credentials'),
         ),
         if (schedulerBroken)
-          const YsChecklistItem(
+          YsChecklistItem(
             id: 'scheduler-repair',
             icon: YsIcon.upcoming,
-            title: 'Scheduler — needs repair',
+            title: context.tr('Scheduler — needs repair'),
             state: YsStepState.failed,
-            status: 'Scheduled jobs, reminders and the heartbeat do not run',
+            status: context.tr(
+              'Scheduled jobs, reminders and the heartbeat do not run',
+            ),
           ),
         if (setup.goal == LinuxSetupGoal.local ||
             setup.goal == LinuxSetupGoal.computer)
@@ -152,21 +191,31 @@ final class LinuxSetupView extends StatelessWidget {
               id: step,
               icon: YsIcon.check,
               title: switch (step) {
-                RemoteInstallStep.connect => 'Existing service identity',
-                RemoteInstallStep.preflight => 'System requirements',
-                RemoteInstallStep.hermesUser => 'Dedicated Hermes account',
-                RemoteInstallStep.hermes => 'Pinned Hermes Agent',
-                RemoteInstallStep.plugin => 'Hermuse plugin and jobs',
-                RemoteInstallStep.computer => 'Docker and agent’s computer',
+                RemoteInstallStep.connect => context.tr(
+                  'Existing service identity',
+                ),
+                RemoteInstallStep.preflight => context.tr(
+                  'System requirements',
+                ),
+                RemoteInstallStep.hermesUser => context.tr(
+                  'Dedicated Hermes account',
+                ),
+                RemoteInstallStep.hermes => context.tr('Pinned Hermes Agent'),
+                RemoteInstallStep.plugin => context.tr(
+                  'Hermuse plugin and jobs',
+                ),
+                RemoteInstallStep.computer => context.tr(
+                  'Docker and agent’s computer',
+                ),
                 RemoteInstallStep.dashboard =>
                   connecting
-                      ? 'Private desktop credential'
-                      : 'Private dashboard service',
-                RemoteInstallStep.scheduler => 'Scheduler',
+                      ? context.tr('Private desktop credential')
+                      : context.tr('Private dashboard service'),
+                RemoteInstallStep.scheduler => context.tr('Scheduler'),
                 _ =>
                   connecting
-                      ? 'Authenticated desktop access'
-                      : 'Final readiness checks',
+                      ? context.tr('Authenticated desktop access')
+                      : context.tr('Final readiness checks'),
               },
               state: setup.completed.contains(step)
                   ? YsStepState.done
@@ -176,32 +225,34 @@ final class LinuxSetupView extends StatelessWidget {
                         : YsStepState.working)
                   : YsStepState.pending,
               status: setup.completed.contains(step)
-                  ? 'Ready'
+                  ? context.tr('Ready')
                   : setup.running == step
-                  ? (phase is SetupFailed ? 'Failed' : 'Working…')
-                  : 'Waiting',
+                  ? (phase is SetupFailed
+                        ? context.tr('Failed')
+                        : context.tr('Working…'))
+                  : context.tr('Waiting'),
             ),
       ],
       actions: [
         if (review != null && schedulerBroken)
           YsButton.primary(
-            label: 'Repair scheduler',
+            label: context.tr('Repair scheduler'),
             onPressed: () => controller.repairScheduler(),
           ),
         if (review != null && schedulerBroken && dashboardLogin)
           YsButton.neutral(
-            label: 'Sign in without repair',
+            label: context.tr('Sign in without repair'),
             onPressed: controller.skipSchedulerRepair,
           )
         else if (review != null)
           YsButton.primary(
             label: migration != null
-                ? 'Approve backed-up migration'
+                ? context.tr('Approve backed-up migration')
                 : connecting
-                ? 'Authorize service access'
+                ? context.tr('Authorize service access')
                 : review.inspection.canonicalPresent
-                ? 'Authorize computer setup'
-                : 'Install private service',
+                ? context.tr('Authorize computer setup')
+                : context.tr('Install private service'),
             onPressed: () => controller.authorize(),
           ),
         if (phase is SetupKeyringReview &&
@@ -209,21 +260,26 @@ final class LinuxSetupView extends StatelessWidget {
             phase.plan!.steps.isNotEmpty &&
             phase.plan!.blockers.isEmpty)
           YsButton.primary(
-            label: 'Prepare keyring',
+            label: context.tr('Prepare keyring'),
             onPressed: () => controller.authorize(),
           ),
         if (phase is SetupFailed ||
             phase is SetupStopped ||
             phase is SetupKeyringReview)
           YsButton.neutral(
-            label: 'Check again',
+            label: context.tr('Check again'),
             onPressed: () => controller.checkAgain(),
           ),
         if (phase is SetupFinished)
-          YsButton.primary(label: 'Continue', onPressed: controller.acknowledge)
+          YsButton.primary(
+            label: context.tr('Continue'),
+            onPressed: controller.acknowledge,
+          )
         else if (canLeave || setup.busy)
           YsButton.neutral(
-            label: setup.stopping ? 'Stopping…' : 'Cancel',
+            label: setup.stopping
+                ? context.tr('Stopping…')
+                : context.tr('Cancel'),
             onPressed: setup.stopping ? null : controller.cancel,
           ),
       ],
@@ -232,7 +288,25 @@ final class LinuxSetupView extends StatelessWidget {
 }
 
 /// Shared informed review for local and SSH legacy migration.
-SetupNotice migrationNotice(LegacyHermesMigration migration) => SetupNotice(
-  'Source: ${migration.sourceHome}\nDestination: /home/hermes/.hermes\nBackup: /var/lib/hermuse-provision/migration-${migration.revision}/backup\n${migration.summary}\nThe backup is verified before migration and the original is retained. Existing canonical data is never merged or overwritten. Unowned running processes must be stopped by their owner before retrying. Cancel leaves your data untouched.',
+SetupNotice migrationNotice(
+  BuildContext context,
+  LegacyHermesMigration migration,
+) => SetupNotice(
+  context.tr(
+    'Source: {source}\n'
+    'Destination: /home/hermes/.hermes\n'
+    'Backup: {backup}\n'
+    '{summary}\n'
+    'The backup is verified before migration and the original is retained. '
+    'Existing canonical data is never merged or overwritten. Unowned '
+    'running processes must be stopped by their owner before retrying. '
+    'Cancel leaves your data untouched.',
+    {
+      'source': migration.sourceHome,
+      'backup':
+          '/var/lib/hermuse-provision/migration-${migration.revision}/backup',
+      'summary': migration.summary,
+    },
+  ),
   alert: true,
 );

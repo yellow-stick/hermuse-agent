@@ -633,6 +633,7 @@ class _HermuseChatRootState extends State<HermuseChatRoot>
       HermuseDestination.goals => HermuseGoals(
         instance: instance,
         profile: controller.profile,
+        onCreateGoal: (seed) => _tryInChat(controller, seed),
       ),
       HermuseDestination.library => HermuseLibrary(
         instance: instance,

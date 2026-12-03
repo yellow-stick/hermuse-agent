@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_client/hermes_client.dart';
 import 'package:hermes_client/testing.dart';
+import 'package:hermuse_app/l10n/hermuse_localizations.dart';
 import 'package:hermuse_app/product/feed.dart';
 import 'package:hermuse_app/product/goals.dart';
 import 'package:hermuse_data/native.dart';
@@ -66,13 +67,20 @@ Future<List<http.Request>> _pump(
           ),
         ),
       ],
-      child: MediaQuery(
-        data: MediaQueryData.fromView(tester.view),
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: YsTheme(
-            palette: YsPalette.dark,
-            child: Overlay.wrap(child: child),
+      child: Localizations(
+        locale: const Locale('en'),
+        delegates: const [
+          DefaultWidgetsLocalizations.delegate,
+          HermuseLocalizations.delegate,
+        ],
+        child: MediaQuery(
+          data: MediaQueryData.fromView(tester.view),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: YsTheme(
+              palette: YsPalette.dark,
+              child: Overlay.wrap(child: child),
+            ),
           ),
         ),
       ),
@@ -101,7 +109,7 @@ void main() {
     tester,
   ) async {
     var reachable = false;
-    await _pump(tester, GoalsScreen(instance: _instance), {
+    await _pump(tester, GoalsScreen(instance: _instance, onAskAgent: (_) {}), {
       'GET /api/plugins/hermuse/files': (_) {
         if (!reachable) throw http.ClientException('connection refused');
         return {'files': []};
@@ -191,18 +199,22 @@ void main() {
       'created_at': '',
       'timeline': <Object?>[],
     };
-    final calls = await _pump(tester, GoalsScreen(instance: _instance), {
-      'GET /api/plugins/hermuse/files': (_) => {'files': []},
-      'GET /api/plugins/hermuse/goals': (_) => {
-        'goals': [goal],
+    final calls = await _pump(
+      tester,
+      GoalsScreen(instance: _instance, onAskAgent: (_) {}),
+      {
+        'GET /api/plugins/hermuse/files': (_) => {'files': []},
+        'GET /api/plugins/hermuse/goals': (_) => {
+          'goals': [goal],
+        },
+        'PATCH /api/plugins/hermuse/goals/g1': (request) {
+          final body = jsonDecode(request.body) as Map<String, Object?>;
+          final done = body['done']! as bool;
+          goal = {...goal, 'done': done, 'status': done ? 'done' : 'tracking'};
+          return goal;
+        },
       },
-      'PATCH /api/plugins/hermuse/goals/g1': (request) {
-        final body = jsonDecode(request.body) as Map<String, Object?>;
-        final done = body['done']! as bool;
-        goal = {...goal, 'done': done, 'status': done ? 'done' : 'tracking'};
-        return goal;
-      },
-    });
+    );
     expect(find.text('Run 10k'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Mark Run 10k complete'));
     await tester.pumpAndSettle();

@@ -598,17 +598,22 @@ void main() {
     expect(sections.subgoalsOf(goals[4]).map((g) => g.id), ['chapter']);
   });
 
-  test('goal create hint names the missing fields', () {
-    expect(goalCreateHint(title: '', why: ' '), contains('title and say why'));
+  test('goal create hint asks for the title only', () {
+    expect(goalCreateHint(title: '  '), 'Add a title to create the goal.');
+    expect(goalCreateHint(title: 'Run'), isNull);
+  });
+
+  test('goal intent seed asks the agent to track the described goal', () {
     expect(
-      goalCreateHint(title: '', why: 'x'),
-      'Add a title to create the goal.',
+      goalIntentSeed('  Run a half marathon by March. '),
+      'Create this goal for me with goal_track, source "user": '
+      'Run a half marathon by March.',
     );
-    expect(
-      goalCreateHint(title: 'Run', why: ''),
-      'Say why it matters to create the goal.',
-    );
-    expect(goalCreateHint(title: 'Run', why: 'Health'), isNull);
+  });
+
+  test('idea intent seed asks the agent to propose ideas into the page', () {
+    expect(ideaIntentSeed, contains('idea_propose'));
+    expect(ideaIntentSeed, contains('worth doing'));
   });
 
   test('feed: why, image, delete, generate', () async {

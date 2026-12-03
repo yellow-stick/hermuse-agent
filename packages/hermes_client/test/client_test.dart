@@ -65,10 +65,20 @@ void main() {
     });
   });
 
-  test('checkSupportedVersion accepts only the 0.21 line', () {
-    checkSupportedVersion('0.21.5');
-    checkSupportedVersion('v0.21.0');
-    for (final v in ['0.2.1', '0.210.0', '0.22.0', '']) {
+  test('checkSupportedVersion accepts only 0.23.6 and later 0.23', () {
+    checkSupportedVersion('0.23.6');
+    checkSupportedVersion('v0.23.6');
+    checkSupportedVersion('0.23.7');
+    for (final v in [
+      '0.23.5',
+      '0.23.6rc1',
+      '0.24.0',
+      '0.24.0rc1',
+      '0.22.9',
+      '0.21.5',
+      '0.23',
+      '',
+    ]) {
       expect(
         () => checkSupportedVersion(v),
         throwsA(isA<UnsupportedServerVersion>()),

@@ -9,6 +9,7 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../platform/local_host.dart';
 import 'setup_view.dart';
 
@@ -245,7 +246,9 @@ final class _InstallFlowScreenState extends ConsumerState<InstallFlowScreen> {
       if (result.failed) {
         setState(() {
           _phase = _Phase.failed;
-          _error = result.reason ?? 'stage $stage failed';
+          _error =
+              result.reason ??
+              context.tr('Stage {stage} failed', {'stage': stage});
         });
         return;
       }
@@ -266,15 +269,18 @@ final class _InstallFlowScreenState extends ConsumerState<InstallFlowScreen> {
     // Registering the instance swaps the welcome routes for the chat, which
     // disposes this screen while boot still runs: read what the end needs
     // now, not through a disposed ref.
+    final localizations = HermuseLocalizations.of(context);
     final registry = ref.read(registryProvider.future);
     final activeThread = ref.read(activeThreadProvider.notifier);
     try {
       final instance = await widget.host.boot(await registry);
       if (instance == null) {
         // Install finished but detection still misses: re-detect failed.
-        throw const InstallFailed(
+        throw InstallFailed(
           '__supervise__',
-          'Install finished but no Hermes launcher answers --version.',
+          localizations.tr(
+            'Install finished but no Hermes launcher answers --version.',
+          ),
         );
       }
       await activeThread.openInstance(instance.id);
@@ -296,26 +302,36 @@ final class _InstallFlowScreenState extends ConsumerState<InstallFlowScreen> {
 
   @override
   Widget build(BuildContext context) => SetupCard(
-    title: 'Install Hermes',
+    title: context.tr('Install Hermes'),
     status: _status,
     items: [_tools(), _hermes()],
     log: _log,
-    actions: [YsButton.neutral(label: 'Cancel', onPressed: widget.onCancel)],
+    actions: [
+      YsButton.neutral(label: context.tr('Cancel'), onPressed: widget.onCancel),
+    ],
   );
 
   String get _status => switch (_phase) {
     _Phase.working || _Phase.supervising => switch (_activity) {
-      _Activity.lookingForHermes => 'Looking for Hermes…',
-      _Activity.checkingTools => 'Checking prerequisites…',
-      _Activity.readingPlan => 'Reading install plan…',
-      _Activity.startingFound =>
-        '${widget.detected?.version ?? 'Hermes'} is already installed — '
-            'starting it…',
-      _Activity.startingInstalled => 'Install finished — starting Hermes…',
+      _Activity.lookingForHermes => context.tr('Looking for Hermes…'),
+      _Activity.checkingTools => context.tr('Checking prerequisites…'),
+      _Activity.readingPlan => context.tr('Reading install plan…'),
+      _Activity.startingFound => switch (widget.detected?.version) {
+        final version? => context.tr(
+          'Hermes {version} is already installed — starting it…',
+          {'version': version},
+        ),
+        null => context.tr('Hermes is already installed — starting it…'),
+      },
+      _Activity.startingInstalled => context.tr(
+        'Install finished — starting Hermes…',
+      ),
     },
-    _Phase.stages => 'Installing Hermes Agent…',
-    _Phase.failed when _toolsBlock => 'Some developer tools are missing.',
-    _Phase.failed => 'The install stopped on a failure.',
+    _Phase.stages => context.tr('Installing Hermes Agent…'),
+    _Phase.failed when _toolsBlock => context.tr(
+      'Some developer tools are missing.',
+    ),
+    _Phase.failed => context.tr('The install stopped on a failure.'),
   };
 
   YsChecklistItem _tools() {
@@ -327,7 +343,7 @@ final class _InstallFlowScreenState extends ConsumerState<InstallFlowScreen> {
     }) => YsChecklistItem(
       id: _Row.tools,
       icon: YsIcon.package,
-      title: 'Developer tools',
+      title: context.tr('Developer tools'),
       state: state,
       status: status,
       notes: notes,
@@ -336,69 +352,82 @@ final class _InstallFlowScreenState extends ConsumerState<InstallFlowScreen> {
     if (widget.detected != null) {
       return item(
         YsStepState.skipped,
-        'Not needed — Hermes is already installed',
+        context.tr('Not needed — Hermes is already installed'),
       );
     }
     // The Windows installer provisions its own tools.
     if (Platform.isWindows) {
       return item(
         YsStepState.skipped,
-        'Not needed — the installer brings them',
+        context.tr('Not needed — the installer brings them'),
       );
     }
     if (_phase == _Phase.working && _activity == _Activity.checkingTools) {
-      return item(YsStepState.checking, 'Checking…');
+      return item(YsStepState.checking, context.tr('Checking…'));
     }
     final prereqs = _prereqs;
     if (_toolsFailed || prereqs == null) {
       return _toolsFailed
           ? item(
               YsStepState.failed,
-              'Could not be checked',
+              context.tr('Could not be checked'),
               notes: [
                 if (_error case final error?)
                   YsChecklistNote(error, tone: YsNoteTone.alert),
               ],
               actions: [
-                YsButton.neutral(label: 'Check again', onPressed: _start),
+                YsButton.neutral(
+                  label: context.tr('Check again'),
+                  onPressed: _start,
+                ),
               ],
             )
-          : item(YsStepState.pending, 'Waiting');
+          : item(YsStepState.pending, context.tr('Waiting'));
     }
     if (!prereqs.ok) {
       final fix = prereqs.fixCommand;
       return item(
         YsStepState.needsAction,
-        'Missing: ${prereqs.missing.join(', ')}',
+        context.tr('Missing: {missing}', {
+          'missing': prereqs.missing.join(', '),
+        }),
         notes: [
           if (prereqs.installable)
             YsChecklistNote(
               _prereqsRequested
-                  ? 'Finish the installation in the dialog that opened, '
-                        'then choose Check again.'
-                  : 'Install them, then choose Check again.',
+                  ? context.tr(
+                      'Finish the installation in the dialog that opened, '
+                      'then choose Check again.',
+                    )
+                  : context.tr('Install them, then choose Check again.'),
             )
           else if (fix != null)
-            YsChecklistNote('Run $fix, then choose Check again.'),
+            YsChecklistNote(
+              context.tr('Run {command}, then choose Check again.', {
+                'command': fix,
+              }),
+            ),
           if (_error case final error?)
             YsChecklistNote(error, tone: YsNoteTone.alert),
         ],
         actions: [
           if (prereqs.installable && !_prereqsRequested)
             YsButton.neutral(
-              label: _requestingPrereqs ? 'Opening the installer…' : 'Install',
+              label: _requestingPrereqs
+                  ? context.tr('Opening the installer…')
+                  : context.tr('Install'),
               onPressed: _requestingPrereqs ? null : _installPrerequisites,
             ),
           YsButton.neutral(
-            label: 'Check again',
+            label: context.tr('Check again'),
             onPressed: _requestingPrereqs ? null : _start,
           ),
         ],
       );
     }
     return _toolsWereMissing
-        ? item(YsStepState.done, 'Installed now')
-        : item(YsStepState.found, 'Already installed');
+        ? item(YsStepState.done, context.tr('Installed now'))
+        : item(YsStepState.found, context.tr('Already installed'));
   }
 
   YsChecklistItem _hermes() {
@@ -428,19 +457,21 @@ final class _InstallFlowScreenState extends ConsumerState<InstallFlowScreen> {
         return switch (_activity) {
           _Activity.lookingForHermes => item(
             YsStepState.checking,
-            'Looking for it on this computer…',
+            context.tr('Looking for it on this computer…'),
           ),
           _Activity.readingPlan => item(
             YsStepState.working,
-            'Reading the install plan…',
+            context.tr('Reading the install plan…'),
           ),
-          _ => item(YsStepState.pending, 'Waiting'),
+          _ => item(YsStepState.pending, context.tr('Waiting')),
         };
       case _Phase.stages:
         final running = _running;
         return item(
           YsStepState.working,
-          running == null ? 'Preparing the next step…' : _stageTitle(running),
+          running == null
+              ? context.tr('Preparing the next step…')
+              : _stageTitle(running),
           progress: total == 0 ? null : _done.length / total,
           trailing: count,
         );
@@ -448,36 +479,46 @@ final class _InstallFlowScreenState extends ConsumerState<InstallFlowScreen> {
         // An install found in place is started, not installed.
         return _activity == _Activity.startingFound
             ? item(YsStepState.checking, switch (widget.detected?.semver) {
-                final version? => 'Already installed · $version — starting it…',
-                null => 'Already installed — starting it…',
+                final version? => context.tr(
+                  'Already installed · {version} — starting it…',
+                  {'version': version},
+                ),
+                null => context.tr('Already installed — starting it…'),
               })
-            : item(YsStepState.working, 'Starting it…');
+            : item(YsStepState.working, context.tr('Starting it…'));
       case _Phase.failed when _toolsBlock:
-        return item(YsStepState.pending, 'Waiting');
+        return item(YsStepState.pending, context.tr('Waiting'));
       case _Phase.failed:
         final stage = _failedStage;
         return item(
           YsStepState.failed,
-          stage == null ? 'Failed' : 'Failed at “${_stageTitle(stage)}”',
+          stage == null
+              ? context.tr('Failed')
+              : context.tr('Failed at “{stage}”', {
+                  'stage': _stageTitle(stage),
+                }),
           trailing: count,
           notes: [
             YsChecklistNote(
-              _error ?? 'The install failed.',
+              _error ?? context.tr('The install failed.'),
               tone: YsNoteTone.alert,
             ),
             if (stage != null)
-              const YsChecklistNote(
-                'Fix the cause, then retry just this stage.',
+              YsChecklistNote(
+                context.tr('Fix the cause, then retry just this stage.'),
               ),
           ],
           actions: [
             if (stage != null)
               YsButton.neutral(
-                label: 'Retry this stage',
+                label: context.tr('Retry this stage'),
                 onPressed: _retryStage,
               )
             else
-              YsButton.neutral(label: 'Try again', onPressed: _start),
+              YsButton.neutral(
+                label: context.tr('Try again'),
+                onPressed: _start,
+              ),
           ],
         );
     }

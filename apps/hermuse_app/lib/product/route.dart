@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
+
 /// Shared route page: centered column (768, 1152 when [wide]), 72/24/48
 /// padding, 24 gaps, 34/40/600 display header (web `route_styles.dart` parity).
 ///
@@ -71,7 +73,9 @@ final class HermuseRoute extends StatelessWidget {
     );
     final toggle = RouteChatToggle.maybeOf(context);
     if (toggle == null) return page;
-    final label = toggle.open ? 'Maximize' : 'Open side-by-side chat';
+    final label = toggle.open
+        ? context.tr('Maximize')
+        : context.tr('Open side-by-side chat');
     return Stack(
       children: [
         Positioned.fill(child: page),
@@ -360,7 +364,8 @@ final class HermuseCodeBlock extends StatelessWidget {
             child: Text(
               text,
               style: const TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: YsType.monoFamily,
+                fontFamilyFallback: YsType.monoFallback,
                 fontSize: 13,
                 height: 20 / 13,
               ).copyWith(color: palette.contentColor),

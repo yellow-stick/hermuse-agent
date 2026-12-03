@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hermes_client/hermes_client.dart';
 import 'package:hermuse_chat/hermuse_chat.dart';
@@ -19,6 +20,7 @@ import '../host/linux_setup.dart';
 import '../host/linux_setup_gate.dart';
 import '../host/local_uninstall.dart';
 import '../host/remote_install.dart';
+import '../l10n/hermuse_localizations.dart';
 import '../platform/local_host.dart';
 import '../onboarding/components.dart';
 import '../onboarding/connections.dart';
@@ -86,24 +88,33 @@ final class HermuseAppState extends State<HermuseApp>
 
   @override
   Widget build(BuildContext context) {
-    if (widget.keystoreError != null) {
-      return _themedApp(context, YsThemeMode.dark);
-    }
     return Consumer(
       builder: (context, ref, _) => _themedApp(
         context,
-        ref.watch(appThemeProvider).value ?? YsThemeMode.dark,
+        // A broken keystore shows its own screen in the dark palette; it
+        // still honours the chosen language.
+        widget.keystoreError != null
+            ? YsThemeMode.dark
+            : ref.watch(appThemeProvider).value ?? YsThemeMode.dark,
+        ref.watch(appLanguageProvider).value ?? AppLanguage.system,
+        ref.watch(appThemeSchemeProvider).value ?? YsThemeScheme.yellow,
       ),
     );
   }
 
-  Widget _themedApp(BuildContext context, YsThemeMode mode) {
+  Widget _themedApp(
+    BuildContext context,
+    YsThemeMode mode,
+    AppLanguage language,
+    YsThemeScheme scheme,
+  ) {
     final keystoreError = widget.keystoreError;
     final palette = resolveTheme(
       mode,
       platformDark:
           View.of(context).platformDispatcher.platformBrightness ==
           Brightness.dark,
+      scheme: scheme,
     );
     return YsTheme(
       palette: palette,
@@ -111,6 +122,21 @@ final class HermuseAppState extends State<HermuseApp>
         title: 'Hermuse Agent',
         color: Color(palette.canvas.value),
         debugShowCheckedModeBanner: false,
+        locale: switch (language) {
+          AppLanguage.system => null,
+          AppLanguage.english => const Locale('en'),
+          AppLanguage.chineseSimplified =>
+            HermuseLocalizations.chineseSimplified.locale,
+        },
+        supportedLocales: HermuseLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          HermuseLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+        ],
+        localeListResolutionCallback: (locales, _) =>
+            resolveHermuseLocale(locales),
         builder: (context, child) => MediaQuery.fromView(
           view: View.of(context),
           child: DefaultTextStyle(
@@ -451,7 +477,7 @@ final class _RootState extends ConsumerState<_Root> {
         color: palette.canvasColor,
         child: Center(
           child: Text(
-            'No conversation open',
+            context.tr('No conversation open'),
             style: YsType.body.flutter.copyWith(
               color: palette.contentMutedColor,
             ),
@@ -477,7 +503,7 @@ final class _RootState extends ConsumerState<_Root> {
         ),
       );
     }
-    return LoadingScreen(art: YsArt.chats, label: 'Loading');
+    return LoadingScreen(art: YsArt.chats, label: context.tr('Loading'));
   }
 }
 
@@ -517,7 +543,7 @@ final class _InstallRouteState extends State<_InstallRoute> {
       if (snapshot.connectionState != .done) {
         return LoadingScreen(
           art: YsArt.check,
-          label: 'Looking for Hermes Agent',
+          label: context.tr('Looking for Hermes Agent'),
         );
       }
       return InstallFlowScreen(
@@ -771,7 +797,10 @@ final class _ChatRoute extends ConsumerWidget {
         ),
       );
     }
-    return LoadingScreen(art: YsArt.chats, label: 'Opening the chat');
+    return LoadingScreen(
+      art: YsArt.chats,
+      label: context.tr('Opening the chat'),
+    );
   }
 
   Widget _adopted(
@@ -941,6 +970,10 @@ final class _ShellState extends ConsumerState<_Shell> {
     unawaited(chat.send(seed));
   }
 
+  /// "Let Hermuse create it" (Goals): the user's description is sent to the
+  /// main chat, which opens; the agent tracks the goal itself.
+  void _createGoal(String seed) => _tryIdea(seed);
+
   /// The product page for [_destination], or null for the chat. A new page
   /// enters with [YsEntrance].
   Widget? _product() {
@@ -956,7 +989,10 @@ final class _ShellState extends ConsumerState<_Shell> {
         instance: instance,
         onStartInChat: _tryIdea,
       ),
-      HermuseDestination.goals => GoalsScreen(instance: instance),
+      HermuseDestination.goals => GoalsScreen(
+        instance: instance,
+        onAskAgent: _createGoal,
+      ),
       HermuseDestination.library => LibraryScreen(instance: instance),
     };
     return page == null
@@ -1206,7 +1242,7 @@ final class _ShellState extends ConsumerState<_Shell> {
             builder: (context, menu) => YsButton.icon(
               icon: YsIcon.more,
               onPressed: menu.open,
-              semanticLabel: 'Settings',
+              semanticLabel: context.tr('Settings'),
               size: 44,
               iconSize: YsLayout.bottomNavIconSize,
             ),
@@ -1384,10 +1420,10 @@ final class _CompactShell extends StatelessWidget {
     final sideChat =
         product == null && state.activeThreadId != state.mainThread.id;
     final subtitle = product != null
-        ? destination.label
+        ? context.tr(destination.label)
         : sideChat
-        ? sideChatLabel(state.activeThread.title)
-        : 'Main chat';
+        ? sideChatLabel(state.activeThread.title, context: context)
+        : context.tr('Main chat');
     return Stack(
       children: [
         Column(
@@ -1416,14 +1452,14 @@ final class _CompactShell extends StatelessWidget {
                             icon: YsIcon.arrowLeft,
                             onPressed: () =>
                                 controller.openThread(state.mainThread.id),
-                            semanticLabel: 'Back to main chat',
+                            semanticLabel: context.tr('Back to main chat'),
                             size: 40,
                             iconSize: 20,
                           ),
                         YsButton.icon(
                           icon: YsIcon.menu,
                           onPressed: onOpenDrawer,
-                          semanticLabel: 'Open chats',
+                          semanticLabel: context.tr('Open chats'),
                           size: 40,
                           iconSize: 20,
                         ),
@@ -1466,14 +1502,14 @@ final class _CompactShell extends StatelessWidget {
                       child: Center(
                         child: YsPressable(
                           onPressed: onOpenPanel,
-                          semanticLabel: 'Open panel',
+                          semanticLabel: context.tr('Open panel'),
                           builder: (context, state) => YsFocusRing(
                             visible: state.focused,
                             radius: YsRadius.pill,
                             child: YsAvatar(
                               avatar,
                               size: 32,
-                              semanticLabel: 'Open panel',
+                              semanticLabel: context.tr('Open panel'),
                             ),
                           ),
                         ),
@@ -1518,7 +1554,7 @@ final class _CompactShell extends StatelessWidget {
                             child: YsButton.icon(
                               icon: YsIcon.close,
                               onPressed: onCloseDrawer,
-                              semanticLabel: 'Close chats',
+                              semanticLabel: context.tr('Close chats'),
                               size: 40,
                               iconSize: 20,
                             ),
@@ -1568,7 +1604,7 @@ final class _BottomNav extends StatelessWidget {
               _item(
                 palette,
                 item.icon,
-                item.label,
+                context.tr(item.label),
                 active: item == destination,
                 onPressed: () => onDestination(item),
               ),

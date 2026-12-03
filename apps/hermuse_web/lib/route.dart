@@ -4,13 +4,14 @@ import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 import 'package:yellow_stick_ui_web/yellow_stick_ui_web.dart';
 
 /// Empty state of a product page: its line illustration drawing in above a
-/// title and a friendly line. Pointing at it plays the illustration once
-/// more.
+/// title, a friendly line and an optional [action]. Pointing at it plays the
+/// illustration once more.
 class HermuseRouteEmpty extends StatelessComponent {
   const HermuseRouteEmpty({
     required this.art,
     required this.title,
     required this.body,
+    this.action,
     this.size = YsLayout.artEmpty,
     this.top = 48,
     super.key,
@@ -19,6 +20,7 @@ class HermuseRouteEmpty extends StatelessComponent {
   final YsArt art;
   final String title;
   final String body;
+  final Component? action;
   final double size;
 
   /// Space above the illustration.
@@ -33,6 +35,8 @@ class HermuseRouteEmpty extends StatelessComponent {
         YsArtView(art, size: size, active: hovered),
         p(classes: 'hermuse-route-empty-title', [.text(title)]),
         p(classes: 'hermuse-route-empty-body', [.text(body)]),
+        if (action case final action?)
+          div(classes: 'hermuse-route-empty-action', [action]),
       ],
     ),
   );
@@ -60,6 +64,8 @@ class HermuseRouteEmpty extends StatelessComponent {
         fontSize: 14.px,
         lineHeight: 20.px,
       ),
+      css('.hermuse-route-empty-action')
+          .styles(margin: .only(top: YsSpace.md.px)),
     ]),
   ];
 }

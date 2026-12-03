@@ -83,7 +83,6 @@ final class OnboardingState {
     this.problems = const [],
     this.freeTier,
     this.modelOptions,
-    this.profileName,
     this.setupSession,
     this.modelChosen = false,
     this.profileDone = false,
@@ -111,9 +110,6 @@ final class OnboardingState {
   /// [OnboardingStep.defaultModel]).
   final ModelOptionsResult? modelOptions;
 
-  /// Name of the backend-owned setup profile (`hermes-setup` upstream).
-  final String? profileName;
-
   /// The guided presentation conversation, once started.
   final ThreadRef? setupSession;
 
@@ -123,7 +119,6 @@ final class OnboardingState {
     List<RuntimeProblem>? problems,
     FreeTierInfo? Function()? freeTier,
     ModelOptionsResult? Function()? modelOptions,
-    String? Function()? profileName,
     ThreadRef? Function()? setupSession,
     bool? modelChosen,
     bool? profileDone,
@@ -133,7 +128,6 @@ final class OnboardingState {
     problems: problems ?? this.problems,
     freeTier: freeTier == null ? this.freeTier : freeTier(),
     modelOptions: modelOptions == null ? this.modelOptions : modelOptions(),
-    profileName: profileName == null ? this.profileName : profileName(),
     setupSession: setupSession == null ? this.setupSession : setupSession(),
     modelChosen: modelChosen ?? this.modelChosen,
     profileDone: profileDone ?? this.profileDone,
@@ -192,13 +186,17 @@ class Onboarding extends _$Onboarding {
   @override
   Future<OnboardingState> build(String instanceId) async {
     ref.onDispose(() => unawaited(_readySub?.cancel()));
-    final connection = await ref.watch(connectionProvider(instanceId).future);
+    final profile = await _profileOf(ref, instanceId);
+    // 0.23 binds setup probes to the connection's own authority: probe the
+    // profile this socket is scoped to, never a sibling.
+    final connection = await ref.watch(
+      connectionProvider(instanceId, profile: profile ?? 'default').future,
+    );
     // `setup.ready` is broadcast, not session-scoped: no chat competes for it,
     // and every chat routes only its own session's server requests.
     _readySub = connection.transport.events
         .where((event) => event is SetupReadyEvent)
         .listen((_) => refresh());
-    final profile = await _profileOf(ref, instanceId);
     final status = await connection.transport.call(
       HermesMethods.setupStatus,
       ProfileParams(profile: profile),
@@ -228,8 +226,10 @@ class Onboarding extends _$Onboarding {
     // ignore: invalid_use_of_internal_member
     state = AsyncLoading<OnboardingState>().copyWithPrevious(state);
     try {
-      final connection = await ref.read(connectionProvider(instanceId).future);
       final profile = await _profileOf(ref, instanceId);
+      final connection = await ref.read(
+        connectionProvider(instanceId, profile: profile ?? 'default').future,
+      );
       final status = await connection.transport.call(
         HermesMethods.setupStatus,
         ProfileParams(profile: profile),
@@ -247,7 +247,6 @@ class Onboarding extends _$Onboarding {
           modelChosen: previous.modelChosen,
           modelOptions: previous.modelOptions,
           profileDone: previous.profileDone,
-          profileName: previous.profileName,
           setupSession: previous.setupSession,
         ),
       );
@@ -276,8 +275,7 @@ class Onboarding extends _$Onboarding {
       );
     }
     if (current.modelOptions != null) return current.modelOptions!;
-    final connection = await ref.read(connectionProvider(instanceId).future);
-    final profile = await _profileOf(ref, instanceId);
+    final (profile, connection) = await _connection();
     final options = await connection.transport.call(
       HermesMethods.modelOptions,
       ModelOptionsParams(profile: profile),
@@ -337,8 +335,7 @@ class Onboarding extends _$Onboarding {
   /// Explicit free-tier retry when the boot bootstrap could not mint an
   /// identity; returns whether one exists afterwards.
   Future<bool> provisionFreeTier() async {
-    final connection = await ref.read(connectionProvider(instanceId).future);
-    final profile = await _profileOf(ref, instanceId);
+    final (profile, connection) = await _connection();
     final result = await connection.transport.call(
       HermesMethods.freeTierProvision,
       ProfileParams(profile: profile),
@@ -349,8 +346,7 @@ class Onboarding extends _$Onboarding {
 
   /// Marks the one-time free-tier availability notice as shown.
   Future<bool> ackFreeTierNotice() async {
-    final connection = await ref.read(connectionProvider(instanceId).future);
-    final profile = await _profileOf(ref, instanceId);
+    final (profile, connection) = await _connection();
     final result = await connection.transport.call(
       HermesMethods.freeTierAckNotice,
       ProfileParams(profile: profile),
@@ -377,81 +373,40 @@ class Onboarding extends _$Onboarding {
     return result.acked;
   }
 
-  /// Ensures the backend-owned setup profile and opens (or adopts) the guided
-  /// presentation conversation in it, like the desktop kickoff: the existing
-  /// `Welcome to Hermes` session is re-found by exact title so a relaunch never
-  /// leaves an untitled duplicate behind.
+  /// Opens the guided presentation conversation.
+  ///
+  /// Hermes 0.23 owns this chat: `onboarding.start` creates (or resumes) it in
+  /// the `default` profile and plays the opening itself, so nothing is seeded
+  /// here. A chat already in progress is resumed; otherwise the tour starts
+  /// without claiming the welcome trial, since Hermuse only reaches this step
+  /// once a model is configured.
   Future<ThreadRef> startProfileConversation() async {
     final current = state.value;
     if (current == null) throw StateError('onboarding is still loading');
     if (current.setupSession != null) return current.setupSession!;
-    final connection = await ref.read(connectionProvider(instanceId).future);
-    final setup = await connection.transport.call(
-      HermesMethods.onboardingEnsureSetupProfile,
-      const Params(),
+    final (_, connection) = await _connection();
+    final registry = await ref.read(registryProvider.future);
+    final run = await connection.transport.call(
+      HermesMethods.onboardingState,
+      const OnboardingStateParams(),
     );
-    // The guide runs on the setup profile's own socket: a provider that only
-    // exists there must not be masked by the launch profile's fallback chain.
-    final record = await connection.transport.call(
-      HermesMethods.setupStatus,
-      ProfileParams(profile: setup.name),
-    );
-    if (record.ready != true || (record.providerConfigured ?? false) != true) {
-      throw StateError('the setup profile has no provider configured yet');
-    }
-    ThreadRef thread;
-    final existing = await connection.transport.call(
-      HermesMethods.sessionList,
-      SessionListParams(
-        profile: setup.name,
-        title: setupChatTitle,
-        includeHidden: true,
+    final started = await connection.transport.call(
+      HermesMethods.onboardingStart,
+      OnboardingStartParams(
+        rerun: run.sessionId == null,
+        factsSource: registry.byId(instanceId)?.kind == InstanceKind.local
+            ? OnboardingFactsSource.local
+            : OnboardingFactsSource.remote,
       ),
     );
-    if (existing.sessions.isNotEmpty) {
-      thread = ThreadRef(
-        instanceId: instanceId,
-        profile: setup.name,
-        sessionId: existing.sessions.first.id,
-      );
-    } else {
-      final created = await connection.transport.call(
-        HermesMethods.sessionCreate,
-        SessionCreateParams(
-          profile: setup.name,
-          title: setupChatTitle,
-          reasoningEffort: record.freeTier == true ? 'minimal' : null,
-          messages: const [
-            SeedMessage(
-              role: 'user',
-              content: setupRunbookSeed,
-              displayKind: 'hidden',
-            ),
-            SeedMessage(role: 'assistant', content: setupGreetingSeed),
-          ],
-        ),
-      );
-      thread = ThreadRef(
-        instanceId: instanceId,
-        profile: setup.name,
-        sessionId: created.storedSessionId,
-      );
-      // The backend must not name the session after the hidden runbook row.
-      await connection.transport
-          .call(
-            HermesMethods.sessionTitle,
-            SessionTitleParams(
-              sessionId: created.sessionId,
-              profile: setup.name,
-              title: setupChatTitle,
-            ),
-          )
-          .then((_) {}, onError: (_) {});
-    }
+    final thread = ThreadRef(
+      instanceId: instanceId,
+      profile: 'default',
+      sessionId: started.storedSessionId,
+    );
     state = AsyncData(
       current.copyWith(
         step: OnboardingStep.ready,
-        profileName: () => setup.name,
         setupSession: () => thread,
         profileDone: true,
       ),
@@ -501,6 +456,16 @@ class Onboarding extends _$Onboarding {
     await refresh();
   }
 
+  /// The connection scoped to this instance's profile, plus that profile (null
+  /// for the launch profile).
+  Future<(String?, HermesConnection)> _connection() async {
+    final profile = await _profileOf(ref, instanceId);
+    final connection = await ref.read(
+      connectionProvider(instanceId, profile: profile ?? 'default').future,
+    );
+    return (profile, connection);
+  }
+
   OnboardingState _derive({
     required SetupStatusResult status,
     required SetupRuntimeCheckResult check,
@@ -508,7 +473,6 @@ class Onboarding extends _$Onboarding {
     bool modelChosen = false,
     ModelOptionsResult? modelOptions,
     bool profileDone = false,
-    String? profileName,
     ThreadRef? setupSession,
   }) => OnboardingState(
     modelChosen: modelChosen,
@@ -538,7 +502,6 @@ class Onboarding extends _$Onboarding {
           ],
     freeTier: freeTier,
     modelOptions: modelOptions,
-    profileName: profileName,
     setupSession: setupSession,
   );
 
@@ -565,23 +528,9 @@ class Onboarding extends _$Onboarding {
   }
 }
 
-/// Title of the guided presentation chat. Kickoff re-finds the chat by exact
-/// title after a relaunch (same as the desktop gate), so this string is also a
-/// lookup key — never change it.
+/// Title Hermes gives the guided presentation chat. Hermuse stores it as the
+/// row title when the tour opens as a side chat.
 const setupChatTitle = 'Welcome to Hermes';
-
-/// Hidden runbook seed of the guided conversation: tells the setup-profile
-/// agent to present this Hermes instance before anything else.
-const setupRunbookSeed =
-    'You are the onboarding guide of this Hermes instance. '
-    'Present what this assistant can do, then ask one question at a time to '
-    'learn who the user is and what they want to build.';
-
-/// Pre-written first assistant row: the chat shows a greeting without spending
-/// a model turn.
-const setupGreetingSeed =
-    'Welcome to Hermes — your own AI chief of staff. Tell me a little about '
-    'yourself and what you would like to get done first.';
 
 /// Authenticated REST client of one instance, borrowed from its live
 /// [DashboardTransport]. Overridable for tests whose transport is a fake.

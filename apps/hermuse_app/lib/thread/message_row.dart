@@ -6,6 +6,7 @@ import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
 import '../computer/browser_parts.dart' show browserTaskTitle;
+import '../l10n/hermuse_localizations.dart';
 import 'browser_card.dart';
 import 'flight_card.dart' show FlightCard;
 import 'markdown_view.dart';
@@ -362,7 +363,9 @@ final class _ReasoningViewState extends State<_ReasoningView> {
     final palette = YsTheme.of(context);
     return YsPressable(
       onPressed: () => setState(() => _expanded = !_expanded),
-      semanticLabel: _expanded ? 'Hide reasoning' : 'Show reasoning',
+      semanticLabel: _expanded
+          ? context.tr('Hide reasoning')
+          : context.tr('Show reasoning'),
       builder: (context, state) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -377,7 +380,7 @@ final class _ReasoningViewState extends State<_ReasoningView> {
               ),
               const SizedBox(width: 6),
               Text(
-                'Reasoning',
+                context.tr('Reasoning'),
                 style: YsType.small.flutter.copyWith(
                   color: palette.contentMutedColor,
                 ),
@@ -424,10 +427,7 @@ final class _ToolCallViewState extends State<_ToolCallView> {
     final firstLine = block.headline;
     final expandable = block.expandable;
     final detailStyle = mono
-        ? YsType.code.flutter.copyWith(
-            fontFamily: YsType.monoFamily,
-            color: palette.contentMutedColor,
-          )
+        ? YsType.code.flutterMono.copyWith(color: palette.contentMutedColor)
         : YsType.small.flutter.copyWith(color: palette.contentMutedColor);
     final status = block.running
         ? const YsSpinner(size: 12)
@@ -492,10 +492,10 @@ final class _ToolCallViewState extends State<_ToolCallView> {
       ],
     );
     final semantic = [
-      if (block.running) 'Running',
+      if (block.running) context.tr('Running'),
       title,
       if (firstLine.isNotEmpty) firstLine,
-      if (block.failed) 'failed: ${block.error}',
+      if (block.failed) context.tr('failed: {error}', {'error': block.error}),
     ].join(', ');
     return Semantics(
       label: semantic,
@@ -521,8 +521,8 @@ final class _ToolCallViewState extends State<_ToolCallView> {
                 YsPressable(
                   onPressed: () => setState(() => _expanded = !_expanded),
                   semanticLabel: _expanded
-                      ? 'Hide $title details'
-                      : 'Show $title details',
+                      ? context.tr('Hide {title} details', {'title': title})
+                      : context.tr('Show {title} details', {'title': title}),
                   builder: (context, state) => header(state.hovered),
                 )
               else
@@ -549,7 +549,7 @@ final class _ToolDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YsTheme.of(context);
-    final code = YsType.code.flutter.copyWith(fontFamily: YsType.monoFamily);
+    final code = YsType.code.flutterMono;
     final mono = block.monospace;
     final line = block.line;
     final hasWell = mono || block.output.isNotEmpty;
@@ -728,7 +728,9 @@ final class _CommandView extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Semantics(
-          label: block.running ? 'Running ${block.command}' : null,
+          label: block.running
+              ? context.tr('Running {command}', {'command': block.command})
+              : null,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1047,7 +1049,9 @@ final class _ReactionStack extends StatelessWidget {
           child: YsPressable(
             onPressed: () =>
                 controller.toggleReaction(message.id, message.reactions.first),
-            semanticLabel: 'Assistant reaction: ${message.reactions.first}',
+            semanticLabel: context.tr('Assistant reaction: {reaction}', {
+              'reaction': message.reactions.first,
+            }),
             builder: (context, state) => Container(
               width: YsLayout.reactionSize,
               height: YsLayout.reactionSize,
@@ -1095,16 +1099,16 @@ final class _HoverActions extends StatelessWidget {
             YsButton.icon(
               icon: copied ? YsIcon.check : YsIcon.copy,
               onPressed: onCopy,
-              semanticLabel: 'Copy response',
-              tooltip: 'Copy response',
+              semanticLabel: context.tr('Copy response'),
+              tooltip: context.tr('Copy response'),
               size: 27,
               iconSize: 16,
             ),
             YsButton.icon(
               icon: YsIcon.reply,
               onPressed: () => controller.startReply(message.id),
-              semanticLabel: 'Reply',
-              tooltip: 'Reply',
+              semanticLabel: context.tr('Reply'),
+              tooltip: context.tr('Reply'),
               size: 27,
               iconSize: 16,
             ),
@@ -1113,24 +1117,24 @@ final class _HoverActions extends StatelessWidget {
             YsButton.icon(
               icon: YsIcon.smile,
               onPressed: () => controller.toggleReaction(message.id, '👍'),
-              semanticLabel: 'React',
-              tooltip: 'React',
+              semanticLabel: context.tr('React'),
+              tooltip: context.tr('React'),
               size: 27,
               iconSize: 16,
             ),
             YsButton.icon(
               icon: YsIcon.reply,
               onPressed: () => controller.startReply(message.id),
-              semanticLabel: 'Reply',
-              tooltip: 'Reply',
+              semanticLabel: context.tr('Reply'),
+              tooltip: context.tr('Reply'),
               size: 27,
               iconSize: 16,
             ),
             YsButton.icon(
               icon: copied ? YsIcon.check : YsIcon.copy,
               onPressed: onCopy,
-              semanticLabel: 'Copy response',
-              tooltip: 'Copy response',
+              semanticLabel: context.tr('Copy response'),
+              tooltip: context.tr('Copy response'),
               size: 27,
               iconSize: 16,
             ),

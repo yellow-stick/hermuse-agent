@@ -21,7 +21,7 @@ final class HermesAuthFailed extends HermesException {
 /// The instance runs a Hermes version this client was not generated for.
 final class UnsupportedServerVersion extends HermesException {
   const UnsupportedServerVersion(this.version, this.supported)
-    : super('Hermes $version is not supported (expected $supported.x)');
+    : super('Hermes $version is not supported (expected $supported)');
   final String version;
   final String supported;
 }

@@ -8,6 +8,7 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../shell/agents.dart' show nativeAgentProfileProvider;
 import 'plugin_gate.dart';
 import 'route.dart';
@@ -23,14 +24,15 @@ final class LibraryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PluginGate(
     instance: instance,
-    title: 'Library',
+    title: context.tr('Library'),
     child: _Library(instanceId: instance.id),
   );
 }
 
 enum _Section { artifacts, systemFiles, reflections }
 
-/// Nav pill → (section, artifact kind filter).
+/// Nav pill → (section, artifact kind filter); the label is an English source
+/// key, localized where the pill is built.
 const _nav = [
   ('Artifacts', _Section.artifacts, ''),
   ('Documents', _Section.artifacts, 'document'),
@@ -42,14 +44,14 @@ const _nav = [
   ('Reflections', _Section.reflections, ''),
 ];
 
-String _kindLabel(String kind) => switch (kind) {
-  'document' => 'Documents',
-  'web' => 'Web artifacts',
-  'image' => 'Images',
-  'video' => 'Videos',
-  'podcast' => 'Podcasts',
-  'other' => 'Other',
-  '' => 'All artifacts',
+String _kindLabel(String kind, BuildContext context) => switch (kind) {
+  'document' => context.tr('Documents'),
+  'web' => context.tr('Web artifacts'),
+  'image' => context.tr('Images'),
+  'video' => context.tr('Videos'),
+  'podcast' => context.tr('Podcasts'),
+  'other' => context.tr('Other'),
+  '' => context.tr('All artifacts'),
   _ => kind,
 };
 
@@ -128,9 +130,9 @@ final class _LibraryState extends ConsumerState<_Library> {
       child: HermuseRoute(
         wide: true,
         title: switch (_section) {
-          _Section.artifacts => _kindLabel(_kind),
-          _Section.systemFiles => 'System files',
-          _Section.reflections => 'Reflections',
+          _Section.artifacts => _kindLabel(_kind, context),
+          _Section.systemFiles => context.tr('System files'),
+          _Section.reflections => context.tr('Reflections'),
         },
         children: [
           Wrap(
@@ -139,7 +141,7 @@ final class _LibraryState extends ConsumerState<_Library> {
             children: [
               for (final (label, section, kind) in _nav)
                 ProductPill(
-                  label: label,
+                  label: context.tr(label),
                   on: _section == section && _kind == kind,
                   onPressed: () => setState(() {
                     _section = section;
@@ -165,10 +167,12 @@ final class _LibraryState extends ConsumerState<_Library> {
     List<Artifact> all,
   ) {
     if (artifacts.isLoading && artifacts.value == null) {
-      return const HermuseRouteSkeleton(label: 'Loading artifacts…');
+      return HermuseRouteSkeleton(label: context.tr('Loading artifacts…'));
     }
     if (artifacts.hasError && artifacts.value == null) {
-      return HermuseRouteError('Artifacts failed: ${artifacts.error}');
+      return HermuseRouteError(
+        context.tr('Artifacts failed: {error}', {'error': artifacts.error}),
+      );
     }
     final rows = [
       for (final artifact in all)
@@ -177,8 +181,8 @@ final class _LibraryState extends ConsumerState<_Library> {
     if (rows.isEmpty) {
       return HermuseRouteEmpty(
         art: YsArt.library,
-        title: 'No artifacts yet',
-        body: 'Ask your Hermes to build something for you.',
+        title: context.tr('No artifacts yet'),
+        body: context.tr('Ask your Hermes to build something for you.'),
       );
     }
     return Column(
@@ -210,7 +214,7 @@ final class _ArtifactRow extends StatelessWidget {
     final palette = YsTheme.of(context);
     return YsPressable(
       onPressed: onPressed,
-      semanticLabel: 'Open ${artifact.title}',
+      semanticLabel: context.tr('Open {name}', {'name': artifact.title}),
       // Web `.hermuse-lib-row`: 12 padding, row radius, hover wash.
       builder: (context, state) => AnimatedContainer(
         duration: const Duration(milliseconds: YsMotion.fast),
@@ -251,7 +255,7 @@ final class _ArtifactRow extends StatelessWidget {
                   ),
                   Text(
                     [
-                      _kindLabel(artifact.kind),
+                      _kindLabel(artifact.kind, context),
                       if (artifact.createdAt.isNotEmpty)
                         formatTimestamp(artifact.createdAt, DateTime.now()),
                     ].join(' · '),
@@ -286,7 +290,7 @@ final class _ArtifactDetail extends StatelessWidget {
       children: [
         Text(
           [
-            _kindLabel(artifact.kind),
+            _kindLabel(artifact.kind, context),
             if (artifact.createdAt.isNotEmpty)
               formatTimestamp(artifact.createdAt, DateTime.now()),
             if (artifact.size > 0) _formatSize(artifact.size),
@@ -323,7 +327,7 @@ final class _SystemFiles extends StatelessWidget {
           YsPressable(
             key: ValueKey(name),
             onPressed: () => onEdit(name),
-            semanticLabel: 'Edit $name',
+            semanticLabel: context.tr('Edit {name}', {'name': name}),
             // Web `.hermuse-lib-file`: 12 padding, row radius, hover wash.
             builder: (context, state) => AnimatedContainer(
               duration: const Duration(milliseconds: YsMotion.fast),
@@ -343,9 +347,11 @@ final class _SystemFiles extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 12),
-        const HermuseRouteSub(
-          'SOUL, USER, MEMORY and AGENTS live in the Hermes dashboard file '
-          'browser; the plugin exposes the files Hermuse manages.',
+        HermuseRouteSub(
+          context.tr(
+            'SOUL, USER, MEMORY and AGENTS live in the Hermes dashboard file '
+            'browser; the plugin exposes the files Hermuse manages.',
+          ),
         ),
       ],
     );
@@ -420,9 +426,9 @@ final class _SystemFileEditorState extends ConsumerState<_SystemFileEditor> {
       wide: true,
       onClose: widget.onClose,
       actions: [
-        YsButton.neutral(label: 'Close', onPressed: widget.onClose),
+        YsButton.neutral(label: context.tr('Close'), onPressed: widget.onClose),
         YsButton.primary(
-          label: _busy ? 'Saving…' : 'Save',
+          label: _busy ? context.tr('Saving…') : context.tr('Save'),
           onPressed: _busy || file.value == null
               ? null
               : () => unawaited(_save()),
@@ -433,7 +439,7 @@ final class _SystemFileEditorState extends ConsumerState<_SystemFileEditor> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (file.isLoading && file.value == null)
-            const HermuseRouteSub('Loading…')
+            HermuseRouteSub(context.tr('Loading…'))
           else if (file.hasError && file.value == null)
             HermuseRouteError('${file.error}')
           else
@@ -461,16 +467,18 @@ final class _Reflections extends ConsumerWidget {
     );
     final all = reflections.value ?? const <Reflection>[];
     if (reflections.isLoading && reflections.value == null) {
-      return const HermuseRouteSub('Loading reflections…');
+      return HermuseRouteSub(context.tr('Loading reflections…'));
     }
     if (reflections.hasError && reflections.value == null) {
-      return HermuseRouteError('Reflections failed: ${reflections.error}');
+      return HermuseRouteError(
+        context.tr('Reflections failed: {error}', {'error': reflections.error}),
+      );
     }
     if (all.isEmpty) {
       return HermuseRouteEmpty(
         art: YsArt.reflections,
-        title: 'No reflections yet',
-        body: 'The nightly reflection lands here each morning.',
+        title: context.tr('No reflections yet'),
+        body: context.tr('The nightly reflection lands here each morning.'),
       );
     }
     return Column(

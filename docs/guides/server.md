@@ -133,7 +133,7 @@ technical output under **Show details**:
 | SSH connection and server requirements | Connect using the accepted host key, check the OS, memory, disk and administrator rights, then inspect the existing installation without changing it. Install only missing prerequisite packages. |
 | Guarded firewall setup | Install UFW if missing, keep existing rules, add the SSH port (including the server-side port if forwarded) and TCP 80/443 when needed, then enable UFW. A fresh SSH login checks that access still works. |
 | Dedicated Hermes account | Create the non-root `hermes` user with home `/home/hermes`; store Hermes and its data in `/home/hermes/.hermes`. |
-| Hermes Agent | Reuse the exact pinned checkout only when its bootstrap marker and launcher also pass inspection. Otherwise download the pinned Hermes Agent **0.21.5** installer, verify its SHA-256 and repair its non-interactive installation stages as `hermes`. Model setup is left for onboarding. |
+| Hermes Agent | Reuse the exact pinned checkout only when its bootstrap marker and launcher also pass inspection. Otherwise download the pinned Hermes Agent **0.23.6** installer, verify its SHA-256 and repair its non-interactive installation stages as `hermes`. Model setup is left for onboarding. |
 | Hermuse plugin and jobs | Upload the plugin bundled with the desktop app, enable it, and register the daily feed, weekly ideas, weekly goals check-in and nightly reflection jobs, plus the 30-minute heartbeat. |
 | Docker and agent's computer | Install the distribution's `docker.io` if Docker is missing; start its system service and add `hermes` to the `docker` group. Download the computer image, or build it on the server if the pull fails, then start the computer and check that it is ready. |
 | Dashboard account | Generate a new random password for dashboard user `admin`, store its hash in Hermes configuration, and start `hermuse-dashboard.service` as the `hermes` user. The dashboard binds only to `127.0.0.1:9119`. |
@@ -265,7 +265,7 @@ steps; everything after that is done from Hermuse.
 
 - A Linux server (Ubuntu 24.04 and Debian 13 are tested; x86-64 or ARM64) with
   at least 4 GB of RAM and 10 GB of free disk for the agent's computer.
-- **Hermes Agent 0.21.5 or newer (0.21.x)**, installed for a normal user (not
+- **Hermes Agent 0.23.6 or newer (0.23.x)**, installed for a normal user (not
   root).
 - An HTTPS address for the Hermes dashboard, reachable from where you use
   Hermuse.
@@ -301,28 +301,13 @@ systemctl --user enable --now hermes-dashboard
 sudo loginctl enable-linger "$USER"   # keep it running when you log out
 ```
 
-Turn on the dashboard's **password login**. Hermes 0.21.5 has no command for
-it yet; this snippet stores only a hash of the password in
-`~/.hermes/config.yaml` and reads the password from your keyboard, so it never
-lands in your shell history:
+Turn on the dashboard's **password login** with Hermes' own command. It reads
+the password from your keyboard (or with `--password-stdin`, from a pipe) and
+stores only its hash in `~/.hermes/config.yaml`, so it never lands in your
+shell history:
 
 ```bash
-read -rs -p "Dashboard password: " PW; echo
-printf %s "$PW" | ~/.hermes/hermes-agent/venv/bin/python -c '
-import secrets, sys
-sys.path.insert(0, sys.prefix + "/..")
-from plugins.dashboard_auth.basic import hash_password
-from hermes_cli.config import load_config, save_config
-from hermes_cli.plugins_cmd import ensure_basic_auth_plugin_enabled_in_config
-pw = sys.stdin.read().strip()
-cfg = load_config()
-auth = cfg.setdefault("dashboard", {}).setdefault("basic_auth", {})
-auth.update(username="admin", password_hash=hash_password(pw), password="",
-            secret=secrets.token_urlsafe(32))
-ensure_basic_auth_plugin_enabled_in_config(cfg)
-save_config(cfg)
-print("Dashboard password set.")'
-unset PW
+hermes dashboard password --username admin
 systemctl --user restart hermes-dashboard
 ```
 

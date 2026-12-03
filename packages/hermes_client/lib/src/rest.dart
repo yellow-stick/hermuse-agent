@@ -24,7 +24,7 @@ final class HermesStatus {
     raw: json,
   );
 
-  /// Hermes release, e.g. `0.21.5`.
+  /// Hermes release, e.g. `0.23.6`.
   final String version;
 
   /// True when the dashboard gate is engaged (cookie/ticket auth).
@@ -50,20 +50,19 @@ final class HermesStatus {
 }
 
 /// The Hermes minor line this build's generated contract targets.
-const supportedHermesLine = '0.21';
+const supportedHermesLine = '0.23';
 
-/// Throws [UnsupportedServerVersion] unless [version] is on [supportedHermesLine].
+/// Throws [UnsupportedServerVersion] unless [version] is within
+/// [supportedHermesVersions].
 void checkSupportedVersion(String version) {
-  final clean = version.startsWith('v') ? version.substring(1) : version;
-  if (clean != supportedHermesLine &&
-      !clean.startsWith('$supportedHermesLine.')) {
-    throw UnsupportedServerVersion(version, supportedHermesLine);
+  if (!hermesVersionSupported(version)) {
+    throw UnsupportedServerVersion(version, supportedHermesVersions);
   }
 }
 
 /// Hermes Agent releases Hermuse works with (its plugin's `requires_hermes`),
 /// as a version specifier.
-const supportedHermesVersions = '>=0.21.5 <0.22';
+const supportedHermesVersions = '>=0.23.6 <0.24';
 
 /// First `X.Y.Z` release in a text, plus what follows it (`rc1`, `.post1`,
 /// `+local`, …).
@@ -75,14 +74,14 @@ final _preReleasePattern = RegExp(
   caseSensitive: false,
 );
 
-/// The release [text] names (`0.21.5`, `0.22.0rc1`, …), or null when it
+/// The release [text] names (`0.23.6`, `0.24.0rc1`, …), or null when it
 /// names none. [text] is a bare version (`/api/status`) or a `--version`
-/// line (`Hermes Agent v0.21.5 (2026.9.24) · upstream 130b8f2c`).
+/// line (`Hermes Agent v0.23.6 (2026.9.24) · upstream a6d60eda`).
 String? hermesVersionOf(String text) =>
     _releasePattern.firstMatch(text)?.group(0);
 
 /// Whether the release [text] names is within [supportedHermesVersions]. A
-/// pre-release of 0.21.5 is below the floor and none of 0.22 is admitted
+/// pre-release of 0.23.6 is below the floor and none of 0.24 is admitted
 /// (PEP 440).
 bool hermesVersionSupported(String text) {
   final match = _releasePattern.firstMatch(text);
@@ -90,8 +89,8 @@ bool hermesVersionSupported(String text) {
   final major = int.tryParse(match[1]!);
   final minor = int.tryParse(match[2]!);
   final patch = int.tryParse(match[3]!);
-  if (major != 0 || minor != 21 || patch == null || patch < 5) return false;
-  return patch > 5 || !_preReleasePattern.hasMatch(match[4]!);
+  if (major != 0 || minor != 23 || patch == null || patch < 6) return false;
+  return patch > 6 || !_preReleasePattern.hasMatch(match[4]!);
 }
 
 /// Minimal typed client of the dashboard REST API.

@@ -170,7 +170,7 @@ class _HermuseAddInstanceState extends State<HermuseAddInstance> {
     } on TimeoutException {
       if (mounted) _failProbe('The relay did not answer in time. Try again.');
     } on UnsupportedServerVersion catch (e) {
-      if (mounted) _failProbe('${e.message}. This app targets Hermes 0.21.x.');
+      if (mounted) _failProbe(e.message);
     } on HermesException catch (e) {
       if (mounted) _failProbe(e.message);
     } on Object catch (e) {

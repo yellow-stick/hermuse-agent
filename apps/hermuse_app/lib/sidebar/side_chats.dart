@@ -10,11 +10,16 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../shell/screens.dart' show describeError;
 
 /// Name shown for a side chat: its title, or "New side chat" until the agent
 /// titles it after the first message.
-String sideChatLabel(String title) => title.isEmpty ? 'New side chat' : title;
+///
+/// [context] localizes the untitled name; callers without one get the
+/// English source.
+String sideChatLabel(String title, {BuildContext? context}) =>
+    title.isEmpty ? (context?.tr('New side chat') ?? 'New side chat') : title;
 
 /// Row titles, search snippets and menu items: 14/20 regular.
 const _rowText = YsTextStyle(14, 20);
@@ -127,7 +132,10 @@ final class SideChatsState extends ConsumerState<SideChats> {
       });
     } on Object catch (e) {
       if (!mounted) return;
-      setState(() => _error = 'Search failed: ${describeError(e)}');
+      final message = context.tr('Search failed: {error}', {
+        'error': describeError(e),
+      });
+      setState(() => _error = message);
     }
   }
 
@@ -159,15 +167,20 @@ final class SideChatsState extends ConsumerState<SideChats> {
     try {
       await action();
     } on Object catch (e) {
-      if (mounted) setState(() => _error = '$failure: ${describeError(e)}');
+      if (!mounted) return;
+      final message = context.tr('{failure}: {error}', {
+        'failure': failure,
+        'error': describeError(e),
+      });
+      setState(() => _error = message);
     }
   }
 
   void _setPinned(SideChatEntry entry) => unawaited(
     _run(
       entry.pinned
-          ? "Couldn't unpin the side chat"
-          : "Couldn't pin the side chat",
+          ? context.tr("Couldn't unpin the side chat")
+          : context.tr("Couldn't pin the side chat"),
       () => setSideChatPinned(
         ref.read(hermuseDatabaseProvider),
         ThreadRef(
@@ -184,19 +197,25 @@ final class SideChatsState extends ConsumerState<SideChats> {
     setState(() => _renaming = null);
     unawaited(
       _run(
-        "Couldn't rename the side chat",
+        context.tr("Couldn't rename the side chat"),
         () => _chat.renameThread(threadId, title),
       ),
     );
   }
 
   void _archive(String threadId) => unawaited(
-    _run("Couldn't archive the side chat", () => _chat.archiveThread(threadId)),
+    _run(
+      context.tr("Couldn't archive the side chat"),
+      () => _chat.archiveThread(threadId),
+    ),
   );
 
   void _confirmDelete(SideChatEntry entry) {
     setState(
-      () => _deleting = (id: entry.threadId, title: sideChatLabel(entry.title)),
+      () => _deleting = (
+        id: entry.threadId,
+        title: sideChatLabel(entry.title, context: context),
+      ),
     );
     _deleteDialog.show();
   }
@@ -212,7 +231,7 @@ final class SideChatsState extends ConsumerState<SideChats> {
     if (target == null) return;
     unawaited(
       _run(
-        "Couldn't delete the side chat",
+        context.tr("Couldn't delete the side chat"),
         () => _chat.deleteThread(target.id),
       ),
     );
@@ -220,7 +239,7 @@ final class SideChatsState extends ConsumerState<SideChats> {
 
   void _restore(SessionRow row) => unawaited(
     _run(
-      "Couldn't restore the side chat",
+      context.tr("Couldn't restore the side chat"),
       () => _chat.restoreThread(row.sessionId, title: row.title),
     ),
   );
@@ -271,12 +290,13 @@ final class SideChatsState extends ConsumerState<SideChats> {
     } else if (entries.isEmpty && archived.isEmpty) {
       content = _EmptyBlock(
         icon: YsIcon.sideChat,
-        title: 'Start a side chat',
-        body:
-            'Side chats are an optional way to organize your conversations '
-            'by topic.',
+        title: context.tr('Start a side chat'),
+        body: context.tr(
+          'Side chats are an optional way to organize your conversations '
+          'by topic.',
+        ),
         action: YsButton.neutral(
-          label: 'New side chat',
+          label: context.tr('New side chat'),
           onPressed: _newSideChat,
         ),
       );
@@ -328,8 +348,8 @@ final class SideChatsState extends ConsumerState<SideChats> {
                         child: YsTextField(
                           controller: _search,
                           focusNode: _searchFocus,
-                          placeholder: 'Search',
-                          semanticLabel: 'Search chats',
+                          placeholder: context.tr('Search'),
+                          semanticLabel: context.tr('Search chats'),
                           textStyle: YsType.label,
                           onChanged: _onQuery,
                         ),
@@ -338,8 +358,8 @@ final class SideChatsState extends ConsumerState<SideChats> {
                         YsButton.icon(
                           icon: YsIcon.close,
                           onPressed: _clearSearch,
-                          semanticLabel: 'Clear search',
-                          tooltip: 'Clear search',
+                          semanticLabel: context.tr('Clear search'),
+                          tooltip: context.tr('Clear search'),
                           size: 24,
                           iconSize: 16,
                         ),
@@ -351,16 +371,16 @@ final class SideChatsState extends ConsumerState<SideChats> {
           ),
           const SizedBox(width: 8),
           YsMenuAnchor(
-            semanticLabel: 'Side chat options',
+            semanticLabel: context.tr('Side chat options'),
             items: [
               if (onKeepVisibleChanged != null)
                 YsMenuItem(
-                  label: 'Keep chat panel visible',
+                  label: context.tr('Keep chat panel visible'),
                   checked: widget.keepVisible,
                   onSelected: () => onKeepVisibleChanged(!widget.keepVisible),
                 ),
               YsMenuItem(
-                label: 'Show archived chats',
+                label: context.tr('Show archived chats'),
                 icon: YsIcon.archive,
                 onSelected: () => setState(() => _archivedView = true),
               ),
@@ -368,8 +388,8 @@ final class SideChatsState extends ConsumerState<SideChats> {
             builder: (context, menu) => YsButton.icon(
               icon: YsIcon.more,
               onPressed: () => menu.open(),
-              semanticLabel: 'Side chat options',
-              tooltip: 'Side chat options',
+              semanticLabel: context.tr('Side chat options'),
+              tooltip: context.tr('Side chat options'),
               size: 24,
               iconSize: 15,
             ),
@@ -388,7 +408,7 @@ final class SideChatsState extends ConsumerState<SideChats> {
       padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
       children: [
         _ChatRow(
-          title: 'Main chat',
+          title: context.tr('Main chat'),
           selected: state.activeThreadId == mainId,
           time: ref.watch(mainChatUpdatedAtProvider(main)).value,
           onPressed: () => _open(mainId),
@@ -403,11 +423,12 @@ final class SideChatsState extends ConsumerState<SideChats> {
           collapsed: _collapsed,
           child: entries.isEmpty
               // Every side chat is archived.
-              ? const _EmptyBlock(
-                  title: 'Start a side chat',
-                  body:
-                      'Side chats are an optional way to organize your '
-                      'conversations by topic.',
+              ? _EmptyBlock(
+                  title: context.tr('Start a side chat'),
+                  body: context.tr(
+                    'Side chats are an optional way to organize your '
+                    'conversations by topic.',
+                  ),
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -436,7 +457,7 @@ final class SideChatsState extends ConsumerState<SideChats> {
     }
     return _ChatRow(
       key: ValueKey(id),
-      title: sideChatLabel(entry.title),
+      title: sideChatLabel(entry.title, context: context),
       pinned: entry.pinned,
       selected: activeThreadId == id,
       time: entry.updatedAt,
@@ -445,22 +466,22 @@ final class SideChatsState extends ConsumerState<SideChats> {
         // Pins are stored locally per saved session.
         if (!_isDraft(id))
           YsMenuItem(
-            label: entry.pinned ? 'Unpin' : 'Pin',
+            label: entry.pinned ? context.tr('Unpin') : context.tr('Pin'),
             icon: YsIcon.pin,
             onSelected: () => _setPinned(entry),
           ),
         YsMenuItem(
-          label: 'Rename',
+          label: context.tr('Rename'),
           icon: YsIcon.pencil,
           onSelected: () => setState(() => _renaming = id),
         ),
         YsMenuItem(
-          label: 'Archive',
+          label: context.tr('Archive'),
           icon: YsIcon.archive,
           onSelected: () => _archive(id),
         ),
         YsMenuItem(
-          label: 'Delete',
+          label: context.tr('Delete'),
           icon: YsIcon.trash,
           destructive: true,
           onSelected: () => _confirmDelete(entry),
@@ -481,7 +502,7 @@ final class SideChatsState extends ConsumerState<SideChats> {
         child: Align(
           alignment: Alignment.topLeft,
           child: Text(
-            'No results',
+            context.tr('No results'),
             style: YsType.small.flutter.copyWith(
               color: palette.contentMutedColor,
             ),
@@ -498,8 +519,8 @@ final class SideChatsState extends ConsumerState<SideChats> {
             child: _SearchHitRow(
               text: _snippet(hit.text, _hitsQuery),
               thread: hit.isTitle
-                  ? 'Side chat'
-                  : sideChatLabel(hit.threadTitle),
+                  ? context.tr('Side chat')
+                  : sideChatLabel(hit.threadTitle, context: context),
               time: hit.updatedAt,
               selected: _chat.state.activeThreadId == hit.threadId,
               onPressed: () => _open(hit.threadId),
@@ -521,8 +542,8 @@ final class SideChatsState extends ConsumerState<SideChats> {
               YsButton.icon(
                 icon: YsIcon.chevronLeft,
                 onPressed: () => setState(() => _archivedView = false),
-                semanticLabel: 'Back to chat list',
-                tooltip: 'Back to chat list',
+                semanticLabel: context.tr('Back to chat list'),
+                tooltip: context.tr('Back to chat list'),
                 size: 36,
                 iconSize: 20,
               ),
@@ -531,7 +552,7 @@ final class SideChatsState extends ConsumerState<SideChats> {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    'Archived chats',
+                    context.tr('Archived chats'),
                     style: YsType.label.flutter.copyWith(
                       color: palette.contentColor,
                     ),
@@ -543,9 +564,9 @@ final class SideChatsState extends ConsumerState<SideChats> {
         ),
         Expanded(
           child: rows.isEmpty
-              ? const _EmptyBlock(
-                  title: 'No archived chats',
-                  body: 'Side chats you archive will appear here.',
+              ? _EmptyBlock(
+                  title: context.tr('No archived chats'),
+                  body: context.tr('Side chats you archive will appear here.'),
                 )
               : ListView(
                   padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
@@ -555,7 +576,7 @@ final class SideChatsState extends ConsumerState<SideChats> {
                         padding: const EdgeInsets.only(bottom: 1),
                         child: _ChatRow(
                           key: ValueKey(row.sessionId),
-                          title: sideChatLabel(row.title),
+                          title: sideChatLabel(row.title, context: context),
                           selected: false,
                           time: DateTime.fromMillisecondsSinceEpoch(
                             row.updatedAt,
@@ -563,7 +584,7 @@ final class SideChatsState extends ConsumerState<SideChats> {
                           alwaysShowTime: true,
                           menu: [
                             YsMenuItem(
-                              label: 'Restore from archive',
+                              label: context.tr('Restore from archive'),
                               icon: YsIcon.archive,
                               onSelected: () => _restore(row),
                             ),
@@ -580,14 +601,17 @@ final class SideChatsState extends ConsumerState<SideChats> {
   Widget _deleteConfirmation(BuildContext context) {
     final palette = YsTheme.of(context);
     return YsDialog(
-      title: 'Delete side chat?',
+      title: context.tr('Delete side chat?'),
       onClose: _closeDelete,
       actions: [
-        YsButton.neutral(label: 'Cancel', onPressed: _closeDelete),
-        YsButton.destructive(label: 'Delete', onPressed: _delete),
+        YsButton.neutral(label: context.tr('Cancel'), onPressed: _closeDelete),
+        YsButton.destructive(label: context.tr('Delete'), onPressed: _delete),
       ],
       child: Text(
-        'Deleting this side chat permanently removes it and cannot be undone.',
+        context.tr(
+          'Deleting this side chat permanently removes it and cannot be '
+          'undone.',
+        ),
         style: YsType.small.flutter.copyWith(color: palette.contentColor),
       ),
     );
@@ -653,7 +677,7 @@ final class _ChatRowState extends State<_ChatRow> {
     final items = widget.menu;
     if (items == null) return _row(null);
     return YsMenuAnchor(
-      semanticLabel: 'More thread actions',
+      semanticLabel: context.tr('More thread actions'),
       items: items,
       onOpenChanged: (open) => setState(() => _menuOpen = open),
       builder: (context, menu) => GestureDetector(
@@ -728,8 +752,8 @@ final class _ChatRowState extends State<_ChatRow> {
                     builder: (button) => YsButton.icon(
                       icon: YsIcon.more,
                       onPressed: () => menu.open(anchor: button),
-                      semanticLabel: 'More thread actions',
-                      tooltip: 'More thread actions',
+                      semanticLabel: context.tr('More thread actions'),
+                      tooltip: context.tr('More thread actions'),
                       size: 24,
                       iconSize: 20,
                     ),
@@ -832,8 +856,8 @@ final class _RenameRowState extends State<_RenameRow> {
             child: YsTextField(
               controller: _text,
               focusNode: _focus,
-              placeholder: sideChatLabel(''),
-              semanticLabel: 'Side chat name',
+              placeholder: sideChatLabel('', context: context),
+              semanticLabel: context.tr('Side chat name'),
               textStyle: _rowText,
               onSubmitted: (_) => _submit(),
             ),
@@ -841,8 +865,8 @@ final class _RenameRowState extends State<_RenameRow> {
           YsButton.icon(
             icon: YsIcon.close,
             onPressed: widget.onCancel,
-            semanticLabel: 'Cancel rename',
-            tooltip: 'Cancel',
+            semanticLabel: context.tr('Cancel rename'),
+            tooltip: context.tr('Cancel'),
             size: 24,
             iconSize: 16,
           ),
@@ -850,8 +874,8 @@ final class _RenameRowState extends State<_RenameRow> {
           YsButton.icon(
             icon: YsIcon.check,
             onPressed: _submit,
-            semanticLabel: 'Save name',
-            tooltip: 'Save',
+            semanticLabel: context.tr('Save name'),
+            tooltip: context.tr('Save'),
             size: 24,
             iconSize: 16,
           ),
@@ -902,7 +926,7 @@ final class _SectionHeader extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Side chats',
+                        context.tr('Side chats'),
                         style: YsType.label.flutter.copyWith(
                           color: palette.contentMutedColor,
                         ),
@@ -931,8 +955,8 @@ final class _SectionHeader extends StatelessWidget {
             child: YsButton.icon(
               icon: YsIcon.plus,
               onPressed: onNewSideChat,
-              semanticLabel: 'New side chat',
-              tooltip: 'New side chat',
+              semanticLabel: context.tr('New side chat'),
+              tooltip: context.tr('New side chat'),
               size: 24,
               iconSize: 20,
             ),
@@ -1146,8 +1170,8 @@ final class _ErrorNotice extends StatelessWidget {
                 YsButton.icon(
                   icon: YsIcon.close,
                   onPressed: onDismiss,
-                  semanticLabel: 'Dismiss',
-                  tooltip: 'Dismiss',
+                  semanticLabel: context.tr('Dismiss'),
+                  tooltip: context.tr('Dismiss'),
                   size: 24,
                   iconSize: 14,
                 ),
@@ -1258,7 +1282,7 @@ final class _ResizeHandleState extends ConsumerState<_ResizeHandle> {
     final active = _hovered || _focused || _dragging;
     return Semantics(
       container: true,
-      label: 'Resize panel',
+      label: context.tr('Resize panel'),
       value: _px(width),
       increasedValue: _px(width + _step),
       decreasedValue: _px(width - _step),

@@ -7,6 +7,7 @@ import 'package:hermuse_state/hermuse_state.dart';
 import 'package:yellow_stick_ui/yellow_stick_ui.dart';
 import 'package:yellow_stick_ui_core/yellow_stick_ui_core.dart';
 
+import '../l10n/hermuse_localizations.dart';
 import '../shell/agents.dart';
 import '../shell/screens.dart' show YsDialogError;
 import '../thread/markdown_view.dart';
@@ -103,7 +104,7 @@ final class _IdentityTabState extends ConsumerState<IdentityTab> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Name',
+                          context.tr('Name'),
                           style: YsType.caption.flutter.copyWith(
                             color: palette.contentMutedColor,
                           ),
@@ -123,9 +124,11 @@ final class _IdentityTabState extends ConsumerState<IdentityTab> {
                     instanceId: widget.instanceId,
                     profile: widget.profile,
                     builder: (context, edit) => YsButton.neutral(
-                      label: 'Edit',
+                      label: context.tr('Edit'),
                       icon: YsIcon.pencil,
-                      semanticLabel: 'Edit ${widget.agentName}',
+                      semanticLabel: context.tr('Edit {name}', {
+                        'name': widget.agentName,
+                      }),
                       onPressed: edit,
                     ),
                   ),
@@ -141,7 +144,7 @@ final class _IdentityTabState extends ConsumerState<IdentityTab> {
                   label: 'SOUL',
                   start: palette.soulStartColor,
                   end: palette.soulEndColor,
-                  semanticLabel: 'Open SOUL.md',
+                  semanticLabel: context.tr('Open SOUL.md'),
                   onPressed: () => _open(_Editor.soul),
                 ),
               ),
@@ -152,7 +155,7 @@ final class _IdentityTabState extends ConsumerState<IdentityTab> {
                   start: palette.memoryStartColor,
                   end: palette.memoryEndColor,
                   updatedAt: memoryUpdated,
-                  semanticLabel: 'Open memory',
+                  semanticLabel: context.tr('Open memory'),
                   onPressed: () => _open(_Editor.memory),
                 ),
               ),
@@ -190,16 +193,16 @@ final class _IdentityCard extends StatelessWidget {
     final palette = YsTheme.of(context);
     final ink = palette.identityContentColor;
     final updatedAt = this.updatedAt;
-    final mono = YsType.micro.flutter.copyWith(
-      fontFamily: YsType.monoFamily,
-      color: ink,
-    );
+    final mono = YsType.micro.flutterMono.copyWith(color: ink);
     return YsPressable(
       onPressed: onPressed,
       // The card's caption and stamp are decoration: the label says it all.
       semanticLabel: updatedAt == null
           ? semanticLabel
-          : '$semanticLabel, updated ${formatDotDate(updatedAt)}',
+          : context.tr('{label}, updated {date}', {
+              'label': semanticLabel,
+              'date': formatDotDate(updatedAt),
+            }),
       builder: (context, state) => YsFocusRing(
         visible: state.focused,
         radius: YsRadius.bubble,
@@ -222,7 +225,7 @@ final class _IdentityCard extends StatelessWidget {
               children: [
                 Text(label, style: YsType.heading.flutter.copyWith(color: ink)),
                 const SizedBox(height: YsSpace.xxs),
-                Text('ACCESS WITH CARE', style: mono),
+                Text(context.tr('ACCESS WITH CARE'), style: mono),
                 const Spacer(),
                 Row(
                   children: [
@@ -292,8 +295,10 @@ final class _EditorPage extends StatelessWidget {
                         YsButton.icon(
                           icon: YsIcon.close,
                           onPressed: saving ? null : onClose,
-                          semanticLabel: 'Close $title',
-                          tooltip: 'Close',
+                          semanticLabel: context.tr('Close {title}', {
+                            'title': title,
+                          }),
+                          tooltip: context.tr('Close'),
                           size: 36,
                         ),
                         const SizedBox(width: YsSpace.sm),
@@ -311,7 +316,9 @@ final class _EditorPage extends StatelessWidget {
                         ...trailing,
                         const SizedBox(width: YsSpace.sm),
                         YsButton.primary(
-                          label: saving ? 'Saving…' : 'Save',
+                          label: saving
+                              ? context.tr('Saving…')
+                              : context.tr('Save'),
                           onPressed: saving ? null : onSave,
                         ),
                       ],
@@ -374,7 +381,7 @@ final class _AboutNote extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'About this file',
+              context.tr('About this file'),
               style: style.copyWith(color: palette.contentColor),
             ),
             const SizedBox(height: YsSpace.xxs),
@@ -474,7 +481,13 @@ final class _SoulEditorState extends ConsumerState<SoulEditor> {
       _text.text = details.prompt;
       setState(() => _loaded = true);
     } catch (error) {
-      if (mounted) setState(() => _error = "Couldn't load SOUL.md: $error");
+      if (mounted) {
+        setState(
+          () => _error = context.tr("Couldn't load SOUL.md: {error}", {
+            'error': error,
+          }),
+        );
+      }
     }
   }
 
@@ -511,14 +524,16 @@ final class _SoulEditorState extends ConsumerState<SoulEditor> {
     trailing: [
       if (_loaded)
         YsButton.neutral(
-          label: _preview ? 'Edit' : 'Preview',
+          label: _preview ? context.tr('Edit') : context.tr('Preview'),
           onPressed: () => setState(() => _preview = !_preview),
         ),
     ],
     body: [
-      const _AboutNote(
-        "This is your agent's persona. It shapes every conversation; edit it "
-        'any time.',
+      _AboutNote(
+        context.tr(
+          "This is your agent's persona. It shapes every conversation; edit it "
+          'any time.',
+        ),
       ),
       if (!_loaded && _error == null)
         const Center(child: YsSpinner())
@@ -526,7 +541,7 @@ final class _SoulEditorState extends ConsumerState<SoulEditor> {
         Align(
           alignment: Alignment.centerLeft,
           child: YsButton.neutral(
-            label: 'Retry',
+            label: context.tr('Retry'),
             onPressed: () => unawaited(_load()),
           ),
         )
@@ -539,10 +554,13 @@ final class _SoulEditorState extends ConsumerState<SoulEditor> {
 }
 
 /// What the memory editor's sections say about their file.
-String _sectionHelp(MemoryTarget target) => switch (target) {
-  MemoryTarget.memory => 'What your agent remembers about your life',
-  MemoryTarget.user => 'Your profile',
-};
+String _sectionHelp(BuildContext context, MemoryTarget target) =>
+    switch (target) {
+      MemoryTarget.memory => context.tr(
+        'What your agent remembers about your life',
+      ),
+      MemoryTarget.user => context.tr('Your profile'),
+    };
 
 /// The agent's long-term memory: MEMORY.md and USER.md, one editable block
 /// per entry.
@@ -601,7 +619,13 @@ final class _MemoryEditorState extends ConsumerState<MemoryEditor> {
         }
       });
     } catch (error) {
-      if (mounted) setState(() => _error = "Couldn't load the memory: $error");
+      if (mounted) {
+        setState(
+          () => _error = context.tr("Couldn't load the memory: {error}", {
+            'error': error,
+          }),
+        );
+      }
     }
   }
 
@@ -620,7 +644,11 @@ final class _MemoryEditorState extends ConsumerState<MemoryEditor> {
       }
       if (mounted) widget.onClose();
     } catch (error) {
-      if (mounted) setState(() => _error = "Couldn't save: $error");
+      if (mounted) {
+        setState(
+          () => _error = context.tr("Couldn't save: {error}", {'error': error}),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -665,16 +693,18 @@ final class _MemoryEditorState extends ConsumerState<MemoryEditor> {
   Widget build(BuildContext context) {
     final entries = _entries;
     return _EditorPage(
-      title: 'Memory',
+      title: context.tr('Memory'),
       onClose: widget.onClose,
       onSave: entries == null ? null : () => unawaited(_save()),
       saving: _saving,
       error: _error,
       body: [
-        const _AboutNote(
-          "This is your agent's long-term memory: facts and preferences "
-          'worth keeping, gathered from your conversations. It can be out of '
-          'date; edit anything or ask your agent to forget something.',
+        _AboutNote(
+          context.tr(
+            "This is your agent's long-term memory: facts and preferences "
+            'worth keeping, gathered from your conversations. It can be out of '
+            'date; edit anything or ask your agent to forget something.',
+          ),
         ),
         if (entries == null && _error == null)
           const Center(child: YsSpinner())
@@ -682,7 +712,7 @@ final class _MemoryEditorState extends ConsumerState<MemoryEditor> {
           Align(
             alignment: Alignment.centerLeft,
             child: YsButton.neutral(
-              label: 'Retry',
+              label: context.tr('Retry'),
               onPressed: () => unawaited(_load()),
             ),
           )
@@ -702,7 +732,7 @@ final class _MemoryEditorState extends ConsumerState<MemoryEditor> {
         children: [
           PanelHeading(target.fileName),
           Text(
-            _sectionHelp(target),
+            _sectionHelp(context, target),
             style: YsType.small.flutter.copyWith(
               color: palette.contentMutedColor,
             ),
@@ -712,7 +742,7 @@ final class _MemoryEditorState extends ConsumerState<MemoryEditor> {
             Padding(
               padding: const EdgeInsets.only(bottom: YsSpace.sm),
               child: Text(
-                'No entries yet.',
+                context.tr('No entries yet.'),
                 style: YsType.small.flutter.copyWith(
                   color: palette.contentSubtleColor,
                 ),
@@ -728,8 +758,11 @@ final class _MemoryEditorState extends ConsumerState<MemoryEditor> {
                   Expanded(
                     child: _EditBox(
                       controller: controller,
-                      semanticLabel: '${target.fileName} entry ${index + 1}',
-                      placeholder: 'Something worth remembering',
+                      semanticLabel: context.tr('{file} entry {index}', {
+                        'file': target.fileName,
+                        'index': index + 1,
+                      }),
+                      placeholder: context.tr('Something worth remembering'),
                       focusNode: identical(controller, _added)
                           ? _addedFocus
                           : null,
@@ -739,9 +772,11 @@ final class _MemoryEditorState extends ConsumerState<MemoryEditor> {
                   YsButton.icon(
                     icon: YsIcon.trash,
                     onPressed: () => _remove(target, index),
-                    semanticLabel:
-                        'Delete ${target.fileName} entry ${index + 1}',
-                    tooltip: 'Delete entry',
+                    semanticLabel: context.tr('Delete {file} entry {index}', {
+                      'file': target.fileName,
+                      'index': index + 1,
+                    }),
+                    tooltip: context.tr('Delete entry'),
                   ),
                 ],
               ),
@@ -749,9 +784,11 @@ final class _MemoryEditorState extends ConsumerState<MemoryEditor> {
           Align(
             alignment: Alignment.centerLeft,
             child: YsButton.neutral(
-              label: 'Add entry',
+              label: context.tr('Add entry'),
               icon: YsIcon.plus,
-              semanticLabel: 'Add ${target.fileName} entry',
+              semanticLabel: context.tr('Add {file} entry', {
+                'file': target.fileName,
+              }),
               onPressed: () => _add(target),
             ),
           ),
